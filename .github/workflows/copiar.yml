@@ -49,3 +49,8 @@ jobs:
           git add tableros.json
           git commit -m "Tableros hasta $(TZ=Europe/Madrid date +%F)"
           git push
+      - name: Comprobar la copia publicada
+        run: |
+          curl -fsSI "https://nataliabrian.github.io/engarza-respaldo/tableros.json" | tee cab.txt
+          grep -qi "access-control-allow-origin: \*" cab.txt
+          curl -fsS "https://nataliabrian.github.io/engarza-respaldo/tableros.json" | jq -e '.prueba == false and (.tableros | length) > 0' > /dev/null
