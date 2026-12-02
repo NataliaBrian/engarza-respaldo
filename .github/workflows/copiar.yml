@@ -1,0 +1,51 @@
+name: Copiar tableros
+
+# Copia los tableros públicos de Engarza (solo hasta hoy, hora de Madrid) desde
+# https://enlaza.pages.dev/api/tableros a este repositorio, que se publica con GitHub Pages.
+# Si en España bloquean Cloudflare durante el fútbol, el juego lee esta copia.
+# Se lanza justo después de medianoche en Madrid (invierno y verano), un par de veces más
+# por si GitHub se retrasa, y a mano desde la pestaña «Actions».
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/copiar.yml"]
+  schedule:
+    - cron: "3 22 * * *"
+    - cron: "3 23 * * *"
+    - cron: "33 23 * * *"
+    - cron: "3 1 * * *"
+    - cron: "3 6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copiar
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar los tableros públicos
+        run: |
+          curl -fsS --retry 4 --retry-delay 10 -H "Cache-Control: no-cache" \
+            "https://enlaza.pages.dev/api/tableros?respaldo=$(date +%s)" -o nuevo.json
+          # Solo se guarda si es la respuesta pública (nunca la de prueba) y trae tableros.
+          jq -e '.prueba == false and .revisar == false and (.tableros | length) > 0' nuevo.json > /dev/null
+          HOY=$(TZ=Europe/Madrid date +%F)
+          jq -e --arg hoy "$HOY" '[.tableros[].date] | max <= $hoy' nuevo.json > /dev/null
+          jq -c '{prueba: false, revisar: false, respaldo: true, hoy, hasta, tableros}' nuevo.json > tableros.json
+          rm nuevo.json
+      - name: Guardar si ha cambiado
+        run: |
+          if git diff --quiet -- tableros.json && git ls-files --error-unmatch tableros.json >/dev/null 2>&1; then
+            echo "Sin cambios"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tableros.json
+          git commit -m "Tableros hasta $(TZ=Europe/Madrid date +%F)"
+          git push
