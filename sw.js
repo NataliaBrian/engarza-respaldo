@@ -7,7 +7,7 @@
    - el juego se abre con la copia guardada en el móvil, y
    - los tableros se piden a la copia de respaldo en GitHub Pages (repositorio
      NataliaBrian/engarza-respaldo), que solo tiene los tableros hasta hoy. */
-const CACHE = "engarza-v65";
+const CACHE = "engarza-v66";
 const BASICOS = ["./", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png"];
 /* Dibujos de Tito y de la ayuda: se guardan si se puede, sin impedir la instalación si alguno falla. */
 const EXTRAS = ["mascota/celebra.webp", "mascota/contento.webp", "mascota/cruzados.webp", "mascota/fallo.webp",
@@ -19,7 +19,8 @@ const EXTRAS = ["mascota/celebra.webp", "mascota/contento.webp", "mascota/cruzad
   "juegos/caso/", "juegos/caso/datos.js",
   "juegos/oculta/", "juegos/oculta/validas.js", "portada/diario.webp", "portada/oculta.webp", "nav.js",
   "mascota/abaco.webp", "mascota/agacha.webp", "mascota/apunta-2.webp", "mascota/apunta.webp", "mascota/busca.webp", "mascota/cae-lupa.webp", "mascota/camina-2.webp", "mascota/camina.webp", "mascota/chiva-2.webp", "mascota/chiva.webp", "mascota/colgado.webp", "mascota/cruza-dedos.webp", "mascota/cuenta-dedos.webp", "mascota/duerme.webp", "mascota/escucha.webp", "mascota/feliz-salta.webp", "mascota/feliz-suelo.webp", "mascota/frota.webp", "mascota/idea.webp", "mascota/mapa.webp", "mascota/pesa.webp", "mascota/salta.webp", "mascota/saluda.webp", "mascota/sentado.webp", "mascota/sudor.webp", "mascota/tapa-ojos.webp", "mascota/tira-cadena.webp"];
-const RESPALDO = "https://nataliabrian.github.io/engarza-respaldo/tableros.json";
+/* Copia del juego en engarza.es (GitHub Pages, fuera de Cloudflare). */
+const RESPALDO = "https://engarza.es/tableros.json";
 const ESPERA = 4000;
 let caidoEn = 0; /* última vez que Cloudflare no contestó a tiempo */
 

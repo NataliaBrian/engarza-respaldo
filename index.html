@@ -766,7 +766,7 @@ function renderEnd() {
 const CUADROS = ["", "🟩", "🟨", "🟥", "🟦", "🟪", "🟧"];
 /* Enlace al compartir: la web hasta que Google Play apruebe la producción; entonces poner EN_PLAY = true. */
 const EN_PLAY = false;
-const ENLACE = EN_PLAY ? "https://play.google.com/store/apps/details?id=com.engarza.juego" : "https://enlaza.pages.dev";
+const ENLACE = EN_PLAY ? "https://play.google.com/store/apps/details?id=com.engarza.juego" : "https://engarza.es";
 function compartir(r) {
   const nivel = (NIVELES.find(l => l.id === LEVEL) || {}).name || "";
   const filas = S.solved.map((g, i) => (r.won || i < S.ganados ? CUADROS[g.level] : "⬜").repeat(S.n)).join("\n");
