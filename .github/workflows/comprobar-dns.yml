@@ -1,0 +1,12 @@
+name: Comprobar DNS de engarza.es
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/comprobar-dns.yml"]
+jobs:
+  dns:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for s in 1.1.1.1 8.8.8.8; do echo "== $s"; dig +short @$s engarza.es A; dig +short @$s www.engarza.es; done
