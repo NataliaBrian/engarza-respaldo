@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.engarza.juego",
+      "sha256_cert_fingerprints": [
+        "C4:79:58:86:3C:78:15:9F:75:90:27:2C:3F:14:C6:0C:EC:08:F8:5D:BC:DA:14:C4:CE:C6:DD:CB:65:E8:FA:F1",
+        "50:89:BF:EF:23:64:54:43:DC:E7:86:9E:BB:E0:63:BA:BF:2B:B7:23:92:D1:BE:DC:12:2F:7A:20:14:E9:77:64"
+      ]
+    }
+  }
+]
