@@ -49,8 +49,11 @@ jobs:
             [ -z "$f" ] && continue
             case "$f" in *..*|/*) echo "Ruta rara: $f"; exit 1;; esac
             mkdir -p "$D/$(dirname "$f")"
-            curl -fsS --retry 4 --retry-delay 5 "$B/$f" -o "$D/$f"
+            # -L: Cloudflare redirige las .html a su dirección sin extensión.
+            curl -fsSL --retry 4 --retry-delay 5 "$B/$f" -o "$D/$f"
+            [ -s "$D/$f" ] || { echo "Vacío: $f"; exit 1; }
           done < "$RUNNER_TEMP/archivos.txt"
+          grep -q "let API" "$D/index.html"
           mkdir -p "$D/api"
           cp "$RUNNER_TEMP/tableros.json" "$D/api/tableros"
           cp "$RUNNER_TEMP/tableros.json" "$D/tableros.json"
