@@ -1,16 +1,13 @@
-name: Comprobar DNS de engarza.es
+name: Comprobar engarza.es
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [".github/workflows/comprobar-dns.yml"]
 jobs:
-  dns:
+  web:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "== control"; dig +short google.es A | head -2
-          echo "== registro .es"; dig +norec @a.nic.es engarza.es NS | grep -A4 "AUTHORITY SECTION" || true
-          echo "== hostinger"; dig +short @athena.dns-parking.com engarza.es A; dig +short @athena.dns-parking.com www.engarza.es CNAME
-          echo "== publico"; dig engarza.es A @8.8.8.8 | grep -E "status|^engarza"
-          echo "== web"; curl -sI -m 15 http://engarza.es/ | head -5 || true
+          echo "== http"; curl -sI -m 15 http://engarza.es/ | head -3 || true
+          echo "== https"; curl -sI -m 15 https://engarza.es/ | head -3 || echo "sin https"
+          echo "== tableros"; curl -s -m 15 https://engarza.es/api/tableros | head -c 80 || true; echo
+          echo "== respaldo viejo"; curl -sI -m 15 https://nataliabrian.github.io/engarza-respaldo/tableros.json | grep -iE "^HTTP|location" || true
+          echo "== assetlinks"; curl -s -m 15 https://engarza.es/.well-known/assetlinks.json | head -c 120 || true
