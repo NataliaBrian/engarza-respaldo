@@ -1,0 +1,465 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3648CB">
+<title>Las cuentas de Tito</title>
+<link rel="icon" href="../../iconos/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#F7F7FB;--surface:#FFFFFF;--tile:#FFFFFF;--tile-edge:#DCDDEA;--ink:#1C2031;--muted:#5E6880;
+  --accent:#3648CB;--accent-ink:#FFFFFF;--soft-bg:#E8EBFC;--soft-edge:#B9C2F2;--play:#1F9D61;--play-dark:#157548;
+  --ok:#8DD8B6;--nueva:#F6BE6E;--mal:#F29A8C;--g-ink:#1B2232;
+  --g1:#8DD8B6;--g2:#F6BE6E;--g3:#F29A8C;--g4:#9AA8F0;
+  --toldo:#9A3E26;--toldo-2:#FFF3DF;--madera:#B98A5E;--vidrio:#EEF4F7;--pantalla:#1E2B22;--led:#9BF0A8;
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--nueva:#D9A04E;--mal:#D9786B;--g-ink:#10131A;
+  --g1:#5FB892;--g2:#D9A04E;--g3:#D9786B;--g4:#7C8AE0;
+  --toldo:#B5553A;--toldo-2:#E9DCC6;--madera:#6E5238;--vidrio:#1B2330;--pantalla:#0C130E;--led:#7FE08E;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--nueva:#D9A04E;--mal:#D9786B;--g-ink:#10131A;
+  --g1:#5FB892;--g2:#D9A04E;--g3:#D9786B;--g4:#7C8AE0;
+  --toldo:#B5553A;--toldo-2:#E9DCC6;--madera:#6E5238;--vidrio:#1B2330;--pantalla:#0C130E;--led:#7FE08E;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));
+  -webkit-tap-highlight-color:transparent}
+.app{max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.volver{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:48px;padding:0 16px 0 12px;margin-left:-4px;border-radius:999px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 1.05rem var(--font-body);text-decoration:none;white-space:nowrap}
+.volver svg{width:22px;height:22px;flex:none}
+.volver:active{transform:translateY(1px)}
+h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text-align:center;letter-spacing:-.01em}
+.como-link{border:0;background:none;color:var(--accent);cursor:pointer;padding:6px 0 6px 30px;width:70px;display:flex;justify-content:flex-end}
+.como-link svg{width:32px;height:32px}
+/* Cómo se juega: pantalla completa con Tito */
+.ayuda{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;overflow:auto;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ayuda-caja{width:100%;max-width:640px;margin:0 auto;flex:1;display:flex;flex-direction:column}
+.ayuda-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ayuda-top h2{margin:0;font:800 1.3rem var(--font-display)}
+.ayuda-x{border:0;background:transparent;color:var(--muted);width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.ayuda-x svg{width:22px;height:22px}
+.ayuda-slide{flex:1;display:flex;flex-direction:column}
+.ayuda-tito{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;min-height:6.4em}
+.ayuda-tito img{width:clamp(70px,18vw,104px);height:auto;flex:none;transform-origin:50% 100%}
+.ayuda-tito.vivo img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-respira 3.2s ease-in-out 1.8s infinite}
+.ayuda-tito.vivo p{animation:tito-burbuja .35s cubic-bezier(.2,1.4,.5,1) .3s backwards}
+.ayuda-tito p{margin:6px 0 0;padding:10px 13px;border-radius:4px 16px 16px 16px;background:var(--soft-bg);border:1.5px solid var(--soft-edge);line-height:1.4;font-size:clamp(.98rem,2.6vw,1.15rem);font-weight:600}
+.ayuda-media{flex:1;display:flex;justify-content:center;align-items:center;padding:8px 0}
+.ayuda-dots{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.ayuda-dots span{width:9px;height:9px;border-radius:50%;background:var(--tile-edge);transition:background .2s,transform .2s}
+.ayuda-dots span.on{background:var(--accent);transform:scale(1.25)}
+.ayuda-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.ayuda-nav .btn{padding:14px 10px;font-size:1.05rem}
+.ayuda-nav .btn:disabled{visibility:hidden}
+@keyframes masc-respira{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(1.02,.98) rotate(-2deg)}50%{transform:scale(.99,1.02) rotate(0)}75%{transform:scale(1.02,.98) rotate(2deg)}}
+@keyframes masc-salta{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-14px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg)}}
+@keyframes tito-entra{from{transform:translateX(-40px) translateY(-10px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tito-burbuja{from{transform:scale(.6);opacity:0;transform-origin:0 0}to{transform:scale(1);opacity:1}}
+@keyframes temblor{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pop{from{transform:scale(.85);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* Lista de puzles: en orden, solo se ven los tres siguientes */
+.elige{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.elige::-webkit-scrollbar{display:none}
+.chip{flex:none;font:800 .9rem var(--font-body);border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:disabled{cursor:default;color:var(--muted);border-style:dashed;background:transparent}
+.cuenta{font-weight:800;color:var(--muted);font-size:.9rem;margin:0 0 6px;text-align:center;min-height:1.2em}
+.cuenta b{color:var(--accent);font-size:1.05rem}
+.elegir{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+.elegir p{margin:0 0 10px;font:800 1.15rem var(--font-display)}
+.nivel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nivel button{font:800 1.15rem var(--font-display);border:1.5px solid var(--soft-edge);border-radius:14px;padding:14px 8px;background:var(--soft-bg);color:var(--accent);cursor:pointer}
+.nivel button small{display:block;font:700 .8rem var(--font-body);color:var(--muted);margin-top:3px}
+.nivel button.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+/* El toldo del mercado: rayas y borde de ondas */
+.toldo{height:22px;border-radius:10px 10px 0 0;background:repeating-linear-gradient(90deg,var(--toldo) 0 28px,var(--toldo-2) 28px 56px);position:relative}
+.toldo::after{content:"";position:absolute;left:0;right:0;top:100%;height:11px;
+  background:radial-gradient(circle at 14px 0,var(--toldo) 13.5px,transparent 14px) 0 0/56px 11px repeat-x,radial-gradient(circle at 14px 0,var(--toldo-2) 13.5px,transparent 14px) 28px 0/56px 11px repeat-x}
+.msg{min-height:1.4em;text-align:center;font-weight:800;color:var(--muted);margin:8px 0}
+.msg.bien{color:var(--play)}.msg.malo{color:var(--mal)}
+.btn{font:800 clamp(1rem,2.4vw,1.15rem) var(--font-body);border-radius:12px;padding:clamp(12px,1.6dvh,16px) 8px;border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn .i{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px}
+.btn.primario{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.soft{background:var(--soft-bg);border-color:var(--soft-edge);color:var(--accent)}
+.btn.verde{background:var(--play);border-color:var(--play);color:#fff;box-shadow:0 3px 0 var(--play-dark)}
+.tito-ayuda{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding-top:6px;padding-bottom:6px}
+.tito-ayuda img{width:auto;height:clamp(30px,4dvh,42px);margin:-4px 0}
+.fin{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:16px;text-align:center;margin-top:12px}
+.fin h2{font:800 1.4rem var(--font-display);margin:0 0 6px}
+.fin img.tito{width:90px;height:auto;display:block;margin:0 auto 4px;animation:masc-salta .6s ease-in-out 2}
+.fin p{margin:4px 0;color:var(--muted);font-weight:700}
+.fin .num{margin:0;font-size:.85rem}.fin .todas{font-weight:800;color:var(--play)}
+.fin .btn{width:100%;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:9}
+/* El puesto: caja registradora con el número que hay que cuadrar */
+.elegir .nota{font:700 .85rem var(--font-body);color:var(--muted);margin:-4px 0 10px}
+.modo{display:flex;justify-content:center;margin:0 auto 10px;width:max-content;border:1.5px solid var(--soft-edge);border-radius:999px;padding:3px;background:var(--surface)}
+.modo button{font:800 .9rem var(--font-body);border:0;background:transparent;color:var(--muted);border-radius:999px;padding:6px 16px;cursor:pointer}
+.modo button.on{background:var(--accent);color:var(--accent-ink)}
+.puesto{margin:8px 0 4px}
+.mostrador{border:5px solid var(--madera);border-top:0;border-radius:0 0 14px 14px;background:var(--vidrio);padding:20px 12px 12px;display:flex;align-items:flex-end;gap:10px}
+.caja{flex:1;display:flex;flex-direction:column;align-items:center}
+.caja svg.cuerpo{display:none}
+.pantalla{background:var(--pantalla);border-radius:10px 10px 4px 4px;border:4px solid #3A3F4C;padding:6px 16px 4px;min-width:62%;text-align:center;box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+.pantalla small{display:block;color:var(--led);opacity:.7;font:800 .72rem var(--font-body);letter-spacing:.12em;text-transform:uppercase}
+.pantalla b{display:block;color:var(--led);font:800 clamp(2.4rem,12vw,3.4rem)/1.05 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;text-shadow:0 0 10px color-mix(in srgb,var(--led) 60%,transparent)}
+.base{width:92%;height:16px;background:#3A3F4C;border-radius:4px 4px 8px 8px;margin-top:-2px}
+.cajon{width:100%;height:12px;background:var(--madera);border-radius:0 0 6px 6px}
+.puesto-tito{width:auto;height:clamp(74px,19vw,107px);max-width:clamp(80px,22vw,124px);object-fit:contain;flex:none;transform-origin:50% 100%}
+.puesto-tito.salta{animation:masc-salta .6s ease-in-out 2}
+.fichas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.f{height:clamp(58px,9dvh,78px);border-radius:12px;border:1.5px solid var(--tile-edge);background:var(--tile);color:var(--ink);cursor:pointer;
+  font:800 clamp(1.5rem,7vw,2.1rem) var(--font-display);box-shadow:0 3px 0 var(--tile-edge);padding:0;transition:transform .12s}
+.f:active{transform:translateY(2px);box-shadow:none}
+.f.vacia{visibility:hidden}
+.f.nuevo{background:var(--soft-bg);border-color:var(--soft-edge);animation:pop .3s ease}
+.f[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.f.chiva{outline:3px dashed var(--nueva);outline-offset:2px}
+.f.bien{background:var(--ok);border-color:var(--ok);color:var(--g-ink)}
+.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.op{height:clamp(50px,7dvh,62px);border-radius:12px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 1.9rem var(--font-display);cursor:pointer;padding:0}
+.op[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.op.chiva{outline:3px dashed var(--nueva);outline-offset:2px}
+.ticket{background:var(--surface);border:1.5px dashed var(--tile-edge);border-radius:10px;padding:8px 12px;margin:10px 0 0;min-height:44px;font:700 1rem ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink)}
+.ticket p{margin:2px 0}
+.ticket .vacio{color:var(--muted);font-family:var(--font-body);font-weight:700;font-size:.9rem}
+.controles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.leyenda{font-size:.82rem;color:var(--muted);text-align:center;margin:10px 0 0}
+.fin .ticket{text-align:left;display:inline-block;min-width:60%}
+/* Dibujo de ejemplo de la ayuda */
+.ej{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ej .pantalla{min-width:140px}
+.ej .fl{display:flex;gap:6px}
+.ej .fl b{width:46px;height:42px;border-radius:9px;border:1.5px solid var(--tile-edge);background:var(--tile);display:grid;place-items:center;font:800 1.15rem var(--font-display)}
+.ej .fl b.s{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ej .fl b.o{background:var(--soft-bg);color:var(--accent);border-color:var(--soft-edge)}
+
+/* Vídeos del «cómo se juega» (jugadas de ejemplo inventadas) */
+#ayuda .ayuda-caja,#ayuda .ayuda-slide,#ayuda .ayuda-media{min-height:0}
+#ayuda{overflow:hidden}
+#ayuda .ayuda-media{padding:0}
+#ayuda .ayuda-media{container-type:size;width:100%}
+#ayuda .ayuda-media video,#ayuda .ayuda-media img{display:block;width:min(100cqw, 100cqh * var(--arn, .66));height:auto;max-width:100%;max-height:100%;aspect-ratio:var(--ar);object-fit:contain;border-radius:14px;border:1.5px solid var(--tile-edge);background:var(--bg)}
+</style></head><body>
+<div class="app">
+  <header>
+    <a class="volver" href="../../mapa/" aria-label="Volver al mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa</a>
+    <h1>Las cuentas de Tito</h1>
+    <button class="como-link" id="b-como" type="button" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg></button>
+  </header>
+
+  <p class="cuenta" id="cuenta"></p>
+  <div class="elige" id="elige"></div>
+
+  <div class="elegir" id="elegir" hidden>
+    <p>¿Cómo quieres jugar?</p><p class="nota">Lo recordaré para las siguientes. Luego puedes cambiarlo dentro.</p>
+    <div class="nivel" id="nivel" role="group" aria-label="Nivel"><button type="button" data-n="0">Fácil<small>Sale con 2 o 3 cuentas</small></button><button type="button" data-n="1">Difícil<small>Hacen falta más cuentas</small></button></div>
+  </div>
+
+  <div id="juego">
+    <div class="modo" id="modo" role="group" aria-label="Nivel"><button type="button" data-n="0">Fácil</button><button type="button" data-n="1">Difícil</button></div>
+    <div class="puesto"><div class="toldo" aria-hidden="true"></div>
+      <div class="mostrador">
+        <div class="caja"><div class="pantalla"><small>Hay que llegar a</small><b id="objetivo">0</b></div><div class="base"></div><div class="cajon"></div></div>
+        <img class="puesto-tito" id="tito" src="../../mascota/abaco.webp" alt="Tito" width="54" height="68">
+      </div>
+    </div>
+    <div class="fichas" id="fichas" aria-label="Números"></div>
+    <div class="ops" id="ops" role="group" aria-label="Operaciones">
+      <button class="op" type="button" data-op="+" aria-label="Sumar">+</button>
+      <button class="op" type="button" data-op="−" aria-label="Restar">−</button>
+      <button class="op" type="button" data-op="×" aria-label="Multiplicar">×</button>
+      <button class="op" type="button" data-op="÷" aria-label="Dividir">÷</button>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="ticket" id="ticket"></div>
+    <div class="controles">
+      <button class="btn" id="b-deshacer" type="button">Deshacer</button>
+      <button class="btn" id="b-empezar" type="button">Empezar</button>
+      <button class="btn soft tito-ayuda" id="b-lupa" type="button"><img src="../../mascota/mira.webp" alt="" width="28" height="35"><span>Ayuda</span></button>
+    </div>
+    <p class="leyenda">Cada número se usa una vez. No hace falta usarlos todos.</p>
+  </div>
+  <div class="fin" id="fin" hidden></div>
+</div>
+
+<div class="ayuda" id="ayuda" role="dialog" aria-modal="true" aria-labelledby="ayuda-t" hidden style="--ar:420 / 700"><div class="ayuda-caja">
+  <div class="ayuda-top"><h2 id="ayuda-t">Cómo se juega</h2><button class="ayuda-x" id="ayuda-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ayuda-slide"><div class="ayuda-tito"><img src="../../mascota/contento.webp" alt="Tito" width="54" height="68"><p>¡Hola! Este es mi <b>puesto</b>. La caja dice a qué número hay que llegar. Tienes 6 números y las cuatro cuentas: sumar, restar, multiplicar y dividir.</p></div><div class="ayuda-media"><img style="--ar:394 / 576;--arn:0.6840" src="ayuda/cue-puesto.webp" alt="" loading="lazy"></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito"><img src="../../mascota/mira.webp" alt="Tito" width="54" height="68"><p>Toca un número, luego la cuenta y luego otro número. Los dos se juntan en uno nuevo con el resultado, y puedes seguir con él.</p></div><div class="ayuda-media"><video style="--ar:412 / 612;--arn:0.6732" src="ayuda/cue-cuenta.mp4" muted loop playsinline preload="none" poster="ayuda/cue-cuenta.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito"><img src="../../mascota/cruzados.webp" alt="Tito" width="54" height="68"><p>Solo valen números enteros y positivos: la resta no puede dar cero ni menos, y la división tiene que ser exacta. Si te equivocas, pulsa <b>Deshacer</b>.</p></div><div class="ayuda-media"><video style="--ar:412 / 594;--arn:0.6936" src="ayuda/cue-reglas.mp4" muted loop playsinline preload="none" poster="ayuda/cue-reglas.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito"><img src="../../mascota/reloj.webp" alt="Tito" width="54" height="68"><p>En <b>Fácil</b> salen con 2 o 3 cuentas; en <b>Difícil</b> hacen falta más. ¿Te atascas? <b>Tócame</b> y te chivo la siguiente cuenta. Tengo 3 ayudas. Puedes cambiar entre Fácil y Difícil arriba del puesto.</p></div><div class="ayuda-media"><video style="--ar:412 / 612;--arn:0.6732" src="ayuda/cue-ayuda.mp4" muted loop playsinline preload="none" poster="ayuda/cue-ayuda.webp"></video></div></div>
+  <div class="ayuda-dots" id="ayuda-dots" aria-hidden="true"></div>
+  <div class="ayuda-nav"><button class="btn" id="ayuda-prev" type="button">Atrás</button><button class="btn primario" id="ayuda-next" type="button">Siguiente</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="datos.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MASCOTA = "../../mascota/";
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const elige = a => a[Math.floor(Math.random() * a.length)];
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+async function compartirTexto(texto) {
+  try { if (navigator.share) { await navigator.share({ text: texto }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(texto); toast("Copiado: pégalo donde quieras"); } catch (e) { toast("No se ha podido copiar"); }
+}
+const minutos = (a, b) => { const m = Math.max(1, Math.round((b - a) / 60000)); return m < 60 ? "unos " + m + " min" : "más de 1 h"; };
+const ICONO_COMPARTIR = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+
+/* Cómo se juega: pantallas con Tito. Sale sola la primera vez. */
+function montarAyuda(claveVista) {
+  const AY = { i: 0, slides: [...document.querySelectorAll(".ayuda-slide")] };
+  $("ayuda-dots").innerHTML = AY.slides.map(() => "<span></span>").join("");
+  const ir = n => {
+    AY.i = Math.max(0, Math.min(n, AY.slides.length - 1));
+    AY.slides.forEach((sl, k) => { sl.hidden = k !== AY.i; const v = sl.querySelector("video"); if (v) { if (k === AY.i) { v.currentTime = 0; const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause(); } });
+    const t = AY.slides[AY.i].querySelector(".ayuda-tito");
+    if (t) { t.classList.remove("vivo"); void t.offsetWidth; t.classList.add("vivo"); }
+    [...$("ayuda-dots").children].forEach((d, k) => d.classList.toggle("on", k === AY.i));
+    $("ayuda-prev").disabled = AY.i === 0;
+    $("ayuda-next").textContent = AY.i === AY.slides.length - 1 ? "¡A jugar!" : "Siguiente";
+  };
+  const cerrar = () => { $("ayuda").hidden = true; AY.slides.forEach(sl => { const v = sl.querySelector("video"); if (v) v.pause(); }); guardar(claveVista, 1); };
+  const abrir = () => { $("ayuda").hidden = false; ir(0); };
+  $("b-como").onclick = abrir;
+  $("ayuda-x").onclick = cerrar;
+  $("ayuda-prev").onclick = () => ir(AY.i - 1);
+  $("ayuda-next").onclick = () => AY.i === AY.slides.length - 1 ? cerrar() : ir(AY.i + 1);
+  document.addEventListener("keydown", e => { if (!$("ayuda").hidden && e.key === "Escape") cerrar(); });
+  let x0 = null; const box = $("ayuda");
+  box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) ir(AY.i + (dx < 0 ? 1 : -1)); });
+  if (!leer(claveVista, 0)) abrir();
+}
+const AYUDAS = 3;
+const CUENTAS = self.CUENTAS;
+const clave = id => "cuentas-" + id;
+let C, P;
+let fichas = [];     // [{v, nuevo}] o null si ya se ha usado
+let historial = [];  // [{fichas, paso}] para deshacer
+let pasos = [];      // ["25 × 4 = 100"]
+let a = null, op = null;   // primer número elegido y operación
+let chiva = null;    // paso que enseña Tito
+let celebrando = false;  // un momento de fiesta antes de la pantalla final
+
+function operar(x, o, y) {
+  if (o === "+") return x + y;
+  if (o === "−") return x > y ? x - y : null;
+  if (o === "×") return x * y;
+  if (o === "÷") return y > 1 && x % y === 0 ? x / y : null;
+  return null;
+}
+/* Busca la forma más corta de llegar desde los números que quedan (para la ayuda de Tito) */
+function resolver(nums, objetivo) {
+  if (nums.includes(objetivo)) return [];
+  for (let tope = 1; tope < nums.length; tope++) {
+    const vistos = new Set(), camino = [];
+    const dfs = (lista, quedan) => {
+      if (!quedan) return false;
+      const k = lista.slice().sort((x, y) => x - y).join(",") + "|" + quedan;
+      if (vistos.has(k)) return false; vistos.add(k);
+      for (let i = 0; i < lista.length; i++) for (let j = 0; j < lista.length; j++) {
+        if (i === j) continue;
+        for (const o of ["+", "−", "×", "÷"]) {
+          if ((o === "+" || o === "×") && i > j) continue;
+          const r = operar(lista[i], o, lista[j]); if (r === null) continue;
+          camino.push([lista[i], o, lista[j], r]);
+          if (r === objetivo) return true;
+          const resto = lista.filter((_, q) => q !== i && q !== j); resto.push(r);
+          if (dfs(resto, quedan - 1)) return true;
+          camino.pop();
+        }
+      }
+      return false;
+    };
+    if (dfs(nums, tope)) return camino;
+  }
+  return null;
+}
+
+const nuevoProgreso = () => ({ nivel: null, ayudas: 0, hecha: false, pasos: [], inicio: Date.now(), fin: 0 });
+const objetivo = () => P.nivel === 1 ? C.d : C.f;
+
+function abrir(id) {
+  C = CUENTAS.find(c => c.id === id) || CUENTAS[0];
+  P = Object.assign(nuevoProgreso(), leer(clave(C.id), {}));
+  if (P.nivel === null && leer("cuentas-nivel", null) !== null) { P.nivel = leer("cuentas-nivel", 0); P.inicio = Date.now(); }
+  empezar();
+  pintarElige();
+}
+function empezar() {
+  fichas = C.n.map(v => ({ v, nuevo: false })); historial = []; pasos = []; a = null; op = null; chiva = null;
+  mensaje("", ""); pintar();
+}
+
+const esHecha = id => !!leer(clave(id), {}).hecha;
+const pendientes = () => CUENTAS.filter(c => !esHecha(c.id));
+const siguienteId = () => (pendientes()[0] || CUENTAS[CUENTAS.length - 1]).id;
+function pintarElige() {
+  const hechas = CUENTAS.length - pendientes().length;
+  $("cuenta").innerHTML = hechas ? "Llevas <b>" + hechas + "</b> " + (hechas === 1 ? "cuenta cuadrada" : "cuentas cuadradas") : "";
+  $("elige").innerHTML = "";
+  pendientes().slice(0, 3).forEach((x, k) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.textContent = "Cuenta nº " + x.id;
+    if (x.id === C.id) b.classList.add("on");
+    if (k === 0) b.onclick = () => abrir(x.id); else { b.disabled = true; b.setAttribute("aria-label", "Cuenta nº " + x.id + ", aún cerrada"); }
+    $("elige").appendChild(b);
+  });
+}
+
+function pintar() {
+  const terminada = P.hecha && !celebrando;
+  const eligiendo = !P.hecha && P.nivel === null;
+  $("elegir").hidden = !eligiendo;
+  document.querySelectorAll("#modo button").forEach(b => b.classList.toggle("on", +b.dataset.n === P.nivel));
+  $("juego").hidden = terminada || eligiendo;
+  $("fin").hidden = !terminada;
+  if (terminada) { pintarFin(); return; }
+  if (eligiendo) return;
+  $("objetivo").textContent = objetivo();
+  const caja = $("fichas"); caja.innerHTML = "";
+  fichas.forEach((f, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    if (!f) { b.className = "f vacia"; b.disabled = true; b.setAttribute("aria-hidden", "true"); caja.appendChild(b); return; }
+    b.className = "f" + (f.nuevo ? " nuevo" : "") + (f.v === objetivo() ? " bien" : "") + (chiva && (chiva.i === i || chiva.j === i) ? " chiva" : "");
+    b.textContent = f.v; b.setAttribute("aria-pressed", a === i ? "true" : "false");
+    b.onclick = () => tocar(i);
+    caja.appendChild(b);
+  });
+  document.querySelectorAll(".op").forEach(b => {
+    b.setAttribute("aria-pressed", op === b.dataset.op ? "true" : "false");
+    b.classList.toggle("chiva", !!chiva && chiva.op === b.dataset.op);
+  });
+  $("ticket").innerHTML = pasos.length ? pasos.map(p => "<p>" + p + "</p>").join("") : '<p class="vacio">Aquí se apuntan tus cuentas.</p>';
+  $("b-deshacer").disabled = !historial.length;
+  $("b-empezar").disabled = !historial.length;
+  $("b-lupa").querySelector("span").textContent = "Ayuda (" + (AYUDAS - P.ayudas) + ")";
+  $("b-lupa").disabled = P.ayudas >= AYUDAS;
+}
+
+function mensaje(t, cls) { $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); }
+
+function tocar(i) {
+  if (celebrando) return;
+  if (a === null || op === null) { a = a === i ? null : i; pintar(); return; }
+  if (i === a) { a = null; op = null; pintar(); return; }
+  const x = fichas[a].v, y = fichas[i].v, r = operar(x, op, y);
+  if (r === null) {
+    mensaje(op === "−" ? "La resta tiene que dar más de cero" : y === 1 && op === "÷" ? "Dividir entre 1 no cambia nada" : "Esa división no es exacta", "malo");
+    op = null; pintar(); return;
+  }
+  historial.push({ fichas: fichas.map(f => f && Object.assign({}, f)), pasos: pasos.slice() });
+  pasos.push(x + " " + op + " " + y + " = " + r);
+  fichas[i] = { v: r, nuevo: true }; fichas[a] = null;
+  a = null; op = null; chiva = null;
+  if (r === objetivo()) {
+    P.hecha = true; P.fin = Date.now(); P.pasos = pasos.slice();
+    guardar(clave(C.id), P);
+    mensaje("¡Cuadra la caja!", "bien");
+    const t = $("tito"); t.src = MASCOTA + "celebra.webp"; t.classList.add("salta");
+    celebrando = true; pintar();
+    setTimeout(() => { celebrando = false; t.classList.remove("salta"); t.src = MASCOTA + "abaco.webp"; pintar(); pintarElige(); scrollTo(0, 0); }, 1500);
+    return;
+  }
+  mensaje("", "");
+  pintar();
+}
+function deshacer() {
+  const h = historial.pop(); if (!h) return;
+  fichas = h.fichas; pasos = h.pasos; a = null; op = null; chiva = null; mensaje("", ""); pintar();
+}
+
+/* Tito mira lo que queda y chiva la siguiente cuenta (o avisa si por ahí no se llega) */
+function ayuda() {
+  if (P.ayudas >= AYUDAS) return;
+  const vivos = fichas.map((f, i) => f ? i : -1).filter(i => i >= 0);
+  const sol = resolver(vivos.map(i => fichas[i].v), objetivo());
+  const t = $("tito");
+  if (!sol) {
+    mensaje("Por aquí ya no se llega. Deshaz alguna cuenta.", "malo");
+    t.src = MASCOTA + "fallo.webp"; setTimeout(() => { t.src = MASCOTA + "abaco.webp"; }, 1500);
+    return;
+  }
+  const [x, o, y] = sol[0];
+  const i = vivos.find(k => fichas[k].v === x), j = vivos.find(k => k !== i && fichas[k].v === y);
+  chiva = { i, j, op: o };
+  P.ayudas++; guardar(clave(C.id), P);
+  a = null; op = null;
+  mensaje("Tito te chiva: prueba " + x + " " + o + " " + y, "");
+  t.src = MASCOTA + "cuenta-dedos.webp"; setTimeout(() => { t.src = MASCOTA + "abaco.webp"; }, 1500);
+  pintar();
+}
+
+function pintarFin() {
+  const n = (P.pasos || []).length;
+  const titulo = P.ayudas ? "¡Caja cuadrada!" : "¡Cuadrada a la primera!";
+  const quedan = pendientes();
+  const sig = quedan.length ? '<button class="btn verde" id="b-sig" type="button">Siguiente: cuenta nº ' + quedan[0].id + "</button>" : '<p class="todas">¡Has hecho todas! Pronto habrá más.</p>';
+  $("fin").innerHTML = '<img class="tito" src="' + MASCOTA + 'celebra.webp" alt="Tito"><p class="num">Cuenta nº ' + C.id + " · " + (P.nivel === 1 ? "Difícil" : "Fácil") + "</p><h2>" + titulo + "</h2>" +
+    '<div class="ticket">' + (P.pasos || []).map(p => "<p>" + p + "</p>").join("") + "</div>" +
+    "<p>" + n + (n === 1 ? " cuenta" : " cuentas") + " · " + (P.ayudas ? P.ayudas + (P.ayudas === 1 ? " ayuda" : " ayudas") : "sin ayuda") + " · " + minutos(P.inicio, P.fin) + "</p>" +
+    '<button class="btn" id="b-compartir" type="button">' + ICONO_COMPARTIR + "Compartir</button>" + sig;
+  $("b-compartir").onclick = () => compartirTexto("Las cuentas de Tito nº " + C.id + (P.nivel === 1 ? " · Difícil" : "") + "\nHe llegado a " + objetivo() + " con " + n + (n === 1 ? " cuenta" : " cuentas") + (P.ayudas ? " y " + P.ayudas + (P.ayudas === 1 ? " ayuda" : " ayudas") : " sin ayuda") + "\nEngarza");
+  if ($("b-sig")) $("b-sig").onclick = () => { abrir(siguienteId()); scrollTo(0, 0); };
+}
+
+/* Elegir o cambiar de nivel: se recuerda para las siguientes; la cuenta empieza de nuevo con el otro objetivo */
+function ponerNivel(n) {
+  guardar("cuentas-nivel", n);
+  if (P.nivel === n) return;
+  const antes = P.nivel;
+  P.nivel = n; P.ayudas = 0; P.inicio = Date.now(); guardar(clave(C.id), P);
+  empezar();
+  if (antes !== null) toast("Cuenta en " + (n === 1 ? "Difícil" : "Fácil"));
+}
+document.querySelectorAll("#nivel button, #modo button").forEach(b => b.onclick = () => ponerNivel(+b.dataset.n));
+document.querySelectorAll(".op").forEach(b => b.onclick = () => {
+  if (a === null) { mensaje("Primero toca un número", ""); return; }
+  op = op === b.dataset.op ? null : b.dataset.op; mensaje("", ""); pintar();
+});
+$("b-deshacer").onclick = deshacer;
+$("b-empezar").onclick = empezar;
+$("b-lupa").onclick = ayuda;
+montarAyuda("cuentas-como");
+abrir(siguienteId());
+</script>
+<script src="../../nav.js" data-actual="mundo"></script>
+<script src="../tito-toca.js"></script>
+<script>
+/* Tocar a Tito: cómo vas, sin desvelar las cuentas. Cada frase tiene varias formas de decirse. */
+titoToca("#tito", () => {
+  if (!C || !P) return null;
+  if (P.hecha) return [[["La caja ya cuadra. ¡A por la siguiente!", "¡Cuentas claras! Vamos a por otra."], "abaco"]];
+  if (P.nivel === null) return [["Elige si quieres jugar en Fácil o en Difícil."]];
+  const N = titoToca.num, vivos = fichas.filter(Boolean).length, f = [];
+  f.push(a === null ? [["Toca un número para empezar una cuenta.", "Elige el primer número."], "cuenta-dedos"] : op === null ? [["Ahora elige si sumas, restas, multiplicas o divides.", "¿Qué cuenta hacemos con él?"]] : [["Ahora toca el segundo número.", "Falta el otro número de la cuenta."]]);
+  f.push([["Hay que llegar a " + objetivo() + ". Te quedan " + N(vivos) + " números.", "Objetivo: " + objetivo() + ". Tienes " + N(vivos) + " números para jugar."]]);
+  f.push([["No hace falta usar todos los números.", "Si te sobra alguno, no pasa nada."]]);
+  f.push([["Multiplicar te acerca rápido. Luego ajusta sumando o restando.", "Busca primero algo cerca del objetivo y luego afina."]]);
+  f.push([["Si te lías, pulsa Deshacer o Empezar. No cuenta como fallo.", "Deshacer es gratis: prueba sin miedo."]]);
+  if (AYUDAS - P.ayudas > 0) f.push([["Me quedan " + N(AYUDAS - P.ayudas) + (AYUDAS - P.ayudas === 1 ? " ayuda" : " ayudas") + ". Pulsa Ayuda y te chivo una cuenta.", "Si no sale, con Ayuda te digo la siguiente cuenta."]]);
+  return f;
+}, t => mensaje(t, ""));
+</script>
+</body></html>

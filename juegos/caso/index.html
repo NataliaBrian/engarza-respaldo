@@ -1,0 +1,1140 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3648CB">
+<title>El caso completo</title>
+<link rel="icon" href="../../iconos/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#F7F7FB;--surface:#FFFFFF;--tile:#FFFFFF;--tile-edge:#DCDDEA;--ink:#1C2031;--muted:#5E6880;
+  --accent:#3648CB;--accent-ink:#FFFFFF;--soft-bg:#E8EBFC;--soft-edge:#B9C2F2;--play:#1F9D61;--play-dark:#157548;
+  --ok:#8DD8B6;--nueva:#F6BE6E;--mal:#F29A8C;--g-ink:#1B2232;--amarillo:#F2D16B;--naranja:#F6BE6E;
+  --g1:#8DD8B6;--g2:#F6BE6E;--g3:#F29A8C;--g4:#9AA8F0;
+  --plaza:#7E2236;--plaza-2:#9C3149;--piedra:#C9BFB2;--piedra-2:#E8E1D6;--carpeta:#F3E3C3;--carpeta-borde:#D9BF8E;--carpeta-tinta:#5A3D1A;
+  --peldano:#C9A27A;--hierro:#8A94A8;--pantalla:#1E2B22;--led:#9BF0A8;
+  --marco:#2A3140;--fondo-panel:#141A25;--ficha-a:#323B4D;--ficha-b:#29313F;--cifra:#FFD25A;--verde-a:#7EE89A;--verde-b:#5CD47D;
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--nueva:#D9A04E;--mal:#D9786B;--g-ink:#10131A;--amarillo:#D9B54E;--naranja:#D9A04E;
+  --g1:#5FB892;--g2:#D9A04E;--g3:#D9786B;--g4:#7C8AE0;
+  --plaza:#A23A52;--plaza-2:#B84B64;--piedra:#4A4540;--piedra-2:#2A2724;--carpeta:#3A3226;--carpeta-borde:#5E5038;--carpeta-tinta:#F0DDB8;
+  --peldano:#6B5440;--hierro:#4D586C;--pantalla:#0C130E;--led:#7FE08E;
+  --marco:#30384A;--fondo-panel:#0B0F16;--ficha-a:#2C3545;--ficha-b:#232A37;--cifra:#FFCB45;--verde-a:#6AD887;--verde-b:#4DC06C;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--nueva:#D9A04E;--mal:#D9786B;--g-ink:#10131A;--amarillo:#D9B54E;--naranja:#D9A04E;
+  --g1:#5FB892;--g2:#D9A04E;--g3:#D9786B;--g4:#7C8AE0;
+  --plaza:#A23A52;--plaza-2:#B84B64;--piedra:#4A4540;--piedra-2:#2A2724;--carpeta:#3A3226;--carpeta-borde:#5E5038;--carpeta-tinta:#F0DDB8;
+  --peldano:#6B5440;--hierro:#4D586C;--pantalla:#0C130E;--led:#7FE08E;
+  --marco:#30384A;--fondo-panel:#0B0F16;--ficha-a:#2C3545;--ficha-b:#232A37;--cifra:#FFCB45;--verde-a:#6AD887;--verde-b:#4DC06C;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));
+  -webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.volver{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:48px;padding:0 16px 0 12px;margin-left:-4px;border-radius:999px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 1.05rem var(--font-body);text-decoration:none;white-space:nowrap}
+.volver svg{width:22px;height:22px;flex:none}
+.volver:active{transform:translateY(1px)}
+h1{font:800 clamp(1.2rem,5.2vw,1.55rem) var(--font-display);margin:0;flex:1;text-align:center;letter-spacing:-.01em}
+.como-link{border:0;background:none;color:var(--accent);cursor:pointer;padding:6px 0 6px 30px;width:70px;display:flex;justify-content:flex-end}
+.como-link svg{width:32px;height:32px}
+/* Cómo se juega: pantalla completa con Tito */
+.ayuda{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;overflow:auto;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ayuda-caja{width:100%;max-width:640px;margin:0 auto;flex:1;display:flex;flex-direction:column}
+.ayuda-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ayuda-top h2{margin:0;font:800 1.3rem var(--font-display)}
+.ayuda-x{border:0;background:transparent;color:var(--muted);width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.ayuda-x svg{width:22px;height:22px}
+.ayuda-slide{flex:1;display:flex;flex-direction:column}
+.ayuda-tito{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;min-height:6.4em}
+.ayuda-tito img{width:clamp(70px,18vw,104px);height:auto;flex:none;transform-origin:50% 100%}
+.ayuda-tito.vivo img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-respira 3.2s ease-in-out 1.8s infinite}
+.ayuda-tito.vivo p{animation:tito-burbuja .35s cubic-bezier(.2,1.4,.5,1) .3s backwards}
+.ayuda-tito p{margin:6px 0 0;padding:10px 13px;border-radius:4px 16px 16px 16px;background:var(--soft-bg);border:1.5px solid var(--soft-edge);line-height:1.4;font-size:clamp(.98rem,2.6vw,1.15rem);font-weight:600}
+.ayuda-media{flex:1;display:flex;justify-content:center;align-items:center;padding:8px 0}
+.ayuda-dots{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.ayuda-dots span{width:9px;height:9px;border-radius:50%;background:var(--tile-edge);transition:background .2s,transform .2s}
+.ayuda-dots span.on{background:var(--accent);transform:scale(1.25)}
+.ayuda-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.ayuda-nav .btn{padding:14px 10px;font-size:1.05rem}
+.ayuda-nav .btn:disabled{visibility:hidden}
+@keyframes masc-respira{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(1.02,.98) rotate(-2deg)}50%{transform:scale(.99,1.02) rotate(0)}75%{transform:scale(1.02,.98) rotate(2deg)}}
+@keyframes masc-salta{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-14px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg)}}
+@keyframes tito-entra{from{transform:translateX(-40px) translateY(-10px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tito-burbuja{from{transform:scale(.6);opacity:0;transform-origin:0 0}to{transform:scale(1);opacity:1}}
+@keyframes temblor{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes latido-r{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes sube{from{transform:scale(.7);opacity:.3}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(.85)}to{transform:none}}
+@keyframes rompe{0%{transform:scale(1)}30%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes enciende{0%{filter:brightness(1)}40%{filter:brightness(1.5)}100%{filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Lista de casos: en orden, solo se ven los tres siguientes */
+.elige{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.elige::-webkit-scrollbar{display:none}
+.chip{flex:none;font:800 .9rem var(--font-body);border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:disabled{cursor:default;color:var(--muted);border-style:dashed;background:transparent}
+.fila-elige{display:flex;align-items:center;gap:8px}
+.fila-elige .elige{flex:1;min-width:0}
+.b-recorrido{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;margin-bottom:10px;padding:0 13px;border-radius:999px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 .9rem var(--font-body);cursor:pointer}
+.b-recorrido svg{width:20px;height:20px}
+.cuenta{font-weight:800;color:var(--muted);font-size:.9rem;margin:0 0 6px;text-align:center;min-height:1.2em}
+.cuenta b{color:var(--accent);font-size:1.05rem}
+/* Recorrido: los casos hechos con su medalla, por un camino de adoquines */
+.recorrido .ayuda-caja{max-width:520px}
+.leyenda-r{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font:700 .85rem var(--font-body);color:var(--muted);margin:4px 0 16px}
+.leyenda-r span{display:inline-flex;align-items:center;gap:4px}
+.leyenda-r svg{width:18px;height:18px}
+.leyenda-r i{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid}
+.leyenda-r i.v{border-color:var(--play);background:color-mix(in srgb,var(--ok) 35%,var(--surface))}
+.leyenda-r i.r{border-color:var(--mal);background:color-mix(in srgb,var(--mal) 22%,var(--surface))}
+.aviso-r{font:700 .9rem var(--font-body);color:var(--muted);text-align:center;margin:0 0 14px}
+.ejemplo-r{background:var(--nueva);color:var(--g-ink);font:800 .8rem var(--font-body);text-align:center;border-radius:8px;padding:5px;margin-bottom:10px}
+.camino{position:relative;margin:0 0 6px}
+.camino svg.via{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.via .borde{stroke:var(--piedra);stroke-width:44;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.via .suelo{stroke:var(--piedra-2);stroke-width:36;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.via .raya{stroke:var(--piedra);stroke-width:30;fill:none;stroke-dasharray:1 10;stroke-linecap:round;opacity:.5}
+.tito-r{position:absolute;width:44px;z-index:2;height:auto;pointer-events:none;animation:masc-respira 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.salida{position:absolute;transform:translate(-50%,-50%);font:800 .72rem var(--font-body);color:var(--g-ink);background:var(--nueva);border-radius:6px;padding:3px 7px;white-space:nowrap}
+.parada{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:default}
+.parada .bola{width:clamp(56px,16vw,70px);height:clamp(56px,16vw,70px);border-radius:50%;display:grid;place-items:center;font:800 1.35rem var(--font-display);border:3px solid var(--tile-edge);background:var(--surface);position:relative}
+.parada .medallas{position:absolute;right:-14px;bottom:-6px;display:flex;gap:2px}
+.parada .medalla{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--surface)}
+.parada .medalla svg{width:17px;height:17px}
+.parada .medalla.estrella{background:#F2D16B;color:#5A3D00}
+.parada .medalla.bombilla{background:#9FD4F5;color:#0E3550}
+.parada .medalla.calavera{background:var(--ink);color:var(--bg)}
+.parada.hecho,.parada.fallado,.parada.ahora{cursor:pointer}
+.parada.hecho .bola{border-color:var(--play);background:color-mix(in srgb,var(--ok) 35%,var(--surface))}
+.parada.fallado .bola{border-color:var(--mal);background:color-mix(in srgb,var(--mal) 22%,var(--surface))}
+.parada.ahora .bola{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);animation:latido-r 1.8s ease-in-out infinite}
+.parada.cerrado .bola{border-style:dashed;color:var(--muted);background:transparent;opacity:.6}
+.parada.pronto .bola{font:800 .72rem var(--font-body);text-align:center;line-height:1.15;border-style:dashed;color:var(--muted);background:var(--piedra-2)}
+.paginas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 0}
+.paginas button{width:52px;height:48px;border-radius:14px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);cursor:pointer;display:grid;place-items:center}
+.paginas button svg{width:26px;height:26px}
+.paginas button:disabled{visibility:hidden}
+.paginas span{font:800 .95rem var(--font-body);color:var(--muted)}
+/* Elegir nivel la primera vez */
+.elegir{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+.elegir p{margin:0 0 10px;font:800 1.15rem var(--font-display)}
+.elegir .nota{font:700 .85rem var(--font-body);color:var(--muted);margin:-4px 0 10px}
+.nivel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.nivel button svg{width:26px;height:26px;display:block;margin:0 auto 4px}
+.nivel button{font:800 1.15rem var(--font-display);border:1.5px solid var(--soft-edge);border-radius:14px;padding:14px 6px;background:var(--soft-bg);color:var(--accent);cursor:pointer}
+.nivel button small{display:block;font:700 .8rem var(--font-body);color:var(--muted);margin-top:3px}
+.modo{display:flex;justify-content:center;margin:0 auto 12px;width:max-content;border:1.5px solid var(--soft-edge);border-radius:999px;padding:3px;background:var(--surface)}
+.modo button{font:800 .9rem var(--font-body);border:0;background:transparent;color:var(--muted);border-radius:999px;padding:6px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.modo button svg{width:17px;height:17px}
+.modo button.on{background:var(--accent);color:var(--accent-ink)}
+/* La plaza: la torre del reloj y el expediente del caso en la puerta */
+.plaza{display:flex;align-items:flex-end;gap:10px;margin-bottom:12px}
+.torre{width:clamp(74px,21vw,96px);flex:none;color:var(--plaza)}
+.torre .esfera{fill:var(--surface)}
+.torre .aguja{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;transform-origin:30px 34px;transition:transform .4s}
+.expediente{position:relative;flex:1;min-width:0;background:var(--carpeta);border:1.5px solid var(--carpeta-borde);border-radius:4px 12px 12px 12px;padding:10px 12px 10px;color:var(--carpeta-tinta);box-shadow:0 3px 0 var(--carpeta-borde)}
+.expediente::before{content:"";position:absolute;left:-1.5px;top:-14px;width:42%;height:14px;background:var(--carpeta);border:1.5px solid var(--carpeta-borde);border-bottom:0;border-radius:8px 8px 0 0}
+.exp-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font:800 1rem var(--font-display);white-space:nowrap}
+.exp-top .sello{flex:none}
+.exp-top .sello{font:800 .7rem var(--font-body);letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--plaza);color:var(--plaza);border-radius:4px;padding:1px 6px;transform:rotate(-4deg)}
+.reloj{display:inline-flex;align-items:center;gap:4px;font:800 1rem ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.reloj svg{width:17px;height:17px}
+.pasos{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:9px 0 8px;padding:0;list-style:none}
+.pasos li{height:34px;border-radius:8px;display:grid;place-items:center;border:1.5px dashed var(--carpeta-borde);color:var(--carpeta-borde)}
+.pasos li svg{width:20px;height:20px}
+.pasos li.ahora{border-style:solid;border-color:var(--plaza);color:var(--plaza);background:var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--plaza) 20%,transparent)}
+.pasos li.ok{border:0;background:var(--ok);color:var(--g-ink)}
+.pasos li.tocada{border:0;background:var(--amarillo);color:var(--g-ink)}
+.pasos li.saltada{border:0;background:var(--mal);color:var(--g-ink)}
+.corazones{display:flex;align-items:center;gap:3px;font:800 .82rem var(--font-body)}
+.corazones span{margin-right:4px}
+.corazones svg{width:22px;height:22px;color:var(--plaza)}
+.corazones svg.gastado{color:var(--carpeta-borde);opacity:.7}
+.corazones svg.rompe{animation:rompe .5s ease}
+.tito-plaza{width:clamp(50px,13vw,64px);height:auto;flex:none;align-self:flex-end;margin-left:-6px;transform-origin:50% 100%}
+.tito-plaza.salta{animation:masc-salta .6s ease-in-out 2}
+.prueba-t{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.prueba-t svg{width:28px;height:28px;color:var(--plaza);flex:none}
+.prueba-t b{display:block;font:800 1.15rem var(--font-display)}
+.prueba-t small{display:block;font:700 .82rem var(--font-body);color:var(--muted)}
+.msg{min-height:1.4em;text-align:center;font-weight:800;color:var(--muted);margin:10px 0 8px}
+.msg.bien{color:var(--play)}.msg.malo{color:var(--mal)}
+.btn{font:800 clamp(1rem,2.4vw,1.15rem) var(--font-body);border-radius:12px;padding:clamp(12px,1.6dvh,16px) 8px;border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn .i{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px}
+.btn.primario{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.soft{background:var(--soft-bg);border-color:var(--soft-edge);color:var(--accent)}
+.btn.verde{background:var(--play);border-color:var(--play);color:#fff;box-shadow:0 3px 0 var(--play-dark)}
+.controles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.controles .ancho{grid-column:1/-1}
+.tito-ayuda{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-top:6px;padding-bottom:6px;line-height:1.1}
+.tito-ayuda img{width:auto;height:clamp(30px,4dvh,42px);margin:-4px 0}
+.tito-ayuda small{display:block;font:700 .72rem var(--font-body);opacity:.85}
+.rendirse{display:block;margin:12px auto 0;border:0;background:none;color:var(--muted);font:700 .9rem var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 12px}
+.rendirse.seguro{color:var(--mal);text-decoration:none;border:1.5px solid var(--mal);border-radius:999px}
+/* Entre prueba y prueba: una pausa para respirar */
+.entre{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:16px;text-align:center}
+.entre img{width:84px;height:auto;display:block;margin:0 auto 4px;animation:masc-salta .6s ease-in-out 2}
+.entre h2{font:800 1.35rem var(--font-display);margin:0 0 4px}
+.entre p{margin:4px 0 12px;color:var(--muted);font-weight:700}
+.entre .btn{width:100%}
+/* Prueba 1: la escalera */
+.escalera{--c:clamp(28px,min(calc((min(100vw,520px) - 120px) / 7),5.6dvh),56px);display:flex;flex-direction:column-reverse;gap:5px;padding:4px 0}
+.fila{display:flex;align-items:center;gap:6px}
+.fila .tito-sitio{width:calc(var(--c) * 1.1);flex:none;display:flex;justify-content:center}
+.fila .tito-sitio img{width:calc(var(--c) * 1.05);height:auto}
+.peldano{display:flex;gap:4px;padding:4px 6px;border-radius:10px;border-bottom:5px solid transparent}
+.fila.hecha .peldano,.fila.actual .peldano{border-bottom-color:var(--peldano);background:color-mix(in srgb,var(--peldano) 14%,transparent)}
+.casilla{width:var(--c);height:calc(var(--c) * 1.1);border-radius:calc(var(--c) * .2);border:1.5px solid var(--tile-edge);background:var(--tile);display:grid;place-items:center;font:800 calc(var(--c) * .52) var(--font-display);color:var(--ink);text-transform:uppercase}
+.fila.futura .casilla{background:transparent;border-style:dashed;opacity:.55}
+.fila.hecha .casilla{background:var(--ok);border-color:var(--ok);color:var(--g-ink)}
+.fila.actual .casilla{cursor:pointer}
+.fila.actual .casilla.llena{border-color:var(--accent)}
+.fila.actual .casilla.fija{background:var(--soft-bg);border-color:var(--soft-edge);cursor:default}
+.fila.actual .casilla.cursor{border-color:var(--accent);border-width:2.5px}
+.fila.mal .peldano{animation:temblor .38s}
+.fila.sube .casilla{animation:sube .45s both}
+.pista{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:14px;padding:10px 12px;margin:10px 0 4px}
+.pista small{display:block;color:var(--muted);font-weight:800;font-size:.8rem;margin-bottom:3px}
+.pista p{margin:0;font-size:clamp(1.05rem,2.8vw,1.25rem);font-weight:700}
+.letras{--f:clamp(42px,min(12.5vw,7dvh),66px);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:6px 0 12px}
+.letra{position:relative;width:var(--f);height:calc(var(--f) * 1.08);border-radius:calc(var(--f) * .2);border:1.5px solid var(--tile-edge);background:var(--tile);font:800 calc(var(--f) * .5) var(--font-display);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--tile-edge);padding:0}
+.letra:active{transform:translateY(2px);box-shadow:none}
+.letra.nueva{background:var(--nueva);border-color:var(--nueva);color:var(--g-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--nueva) 70%,#000)}
+.letra.usada{visibility:hidden}
+.selector{background:var(--surface);border:1.5px solid var(--nueva);border-radius:14px;padding:10px;margin:-4px 0 12px;text-align:center}
+.selector p{margin:0 0 8px;font-weight:800}
+.selector div{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.selector button{font:800 1.05rem var(--font-display);height:40px;border-radius:8px;border:1.5px solid var(--tile-edge);background:var(--tile);color:var(--ink);cursor:pointer;padding:0}
+.selector .cerrar{margin-top:8px;width:100%;font:800 .9rem var(--font-body);height:36px;background:transparent}
+.leyenda{font-size:.82rem;color:var(--muted);text-align:center;margin:8px 0 0}
+/* Prueba 2: la cadena */
+.cadena{--c:clamp(20px,min(calc((min(100vw,520px) - 64px) / var(--n,8) - 4px),4.6dvh),48px);display:flex;flex-direction:column;align-items:center;margin-bottom:10px}
+.eslabon{display:flex;gap:4px;padding:5px 9px;border-radius:999px;border:2.5px solid var(--hierro);background:var(--surface);cursor:default;font:inherit;color:inherit}
+.eslabon.puede{cursor:pointer;border-style:dashed;border-color:var(--accent)}
+.eslabon.activo{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.eslabon.dada{background:var(--soft-bg);border-color:var(--soft-edge)}
+.eslabon.hecha{background:var(--ok);border-color:var(--ok)}
+.eslabon.hecha.destapada{background:var(--naranja);border-color:var(--naranja)}
+.eslabon .casilla{width:var(--c);height:calc(var(--c) * 1.1);font-size:calc(var(--c) * .55)}
+.eslabon.dada .casilla,.eslabon.hecha .casilla{border-color:transparent;background:transparent;color:var(--g-ink)}
+.eslabon.dada .casilla{color:var(--ink)}
+.casilla.vista{background:var(--soft-bg);border-color:var(--soft-edge);color:var(--accent)}
+.casilla.vacia{color:transparent}
+.eslabon.activo .casilla.cursor{border-color:var(--accent);border-width:2.5px}
+.eslabon.mal{animation:temblor .38s}
+.eslabon.sube{animation:sube .45s both}
+.enlace{position:relative;height:clamp(16px,2.2dvh,28px);width:100%;display:flex;justify-content:center;align-items:center}
+.enlace svg{width:16px;height:100%;color:var(--hierro)}
+.enlace .frase{position:absolute;left:calc(50% + 16px);font-size:.85rem;font-weight:800;color:var(--plaza);white-space:nowrap}
+.teclado{display:flex;flex-direction:column;gap:6px;user-select:none}
+.teclado div{display:flex;gap:4px;justify-content:center}
+.tecla{flex:1;max-width:52px;height:clamp(40px,5.4dvh,56px);border-radius:8px;border:none;background:var(--soft-bg);color:var(--ink);font:800 clamp(1.05rem,2.6vw,1.3rem) var(--font-body);cursor:pointer;padding:0}
+.tecla.ancha{flex:1.6;max-width:90px;font-size:clamp(.85rem,2vw,1rem)}
+.tecla.ok{background:var(--play);color:#fff}
+.tecla:active{transform:translateY(2px)}
+.tecla svg{width:22px;height:22px;vertical-align:middle}
+/* Prueba 3: Engarza de números */
+.pistas{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.pistas small{display:block;color:var(--muted);font-weight:800;font-size:.8rem;margin-bottom:6px}
+.pistas ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pistas li{font-weight:800;font-size:.92rem;padding:6px 8px;border-radius:8px;background:var(--soft-bg);line-height:1.25}
+.pistas li.ya{text-decoration:line-through;opacity:.5}
+.hechos{display:grid;gap:6px;margin-bottom:6px}
+.hecho{border-radius:10px;padding:8px 10px;text-align:center;color:var(--g-ink);animation:pop .25s ease}
+.hecho strong{display:block;font:800 .9rem var(--font-display);text-transform:uppercase;letter-spacing:.03em}
+.hecho span{font:800 1.1rem var(--font-display);letter-spacing:.06em}
+.c0{background:var(--g1)}.c1{background:var(--g2)}.c2{background:var(--g3)}.c3{background:var(--g4)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.n{aspect-ratio:1/.8;border-radius:10px;border:1.5px solid var(--tile-edge);background:var(--tile);color:var(--ink);cursor:pointer;font:800 clamp(1.2rem,6vw,1.7rem) var(--font-display);box-shadow:0 3px 0 var(--tile-edge);padding:0}
+.n:active{transform:translateY(2px);box-shadow:none}
+.n[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.n.chiva{outline:3px dashed var(--nueva);outline-offset:2px}
+.n.mal{animation:temblor .38s}
+/* Prueba 4: Las cuentas de Tito */
+.pantalla{margin:0 auto;background:var(--pantalla);border-radius:10px;border:4px solid #3A3F4C;padding:6px 16px 4px;width:max-content;min-width:60%;text-align:center;box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+.pantalla small{display:block;color:var(--led);opacity:.7;font:800 .72rem var(--font-body);letter-spacing:.12em;text-transform:uppercase}
+.pantalla b{display:block;color:var(--led);font:800 clamp(2.2rem,11vw,3.1rem)/1.05 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;text-shadow:0 0 10px color-mix(in srgb,var(--led) 60%,transparent)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+.f{height:clamp(54px,8.5dvh,72px);border-radius:12px;border:1.5px solid var(--tile-edge);background:var(--tile);color:var(--ink);cursor:pointer;font:800 clamp(1.45rem,7vw,2rem) var(--font-display);box-shadow:0 3px 0 var(--tile-edge);padding:0}
+.f:active{transform:translateY(2px);box-shadow:none}
+.f.vacia{visibility:hidden}
+.f.nuevo{background:var(--soft-bg);border-color:var(--soft-edge);animation:pop .3s ease}
+.f[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.f.chiva{outline:3px dashed var(--nueva);outline-offset:2px}
+.f.bien{background:var(--ok);border-color:var(--ok);color:var(--g-ink)}
+.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.op{height:clamp(48px,6.6dvh,58px);border-radius:12px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 1.8rem var(--font-display);cursor:pointer;padding:0}
+.op[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.op.chiva{outline:3px dashed var(--nueva);outline-offset:2px}
+.ticket{background:var(--surface);border:1.5px dashed var(--tile-edge);border-radius:10px;padding:8px 12px;margin:10px 0;min-height:44px;font:700 1rem ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink)}
+.ticket p{margin:2px 0}
+.ticket .vacio{color:var(--muted);font-family:var(--font-body);font-weight:700;font-size:.9rem}
+/* Prueba 5: Fichas de la estación */
+.marco{background:var(--marco);padding:8px;border-radius:14px;box-shadow:0 6px 0 color-mix(in srgb,var(--marco) 70%,#000);margin-bottom:6px}
+.tablero{position:relative;aspect-ratio:1;background:var(--fondo-panel);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.ficha{position:absolute;padding:3px;border:0;background:none;margin:0;cursor:pointer;transition:left .13s ease-out,top .13s ease-out;touch-action:none}
+.ficha .cara{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:8px;background:linear-gradient(var(--ficha-a) 0 50%,var(--ficha-b) 50% 100%);color:var(--cifra);font:800 clamp(1.6rem,11vw,3rem) var(--font-display);box-shadow:0 2px 0 rgba(0,0,0,.45);overflow:hidden;transition:background .25s,color .25s}
+.t4 .ficha .cara{font-size:clamp(1.3rem,8vw,2.3rem)}
+.ficha .cara::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(0,0,0,.55)}
+.ficha.sitio .cara{background:linear-gradient(var(--verde-a) 0 50%,var(--verde-b) 50% 100%);color:#0B2A17}
+.ficha.chiva .cara{outline:3px dashed var(--nueva);outline-offset:-3px}
+.ficha.mal{animation:temblor .3s}
+.tablero.listo .ficha .cara{animation:enciende .9s ease-in-out}
+.movs{text-align:center;font:800 .9rem var(--font-body);color:var(--muted);margin:6px 0 0}
+/* Final del caso */
+.fin{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:16px;text-align:center;margin-top:12px}
+.fin h2{font:800 1.4rem var(--font-display);margin:0 0 6px}
+.fin img.tito{width:auto;height:114px;display:block;margin:0 auto 4px;animation:masc-salta .6s ease-in-out 2}
+.fin p{margin:4px 0;color:var(--muted);font-weight:700}
+.fin .num{margin:0;font-size:.85rem}.fin .todas{font-weight:800;color:var(--play)}
+.fin .btn{width:100%;margin-top:8px}
+.fin .pasos{max-width:300px;margin:10px auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:30}
+/* Dibujos de ejemplo de la ayuda */
+.ej-pasos{display:flex;gap:6px}
+.ej-pasos b{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;background:var(--ok);color:var(--g-ink)}
+.ej-pasos b.a{background:var(--surface);border:2px solid var(--plaza);color:var(--plaza)}
+.ej-pasos b.c{background:transparent;border:1.5px dashed var(--tile-edge);color:var(--muted)}
+.ej-pasos svg{width:24px;height:24px}
+.ej-vidas{display:flex;gap:6px;color:var(--plaza)}.ej-vidas svg{width:40px;height:40px}.ej-vidas svg.g{color:var(--tile-edge)}
+
+/* Vídeos del «cómo se juega» (jugadas de ejemplo inventadas) */
+#ayuda .ayuda-caja,#ayuda .ayuda-slide,#ayuda .ayuda-media{min-height:0}
+#ayuda{overflow:hidden}
+#ayuda .ayuda-media{padding:0}
+#ayuda .ayuda-media{container-type:size;width:100%}
+#ayuda .ayuda-media video,#ayuda .ayuda-media img{display:block;width:min(100cqw, 100cqh * var(--arn, .66));height:auto;max-width:100%;max-height:100%;aspect-ratio:var(--ar);object-fit:contain;border-radius:14px;border:1.5px solid var(--tile-edge);background:var(--bg)}
+</style></head><body>
+<div class="app">
+  <header>
+    <a class="volver" href="../../mapa/" aria-label="Volver al mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa</a>
+    <h1>El caso completo</h1>
+    <button class="como-link" id="b-como" type="button" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg></button>
+  </header>
+
+  <p class="cuenta" id="cuenta"></p>
+  <div class="fila-elige"><div class="elige" id="elige"></div><button class="b-recorrido" id="b-recorrido" type="button" aria-label="Ver tus casos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7 17c4 0 2-5 6-5s3-4 4-4.5" stroke-dasharray="2 3"/></svg>Recorrido</button></div>
+
+  <div class="elegir" id="elegir" hidden>
+    <p>¿Cómo quieres jugar?</p><p class="nota">Lo recordaré para los siguientes casos. Luego puedes cambiarlo dentro.</p>
+    <div class="nivel" id="nivel" role="group" aria-label="Nivel"></div>
+  </div>
+
+  <div id="juego">
+    <div class="modo" id="modo" role="group" aria-label="Nivel"></div>
+    <div class="plaza">
+      <svg class="torre" viewBox="0 0 60 120" aria-hidden="true">
+        <path d="M30 2 14 22h32z" fill="currentColor" opacity=".9"/>
+        <rect x="14" y="22" width="32" height="96" rx="2" fill="none" stroke="currentColor" stroke-width="2.6"/>
+        <circle class="esfera" cx="30" cy="34" r="10" stroke="currentColor" stroke-width="2.6"/>
+        <line class="aguja" id="aguja-m" x1="30" y1="34" x2="30" y2="27"/>
+        <line class="aguja" id="aguja-s" x1="30" y1="34" x2="30" y2="25.5" style="stroke-width:1.4;stroke:var(--plaza)"/>
+        <path d="M22 58h16M22 72h16M24 50v-2a6 6 0 0 1 12 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        <path d="M22 118V98a8 8 0 0 1 16 0v20" fill="none" stroke="currentColor" stroke-width="2.6"/>
+        <rect x="25" y="104" width="10" height="8" rx="1" fill="var(--carpeta)" stroke="var(--carpeta-borde)" stroke-width="1.2"/>
+      </svg>
+      <div class="expediente">
+        <div class="exp-top"><span id="exp-nombre">Caso nº 1</span><span class="sello" id="exp-sello">Abierto</span><span class="reloj" aria-label="Tiempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="reloj">0:00</span></span></div>
+        <ol class="pasos" id="pasos" aria-label="Pruebas del caso"></ol>
+        <div class="corazones" id="vidas"></div>
+      </div>
+      <img class="tito-plaza" id="tito" src="../../mascota/mira.webp" alt="Tito" width="54" height="68">
+    </div>
+    <div id="zona"></div>
+  </div>
+  <div class="fin" id="fin" hidden></div>
+</div>
+
+<div class="ayuda" id="ayuda" role="dialog" aria-modal="true" aria-labelledby="ayuda-t" hidden style="--ar:420 / 700"><div class="ayuda-caja">
+  <div class="ayuda-top"><h2 id="ayuda-t">Cómo se juega</h2><button class="ayuda-x" id="ayuda-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ayuda-slide"><div class="ayuda-tito"><img src="../../mascota/reloj.webp" alt="Tito" width="54" height="68"><p>¡Te doy la bienvenida a la <b>Plaza del reloj</b>! Aquí hay un caso que resolver. Para cerrarlo hay que pasar <b>5 pruebas seguidas</b>, una de cada juego de los barrios.</p></div><div class="ayuda-media"><img style="--ar:394 / 550;--arn:0.7164" src="ayuda/caso-inicio.webp" alt="" loading="lazy"></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito"><img src="../../mascota/mira.webp" alt="Tito" width="54" height="68"><p>Las pruebas van en orden: <b>Escalera</b>, <b>Cadena</b>, <b>Engarza de números</b>, <b>Cuentas</b> y <b>Fichas</b>. Cada una, un poco más difícil.</p></div><div class="ayuda-media"><video style="--ar:412 / 592;--arn:0.6959" src="ayuda/caso-pasos.mp4" muted loop playsinline preload="none" poster="ayuda/caso-pasos.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito"><img src="../../mascota/fallo.webp" alt="Tito" width="54" height="68"><p>Tienes <b>vidas</b>. Pierdes una si fallas una palabra o un grupo, si me pides ayuda o si saltas una prueba. Sin vidas, el caso se queda sin resolver.</p></div><div class="ayuda-media"><video style="--ar:412 / 592;--arn:0.6959" src="ayuda/caso-vidas.mp4" muted loop playsinline preload="none" poster="ayuda/caso-vidas.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito"><img src="../../mascota/cruzados.webp" alt="Tito" width="54" height="68"><p><b>Fácil</b>: 5 vidas. <b>Difícil</b>: 3 vidas y pruebas más duras. <b>Infierno</b>: 2 vidas y sin mi ayuda. El reloj de la torre cuenta tu tiempo. ¡Suerte, detective!</p></div></div>
+  <div class="ayuda-dots" id="ayuda-dots" aria-hidden="true"></div>
+  <div class="ayuda-nav"><button class="btn" id="ayuda-prev" type="button">Atrás</button><button class="btn primario" id="ayuda-next" type="button">Siguiente</button></div>
+</div></div>
+<div class="ayuda recorrido" id="recorrido" role="dialog" aria-modal="true" aria-labelledby="recorrido-t" hidden><div class="ayuda-caja">
+  <div class="ayuda-top"><h2 id="recorrido-t">Tu recorrido</h2><button class="ayuda-x" id="recorrido-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ejemplo-r" id="ejemplo-r" hidden>Ejemplo con partidas inventadas</div>
+  <div class="leyenda-r" id="leyenda-r"></div>
+  <p class="aviso-r">Puedes repetir cualquier caso tocándolo. Si lo resuelves en Fácil te llevas la estrella; en Difícil, la bombilla; en Infierno, la calavera.</p>
+  <div class="camino" id="camino"></div>
+  <div class="paginas"><button type="button" id="pag-ant" aria-label="Anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="pag-t"></span><button type="button" id="pag-sig" aria-label="Siguientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="../fichas/resolver.js"></script>
+<script src="datos.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MASCOTA = "../../mascota/";
+const R = self.FICHAS_RESOLVER;
+const CASOS = JSON.parse(decodeURIComponent(escape(atob(self.CASOS.split("").reverse().join("")))));
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const elige = a => a[Math.floor(Math.random() * a.length)];
+const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+async function compartirTexto(texto) {
+  try { if (navigator.share) { await navigator.share({ text: texto }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(texto); toast("Copiado: pégalo donde quieras"); } catch (e) { toast("No se ha podido copiar"); }
+}
+const ICONO_COMPARTIR = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+const ICO_CORAZON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const ICO_BORRAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg>';
+const ICO_ESLABON = '<svg viewBox="0 0 18 30" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="1.5" width="10" height="16" rx="5"/><rect x="4" y="12.5" width="10" height="16" rx="5"/></svg>';
+/* Medallas y niveles: estrella = Fácil, bombilla = Difícil, calavera = Infierno */
+const ICONOS = { estrella: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>', bombilla: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>', calavera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.6 1.3 4.4 3 5.4V19a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-3.1c1.7-1 3-2.8 3-5.4A7.5 7.5 0 0 0 12 3z"/><circle cx="9" cy="11" r="1.6"/><circle cx="15" cy="11" r="1.6"/><path d="M12 14l-.8 1.6h1.6zM10 20v-2M14 20v-2"/></svg>' };
+const NIVELES = ["Fácil", "Difícil", "Infierno"], MEDALLA = ["estrella", "bombilla", "calavera"];
+const VIDAS = [5, 3, 2];                  // vidas por caso según el nivel
+const NOTAS = ["5 vidas", "3 vidas", "2 vidas, sin ayuda"];
+/* Las 5 pruebas, en el orden de los barrios del mapa */
+const PRUEBAS = [
+  { id: "escalera", nombre: "La escalera de Tito", barrio: "Casco antiguo", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>' },
+  { id: "cadena", nombre: "Cadena", barrio: "Casco antiguo", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>' },
+  { id: "numeros", nombre: "Engarza de números", barrio: "Barrio del mercado", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>' },
+  { id: "cuentas", nombre: "Las cuentas de Tito", barrio: "Barrio del mercado", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>' },
+  { id: "fichas", nombre: "Fichas de la estación", barrio: "Barrio de la estación", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M14 17h6M18 15l2 2-2 2" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+];
+
+/* Cómo se juega: pantallas con Tito. Sale sola la primera vez. */
+function montarAyuda(claveVista) {
+  const AY = { i: 0, slides: [...document.querySelectorAll("#ayuda .ayuda-slide")] };
+  $("ayuda-dots").innerHTML = AY.slides.map(() => "<span></span>").join("");
+  const ir = n => {
+    AY.i = Math.max(0, Math.min(n, AY.slides.length - 1));
+    AY.slides.forEach((sl, k) => { sl.hidden = k !== AY.i; const v = sl.querySelector("video"); if (v) { if (k === AY.i) { v.currentTime = 0; const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause(); } });
+    const t = AY.slides[AY.i].querySelector(".ayuda-tito");
+    if (t) { t.classList.remove("vivo"); void t.offsetWidth; t.classList.add("vivo"); }
+    [...$("ayuda-dots").children].forEach((d, k) => d.classList.toggle("on", k === AY.i));
+    $("ayuda-prev").disabled = AY.i === 0;
+    $("ayuda-next").textContent = AY.i === AY.slides.length - 1 ? "¡A jugar!" : "Siguiente";
+  };
+  const cerrar = () => { $("ayuda").hidden = true; AY.slides.forEach(sl => { const v = sl.querySelector("video"); if (v) v.pause(); }); guardar(claveVista, 1); };
+  const abrir = () => { $("ayuda").hidden = false; ir(0); };
+  $("b-como").onclick = abrir;
+  $("ayuda-x").onclick = cerrar;
+  $("ayuda-prev").onclick = () => ir(AY.i - 1);
+  $("ayuda-next").onclick = () => AY.i === AY.slides.length - 1 ? cerrar() : ir(AY.i + 1);
+  document.addEventListener("keydown", e => { if (!$("ayuda").hidden && e.key === "Escape") cerrar(); });
+  let x0 = null; const box = $("ayuda");
+  box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) ir(AY.i + (dx < 0 ? 1 : -1)); });
+  if (!leer(claveVista, 0)) abrir();
+}
+
+/* ---------- El caso: progreso, vidas y reloj ---------- */
+const clave = id => "caso-" + id;
+let K, P;   // caso actual y su progreso
+/* res[i]: "ok" = superada, "saltada" = saltada. perdidas[i] = vidas que se fueron en esa prueba. ms = tiempo jugado. */
+const nuevoProgreso = () => ({ nivel: null, prueba: 0, vidas: null, res: [], perdidas: [0, 0, 0, 0, 0], ms: 0, entre: false, hecha: false, perdida: false, fin: 0 });
+const nivelGuardado = () => leer("caso-nivel", null);   // null = aún no ha elegido nunca
+const DIFICIL = () => P.nivel > 0;
+function abrir(id) {
+  K = CASOS.find(k => k.id === id) || CASOS[0];
+  P = Object.assign(nuevoProgreso(), leer(clave(K.id), {}));
+  if (P.nivel === null && nivelGuardado() !== null) P.nivel = nivelGuardado();
+  if (P.nivel !== null && P.vidas === null) P.vidas = VIDAS[P.nivel];
+  confirmar(false);
+  pintar(); pintarElige();
+}
+/* Elegir o cambiar de nivel: se recuerda y el caso empieza de nuevo en ese nivel */
+function ponerNivel(n) {
+  guardar("caso-nivel", n);
+  if (P.nivel === n) return;
+  const antes = P.nivel;
+  P = Object.assign(nuevoProgreso(), { nivel: n, vidas: VIDAS[n] });
+  guardar(clave(K.id), P);
+  abrir(K.id);
+  if (antes !== null) toast("Caso en " + NIVELES[n] + ": empieza de nuevo");
+}
+const esHecho = id => !!leer(clave(id), {}).hecha;
+const pendientes = () => CASOS.filter(k => !esHecho(k.id));
+const siguienteId = () => (pendientes()[0] || CASOS[CASOS.length - 1]).id;
+function pintarElige() {
+  const hechos = CASOS.length - pendientes().length;
+  $("cuenta").innerHTML = hechos ? "Llevas <b>" + hechos + "</b> " + (hechos === 1 ? "caso" : "casos") : "";
+  $("elige").innerHTML = "";
+  pendientes().slice(0, 3).forEach((x, k) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.textContent = "Caso nº " + x.id;
+    if (x.id === K.id) b.classList.add("on");
+    if (k === 0) b.onclick = () => abrir(x.id); else { b.disabled = true; b.setAttribute("aria-label", "Caso nº " + x.id + ", aún cerrado"); }
+    $("elige").appendChild(b);
+  });
+}
+
+/* El reloj solo corre mientras estás jugando una prueba con la pantalla a la vista */
+const reloj = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const enMarcha = () => P && P.nivel !== null && !P.hecha && !P.entre && document.visibilityState === "visible" && $("ayuda").hidden && $("recorrido").hidden;
+let ultimo = Date.now();
+setInterval(() => {
+  const ahora = Date.now(), d = Math.min(ahora - ultimo, 2000); ultimo = ahora;
+  if (!enMarcha()) return;
+  P.ms += d; pintarReloj();
+  if (Math.floor(P.ms / 5000) !== Math.floor((P.ms - d) / 5000)) guardar(clave(K.id), P);
+}, 1000);
+function pintarReloj() {
+  $("reloj").textContent = reloj(P.ms);
+  const s = P.ms / 1000;
+  $("aguja-s").style.transform = "rotate(" + (s % 60) * 6 + "deg)";
+  $("aguja-m").style.transform = "rotate(" + (s / 60 % 60) * 6 + "deg)";
+}
+
+function claseDe(i) {
+  if (P.res[i] === "saltada" || P.res[i] === "perdida") return "saltada";
+  if (P.res[i] === "ok") return P.perdidas[i] ? "tocada" : "ok";
+  return i === P.prueba && !P.hecha ? "ahora" : "";
+}
+function pasosHtml() {
+  return PRUEBAS.map((p, i) => '<li class="' + claseDe(i) + '" aria-label="' + p.nombre + ": " + ({ ok: "superada", tocada: "superada", saltada: P.res[i] === "perdida" ? "sin vidas" : "saltada", ahora: "ahora" }[claseDe(i)] || "por hacer") + '">' + p.ico + "</li>").join("");
+}
+function pintarExpediente() {
+  $("exp-nombre").textContent = "Caso nº " + K.id;
+  $("exp-sello").textContent = NIVELES[P.nivel];
+  $("pasos").innerHTML = pasosHtml();
+  const total = VIDAS[P.nivel];
+  $("vidas").innerHTML = "<span>Vidas</span>" + Array.from({ length: total }, (_, k) => k < P.vidas ? ICO_CORAZON : ICO_CORAZON.replace("<svg", '<svg class="gastado"')).join("");
+  $("vidas").setAttribute("aria-label", "Te quedan " + plural(P.vidas, "vida", "vidas"));
+  pintarReloj();
+}
+function pose(p, ms) { const t = $("tito"); t.src = MASCOTA + p + ".webp"; if (ms) { clearTimeout(pose.t); pose.t = setTimeout(() => { t.src = MASCOTA + "mira.webp"; }, ms); } }
+
+function pintar() {
+  const eligiendo = !P.hecha && P.nivel === null;
+  $("elegir").hidden = !eligiendo;
+  document.querySelectorAll("#modo button").forEach(b => b.classList.toggle("on", +b.dataset.n === P.nivel));
+  $("juego").hidden = P.hecha || eligiendo;
+  $("fin").hidden = !P.hecha;
+  if (P.hecha) { pintarFin(); return; }
+  if (eligiendo) return;
+  pintarExpediente();
+  if (P.entre) pintarEntre(); else montarPrueba();
+}
+
+/* Cada prueba se monta en #zona. Arriba, su nombre; abajo, Ayuda y Saltar. */
+let M = null;   // la prueba en marcha
+function montarPrueba() {
+  const p = PRUEBAS[P.prueba];
+  $("zona").innerHTML = '<div class="prueba-t">' + p.ico + "<div><b>Prueba " + (P.prueba + 1) + " de 5 · " + p.nombre + "</b><small>" + p.barrio + "</small></div></div>" +
+    '<div id="prueba"></div><div class="msg" id="msg" aria-live="polite"></div>' +
+    '<div class="controles" id="controles-caso"><button class="btn soft tito-ayuda ancho" id="b-lupa" type="button"><img src="../../mascota/mira.webp" alt="" width="28" height="35"><span>Ayuda de Tito<small>Cuesta una vida</small></span></button></div>' +
+    '<button class="rendirse" id="b-saltar" type="button">Saltar esta prueba</button>';
+  M = MODULOS[p.id];
+  M.montar($("prueba"));
+  $("b-lupa").onclick = pedirAyuda;
+  $("b-saltar").onclick = saltar;
+  confirmar(false);
+  pintarAyuda();
+  pose("mira");
+}
+function pintarAyuda() {
+  const b = $("b-lupa"); if (!b) return;
+  if (P.nivel === 2) { b.disabled = true; b.querySelector("small").textContent = "En Infierno no hay"; return; }
+  b.disabled = P.vidas <= 1;
+  b.querySelector("small").textContent = P.vidas <= 1 ? "Te queda solo una vida" : "Cuesta una vida";
+}
+function mensaje(t, cls) { const m = $("msg"); if (m) { m.textContent = t; m.className = "msg " + (cls || ""); } }
+
+/* Perder una vida. Devuelve false si era la última (el caso se acaba). */
+function perderVida() {
+  P.vidas--; P.perdidas[P.prueba]++;
+  guardar(clave(K.id), P);
+  pintarExpediente();
+  const gastados = $("vidas").querySelectorAll("svg.gastado"); const roto = gastados[0];
+  if (roto) roto.classList.add("rompe");
+  pose("fallo", 1300);
+  pintarAyuda();
+  if (P.vidas <= 0) { M = null; P.res[P.prueba] = "perdida"; P.hecha = true; P.perdida = true; P.fin = Date.now(); guardar(clave(K.id), P); setTimeout(() => { pintar(); pintarElige(); scrollTo(0, 0); }, 900); return false; }
+  return true;
+}
+function pedirAyuda() {
+  if (P.nivel === 2 || P.vidas <= 1 || !M) return;
+  if (M.ayuda()) perderVida();
+}
+/* Prueba superada (o saltada): pausa con Tito y botón para seguir */
+function superada(como) {
+  P.res[P.prueba] = como || "ok"; P.entre = true; M = null;
+  guardar(clave(K.id), P);
+  pose("celebra", 1500); $("tito").classList.remove("salta"); void $("tito").offsetWidth; $("tito").classList.add("salta");
+  setTimeout(pintar, como === "saltada" ? 200 : 900);
+}
+function pintarEntre() {
+  const i = P.prueba, ult = i === PRUEBAS.length - 1, ok = P.res[i] === "ok";
+  $("pasos").innerHTML = pasosHtml();
+  $("zona").innerHTML = '<div class="entre"><img src="' + MASCOTA + (ok ? "celebra" : "sudor") + '.webp" alt="Tito"><h2>' + (ok ? elige(["¡Prueba superada!", "¡Una pista más!", "¡Bien hecho, detective!"]) : "Prueba saltada") + "</h2>" +
+    "<p>" + (ult ? "¡Ya tienes todas las pistas!" : "Siguiente: " + PRUEBAS[i + 1].nombre + " (" + PRUEBAS[i + 1].barrio + ")") + "</p>" +
+    '<button class="btn verde" id="b-seguir" type="button">' + (ult ? "Cerrar el caso" : "Siguiente prueba") + "</button></div>";
+  $("b-seguir").onclick = () => {
+    P.entre = false;
+    if (ult) { P.hecha = true; P.fin = Date.now(); ponerMedalla(K.id, P.nivel); }
+    else P.prueba++;
+    guardar(clave(K.id), P);
+    pintar(); if (P.hecha) pintarElige(); scrollTo(0, 0);
+  };
+}
+/* Saltar pide un segundo toque para no hacerlo sin querer */
+let seguro = false;
+function confirmar(s) { seguro = s; const b = $("b-saltar"); if (!b) return; b.classList.toggle("seguro", s); b.textContent = s ? "¿Seguro? Cuesta una vida. Toca otra vez" : "Saltar esta prueba"; }
+function saltar() {
+  if (!seguro) { confirmar(true); clearTimeout(saltar.t); saltar.t = setTimeout(() => confirmar(false), 4000); return; }
+  confirmar(false);
+  if (perderVida()) superada("saltada");
+}
+
+/* ---------- Prueba 1: La escalera de Tito ---------- */
+const escalera = (() => {
+  let E, paso, letras, puestas, fijas;
+  const dificil = () => DIFICIL();
+  function montar(el) {
+    E = K.e; paso = 0;
+    el.innerHTML = '<div class="escalera" id="esc"></div><div class="pista"><small id="esc-t"></small><p id="esc-q"></p></div>' +
+      '<div class="letras" id="esc-l"></div><div class="selector" id="esc-sel" hidden></div>' +
+      '<div class="controles"><button class="btn" id="esc-borrar" type="button">Borrar</button><button class="btn" id="esc-mezclar" type="button">Mezclar</button></div>' +
+      '<p class="leyenda">' + (dificil() ? "La letra nueva es la ficha «?»: tócala y adivina cuál es. " : "") + "Las tildes no cuentan.</p>";
+    $("esc-borrar").onclick = borrar; $("esc-mezclar").onclick = remover;
+    preparar();
+  }
+  function preparar() {
+    const p = E.pasos[paso];
+    let l = [...p.l].map(x => ({ letra: x, nueva: false, usada: false }));
+    if (paso > 0) { const resto = [...E.pasos[paso - 1].l]; l.forEach(f => { const i = resto.indexOf(f.letra); if (i >= 0) resto.splice(i, 1); else f.nueva = true; }); }
+    if (dificil()) l.forEach(f => { if (f.nueva) { f.real = f.letra; f.letra = "?"; } });
+    do { letras = mezclar(l); } while (letras.map(f => f.letra).join("") === p.l && p.l.length > 2);
+    puestas = Array(p.l.length).fill(null); fijas = [];
+    pintarE();
+  }
+  function pintarE() {
+    const esc = $("esc"); esc.innerHTML = "";
+    E.pasos.forEach((p, i) => {
+      const fila = document.createElement("div"), hecha = i < paso, actual = i === paso;
+      fila.className = "fila " + (hecha ? "hecha" : actual ? "actual" : "futura"); fila.id = "esc-f" + i;
+      const sitio = document.createElement("div"); sitio.className = "tito-sitio";
+      if (actual) sitio.innerHTML = '<img src="' + MASCOTA + "mira.webp" + '" alt="">';
+      fila.appendChild(sitio);
+      const pel = document.createElement("div"); pel.className = "peldano";
+      for (let c = 0; c < p.l.length; c++) {
+        const cas = document.createElement("div"); cas.className = "casilla";
+        if (hecha) cas.textContent = [...p.p][c] || "";
+        else if (actual) {
+          const f = puestas[c];
+          if (f !== null) { cas.textContent = letras[f].letra; cas.classList.add("llena"); }
+          if (fijas.includes(c)) cas.classList.add("fija");
+          if (c === puestas.indexOf(null)) cas.classList.add("cursor");
+          cas.setAttribute("role", "button"); cas.setAttribute("aria-label", f !== null ? "Quitar " + letras[f].letra : "Casilla vacía");
+          cas.onclick = () => quitar(c);
+        }
+        pel.appendChild(cas);
+      }
+      fila.appendChild(pel); esc.appendChild(fila);
+    });
+    const p = E.pasos[paso];
+    $("esc-t").textContent = "Escalón " + (paso + 1) + " de " + E.pasos.length + " · " + p.l.length + " letras";
+    $("esc-q").textContent = p.q;
+    const caja = $("esc-l"); caja.innerHTML = "";
+    letras.forEach((f, i) => {
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "letra" + (f.nueva ? " nueva" : "") + (f.usada ? " usada" : "");
+      b.textContent = f.letra; b.setAttribute("aria-label", "Letra " + f.letra + (f.nueva ? ", la nueva" : ""));
+      b.onclick = () => poner(i); caja.appendChild(b);
+    });
+  }
+  function poner(i) {
+    if (letras[i].usada) return;
+    if (dificil() && letras[i].nueva && letras[i].letra === "?") { selector(i); return; }
+    const c = puestas.indexOf(null); if (c < 0) return;
+    puestas[c] = i; letras[i].usada = true; pintarE();
+    if (!puestas.includes(null)) setTimeout(comprobar, 180);
+  }
+  function quitar(c) {
+    if (puestas[c] === null || fijas.includes(c)) return;
+    if (dificil() && letras[puestas[c]].nueva) letras[puestas[c]].letra = "?";
+    letras[puestas[c]].usada = false; puestas[c] = null; pintarE();
+  }
+  function borrar() {
+    puestas.forEach((f, c) => { if (f !== null && !fijas.includes(c)) { if (dificil() && letras[f].nueva) letras[f].letra = "?"; letras[f].usada = false; puestas[c] = null; } });
+    pintarE();
+  }
+  function remover() {
+    const libres = letras.map((f, i) => i).filter(i => !letras[i].usada);
+    const nuevas = mezclar(libres.map(i => letras[i])); libres.forEach((i, k) => { letras[i] = nuevas[k]; }); pintarE();
+  }
+  function selector(i) {
+    const caja = $("esc-sel"); caja.innerHTML = "<p>¿Qué letra se ha colado?</p>";
+    const rej = document.createElement("div");
+    [..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"].forEach(l => { const b = document.createElement("button"); b.type = "button"; b.textContent = l; b.onclick = () => { caja.hidden = true; letras[i].letra = l; poner(i); }; rej.appendChild(b); });
+    const no = document.createElement("button"); no.type = "button"; no.className = "cerrar"; no.textContent = "Cancelar"; no.onclick = () => { caja.hidden = true; };
+    caja.append(rej, no); caja.hidden = false;
+  }
+  function comprobar() {
+    if (M !== escalera) return;
+    const p = E.pasos[paso], intento = puestas.map(f => letras[f].letra).join("");
+    if (intento === p.l) {
+      paso++;
+      if (paso >= E.pasos.length) { mensaje("¡Arriba del todo!", "bien"); superada(); return; }
+      preparar();
+      const f = $("esc-f" + (paso - 1)); if (f) f.classList.add("sube");
+      mensaje(elige(["¡Bien!", "¡Un escalón más!", "¡Eso es!", "¡Arriba!"]), "bien");
+      return;
+    }
+    const fila = $("esc-f" + paso);
+    if (E.t.includes(intento)) mensaje("Esa palabra existe, pero la pista busca otra", "");
+    else { mensaje("No es esa: pierdes una vida", "malo"); if (!perderVida()) return; }
+    fila.classList.remove("mal"); void fila.offsetWidth; fila.classList.add("mal");
+    setTimeout(() => { if (M === escalera) borrar(); }, 450);
+  }
+  /* Ayuda: Tito coloca la siguiente letra que falta */
+  function ayuda() {
+    const palabra = E.pasos[paso].l;
+    const c = [...palabra].findIndex((l, k) => !fijas.includes(k)); if (c < 0) return false;
+    borrar();
+    const i = letras.findIndex(f => !f.usada && (f.real || f.letra) === palabra[c]);
+    if (letras[i].real) letras[i].letra = letras[i].real;
+    puestas[c] = i; letras[i].usada = true; fijas.push(c); fijas.sort((a, b) => a - b);
+    mensaje("Tito te chiva una letra", ""); pintarE();
+    if (!puestas.includes(null)) setTimeout(comprobar, 180);
+    return true;
+  }
+  return { montar, ayuda };
+})();
+
+/* ---------- Prueba 2: Cadena ---------- */
+const cadena = (() => {
+  let C, S, elegida, escrito;
+  function montar(el) {
+    C = K.c; const n = C.l.length;
+    /* Se ve la primera letra de cada palabra; en Fácil, las dos primeras */
+    S = { vistas: C.l.map((l, i) => i === 0 || i === n - 1 ? l.length : Math.min(DIFICIL() ? 1 : 2, l.length - 1)), hecha: C.l.map((_, i) => i === 0 || i === n - 1 ? 1 : 0), destapada: Array(n).fill(0) };
+    el.innerHTML = '<div class="cadena" id="cad"></div><div class="teclado" id="cad-tec"></div>';
+    teclado();
+    elegida = posibles()[0]; limpiar();
+    mensaje("Cada palabra se engancha con la siguiente. Empieza arriba o abajo.", "");
+    pintarC();
+  }
+  const terminada = () => S.hecha.every(Boolean);
+  function posibles() { const a = S.hecha.indexOf(0), b = S.hecha.lastIndexOf(0); return a < 0 ? [] : a === b ? [a] : [a, b]; }
+  function limpiar() { escrito = elegida < 0 || elegida === undefined ? [] : Array(C.l[elegida].length).fill(""); }
+  function pintarC(efecto) {
+    const caja = $("cad"); caja.innerHTML = "";
+    caja.style.setProperty("--n", Math.max(...C.l.map(x => x.length)) + 1);
+    const pos = posibles();
+    C.l.forEach((l, i) => {
+      if (i > 0) {
+        const e = document.createElement("div"); e.className = "enlace"; e.innerHTML = ICO_ESLABON;
+        if (S.hecha[i - 1] && S.hecha[i]) { const f = document.createElement("span"); f.className = "frase"; f.textContent = (C.p[i - 1] + C.e[i - 1] + C.p[i]).toLowerCase(); e.appendChild(f); }
+        caja.appendChild(e);
+      }
+      const b = document.createElement("button"); b.type = "button"; b.className = "eslabon";
+      const dada = i === 0 || i === C.l.length - 1;
+      if (dada) b.classList.add("dada");
+      else if (S.hecha[i]) { b.classList.add("hecha"); if (S.destapada[i]) b.classList.add("destapada"); }
+      else if (i === elegida) b.classList.add("activo");
+      else if (pos.includes(i)) b.classList.add("puede");
+      if (efecto && efecto.i === i) b.classList.add(efecto.clase);
+      const texto = S.hecha[i] ? [...C.p[i]] : [...l];
+      const hueco = escrito.findIndex((x, k) => k >= S.vistas[i] && !x);
+      texto.forEach((letra, k) => {
+        const c = document.createElement("span"); c.className = "casilla";
+        if (S.hecha[i]) c.textContent = letra;
+        else if (k < S.vistas[i]) { c.textContent = letra; c.classList.add("vista"); }
+        else if (i === elegida && escrito[k]) c.textContent = escrito[k];
+        else { c.textContent = "·"; c.classList.add("vacia"); if (i === elegida && k === hueco) c.classList.add("cursor"); }
+        b.appendChild(c);
+      });
+      b.setAttribute("aria-label", S.hecha[i] ? C.p[i] : "Palabra de " + l.length + " letras");
+      if (pos.includes(i) && i !== elegida) b.onclick = () => { elegida = i; limpiar(); mensaje("", ""); pintarC(); };
+      caja.appendChild(b);
+    });
+  }
+  function teclear(letra) {
+    if (M !== cadena || elegida < 0) return;
+    const k = escrito.findIndex((x, j) => j >= S.vistas[elegida] && !x); if (k < 0) return;
+    escrito[k] = letra; pintarC();
+  }
+  function borrar() {
+    if (M !== cadena || elegida < 0) return;
+    for (let k = escrito.length - 1; k >= S.vistas[elegida]; k--) if (escrito[k]) { escrito[k] = ""; break; }
+    pintarC();
+  }
+  function comprobar() {
+    if (M !== cadena || elegida < 0) return;
+    const i = elegida, l = C.l[i];
+    const intento = [...l].map((x, k) => k < S.vistas[i] ? x : escrito[k]).join("");
+    if (escrito.slice(S.vistas[i]).some(x => !x)) { mensaje("Faltan letras.", ""); return; }
+    if (intento === l) { S.hecha[i] = 1; enganchar(i, "¡Enganchada!", "bien", "sube"); return; }
+    mensaje("No engancha: pierdes una vida y te destapo una letra", "malo");
+    if (!perderVida()) return;
+    destapar(i, "mal");
+  }
+  /* Destapa una letra más; si se destapa entera, la palabra se da por puesta */
+  function destapar(i, efecto) {
+    S.vistas[i]++;
+    if (S.vistas[i] >= C.l[i].length) { S.hecha[i] = 1; S.destapada[i] = 1; enganchar(i, "Te la destapo entera. ¡Sigue!", "", efecto); return; }
+    escrito = Array(C.l[i].length).fill(""); pintarC({ i, clase: efecto });
+  }
+  function enganchar(i, texto, clase, efecto) {
+    elegida = posibles().find(x => Math.abs(x - i) === 1) ?? posibles()[0] ?? -1;
+    limpiar(); mensaje(texto, clase); pintarC({ i, clase: efecto });
+    if (terminada()) { mensaje("¡Cadena completa!", "bien"); superada(); }
+  }
+  function ayuda() { if (elegida < 0) return false; mensaje("Tito te destapa una letra", ""); destapar(elegida, "sube"); return true; }
+  function teclado() {
+    ["QWERTYUIOP", "ASDFGHJKLÑ", "<ZXCVBNM>"].forEach(f => {
+      const d = document.createElement("div");
+      [...f].forEach(ch => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "tecla";
+        if (ch === "<") { b.classList.add("ancha"); b.innerHTML = ICO_BORRAR; b.setAttribute("aria-label", "Borrar"); b.onclick = borrar; }
+        else if (ch === ">") { b.classList.add("ancha", "ok"); b.textContent = "Probar"; b.onclick = comprobar; }
+        else { b.textContent = ch; b.onclick = () => teclear(ch); }
+        d.appendChild(b);
+      });
+      $("cad-tec").appendChild(d);
+    });
+  }
+  document.addEventListener("keydown", e => {
+    if (M !== cadena || !$("ayuda").hidden || !$("recorrido").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Backspace") { borrar(); return; }
+    if (e.key === "Enter") { comprobar(); return; }
+    const l = e.key.toUpperCase(); if (/^[A-ZÑ]$/.test(l)) teclear(l);
+  });
+  return { montar, ayuda };
+})();
+
+/* ---------- Prueba 3: Engarza de números ---------- */
+const numeros = (() => {
+  let G, resueltos, orden, sel, probados, chivados;
+  function montar(el) {
+    G = K.n[DIFICIL() ? 1 : 0]; resueltos = []; sel = []; probados = []; chivados = [];
+    orden = mezclar(G.flatMap(g => g.n));
+    el.innerHTML = '<div class="pistas"><small>Las 4 pistas' + (DIFICIL() ? " (¡ojo, hay trampas!)" : "") + '</small><ul id="num-p"></ul></div><div class="hechos" id="num-h"></div><div class="grid" id="num-g" aria-label="Números"></div>' +
+      '<div class="controles"><button class="btn" id="num-quitar" type="button">Quitar</button><button class="btn verde" id="num-ok" type="button" disabled>Comprobar</button></div>';
+    $("num-quitar").onclick = () => { sel = []; pintarN(); };
+    $("num-ok").onclick = comprobar;
+    mensaje("Junta los 16 números en 4 grupos de 4", "");
+    pintarN();
+  }
+  function pintarN() {
+    $("num-p").innerHTML = G.map((g, i) => '<li class="' + (resueltos.includes(i) ? "ya" : "") + '">' + g.q + "</li>").join("");
+    $("num-h").innerHTML = resueltos.map(i => '<div class="hecho c' + i + '"><strong>' + G[i].q + "</strong><span>" + G[i].n.join(" · ") + "</span></div>").join("");
+    const grid = $("num-g"); grid.innerHTML = "";
+    orden.forEach(n => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "n" + (chivados.includes(n) ? " chiva" : "");
+      b.textContent = n; b.setAttribute("aria-pressed", sel.includes(n) ? "true" : "false");
+      b.onclick = () => { if (sel.includes(n)) sel = sel.filter(x => x !== n); else if (sel.length < 4) sel.push(n); pintarN(); };
+      grid.appendChild(b);
+    });
+    $("num-ok").disabled = sel.length !== 4;
+    $("num-quitar").disabled = !sel.length;
+  }
+  function comprobar() {
+    if (M !== numeros || sel.length !== 4) return;
+    const huella = sel.slice().sort((a, b) => a - b).join(",");
+    if (probados.includes(huella)) { mensaje("Esa ya la has probado", ""); return; }
+    const cuentas = G.map(g => sel.filter(n => g.n.includes(n)).length), mejor = Math.max(...cuentas);
+    if (mejor === 4) {
+      const i = cuentas.indexOf(4); resueltos.push(i);
+      orden = orden.filter(n => !G[i].n.includes(n)); sel = []; chivados = chivados.filter(n => orden.includes(n));
+      if (resueltos.length === 3) { resueltos.push([0, 1, 2, 3].find(k => !resueltos.includes(k))); orden = []; }
+      pintarN();
+      if (resueltos.length === 4) { mensaje("¡Los cuatro grupos!", "bien"); superada(); }
+      else mensaje(elige(["¡Bien visto!", "¡Eso es!", "¡Grupo encontrado!"]), "bien");
+      return;
+    }
+    probados.push(huella);
+    document.querySelectorAll('#num-g .n[aria-pressed="true"]').forEach(b => { b.classList.remove("mal"); void b.offsetWidth; b.classList.add("mal"); });
+    const pista = G.findIndex((g, i) => !resueltos.includes(i) && sel.every(n => g.c.includes(n)));
+    mensaje(pista >= 0 ? "Los 4 son «" + G[pista].q.toLowerCase() + "», pero uno es una trampa" : mejor === 3 ? "¡Casi! Te sobra uno" : "No van juntos", "malo");
+    if (!perderVida()) return;
+    setTimeout(() => { if (M === numeros) pintarN(); }, 420);
+  }
+  /* Ayuda: Tito enseña dos números que van juntos */
+  function ayuda() {
+    const libres = G.map((g, i) => i).filter(i => !resueltos.includes(i) && !G[i].n.every(n => chivados.includes(n)));
+    if (!libres.length) return false;
+    const nuevos = G[libres[0]].n.filter(n => !chivados.includes(n)).slice(0, 2);
+    chivados.push(...nuevos); sel = nuevos.slice();
+    mensaje("Tito te chiva: estos dos van juntos", ""); pintarN();
+    return true;
+  }
+  return { montar, ayuda };
+})();
+
+/* ---------- Prueba 4: Las cuentas de Tito ---------- */
+const cuentas = (() => {
+  let fichas, historial, pasos, a, op, chiva;
+  const objetivo = () => DIFICIL() ? K.k.d : K.k.f;
+  function operar(x, o, y) { if (o === "+") return x + y; if (o === "−") return x > y ? x - y : null; if (o === "×") return x * y; if (o === "÷") return y > 1 && x % y === 0 ? x / y : null; return null; }
+  function resolver(nums, obj) {
+    if (nums.includes(obj)) return [];
+    for (let tope = 1; tope < nums.length; tope++) {
+      const vistos = new Set(), camino = [];
+      const dfs = (lista, quedan) => {
+        if (!quedan) return false;
+        const k = lista.slice().sort((x, y) => x - y).join(",") + "|" + quedan; if (vistos.has(k)) return false; vistos.add(k);
+        for (let i = 0; i < lista.length; i++) for (let j = 0; j < lista.length; j++) {
+          if (i === j) continue;
+          for (const o of ["+", "−", "×", "÷"]) {
+            if ((o === "+" || o === "×") && i > j) continue;
+            const r = operar(lista[i], o, lista[j]); if (r === null) continue;
+            camino.push([lista[i], o, lista[j], r]);
+            if (r === obj) return true;
+            const resto = lista.filter((_, q) => q !== i && q !== j); resto.push(r);
+            if (dfs(resto, quedan - 1)) return true;
+            camino.pop();
+          }
+        }
+        return false;
+      };
+      if (dfs(nums, tope)) return camino;
+    }
+    return null;
+  }
+  function montar(el) {
+    el.innerHTML = '<div class="pantalla"><small>Hay que llegar a</small><b>' + objetivo() + "</b></div>" +
+      '<div class="nums" id="cue-n" aria-label="Números"></div>' +
+      '<div class="ops" role="group" aria-label="Operaciones">' + [["+", "Sumar"], ["−", "Restar"], ["×", "Multiplicar"], ["÷", "Dividir"]].map(([o, t]) => '<button class="op" type="button" data-op="' + o + '" aria-label="' + t + '">' + o + "</button>").join("") + "</div>" +
+      '<div class="ticket" id="cue-t"></div>' +
+      '<div class="controles"><button class="btn" id="cue-deshacer" type="button">Deshacer</button><button class="btn" id="cue-empezar" type="button">Empezar de nuevo</button></div>';
+    el.querySelectorAll(".op").forEach(b => b.onclick = () => { if (a === null) { mensaje("Primero toca un número", ""); return; } op = op === b.dataset.op ? null : b.dataset.op; pintarK(); });
+    $("cue-deshacer").onclick = () => { const h = historial.pop(); if (!h) return; fichas = h.fichas; pasos = h.pasos; a = op = chiva = null; mensaje("", ""); pintarK(); };
+    $("cue-empezar").onclick = empezar;
+    empezar();
+    mensaje("Toca un número, una operación y otro número", "");
+  }
+  function empezar() { fichas = K.k.n.map(v => ({ v, nuevo: false })); historial = []; pasos = []; a = op = chiva = null; mensaje("", ""); pintarK(); }
+  function pintarK() {
+    const caja = $("cue-n"); caja.innerHTML = "";
+    fichas.forEach((f, i) => {
+      const b = document.createElement("button"); b.type = "button";
+      if (!f) { b.className = "f vacia"; b.disabled = true; b.setAttribute("aria-hidden", "true"); caja.appendChild(b); return; }
+      b.className = "f" + (f.nuevo ? " nuevo" : "") + (f.v === objetivo() ? " bien" : "") + (chiva && (chiva.i === i || chiva.j === i) ? " chiva" : "");
+      b.textContent = f.v; b.setAttribute("aria-pressed", a === i ? "true" : "false");
+      b.onclick = () => tocar(i); caja.appendChild(b);
+    });
+    document.querySelectorAll("#prueba .op").forEach(b => { b.setAttribute("aria-pressed", op === b.dataset.op ? "true" : "false"); b.classList.toggle("chiva", !!chiva && chiva.op === b.dataset.op); });
+    $("cue-t").innerHTML = pasos.length ? pasos.map(p => "<p>" + p + "</p>").join("") : '<p class="vacio">Aquí se apuntan tus cuentas.</p>';
+    $("cue-deshacer").disabled = !historial.length; $("cue-empezar").disabled = !historial.length;
+  }
+  function tocar(i) {
+    if (M !== cuentas) return;
+    if (a === null || op === null) { a = a === i ? null : i; pintarK(); return; }
+    if (i === a) { a = op = null; pintarK(); return; }
+    const x = fichas[a].v, y = fichas[i].v, r = operar(x, op, y);
+    if (r === null) { mensaje(op === "−" ? "La resta tiene que dar más de cero" : y === 1 && op === "÷" ? "Dividir entre 1 no cambia nada" : "Esa división no es exacta", "malo"); op = null; pintarK(); return; }
+    historial.push({ fichas: fichas.map(f => f && Object.assign({}, f)), pasos: pasos.slice() });
+    pasos.push(x + " " + op + " " + y + " = " + r);
+    fichas[i] = { v: r, nuevo: true }; fichas[a] = null; a = op = chiva = null;
+    pintarK();
+    if (r === objetivo()) { mensaje("¡Cuadra la caja!", "bien"); superada(); } else mensaje("", "");
+  }
+  /* Ayuda: Tito chiva la siguiente cuenta. Si por ahí ya no se llega, avisa y no cuesta vida. */
+  function ayuda() {
+    const vivos = fichas.map((f, i) => f ? i : -1).filter(i => i >= 0);
+    const sol = resolver(vivos.map(i => fichas[i].v), objetivo());
+    if (!sol) { mensaje("Por aquí ya no se llega. Deshaz alguna cuenta.", "malo"); return false; }
+    const [x, o, y] = sol[0];
+    const i = vivos.find(k => fichas[k].v === x), j = vivos.find(k => k !== i && fichas[k].v === y);
+    chiva = { i, j, op: o }; a = op = null;
+    mensaje("Tito te chiva: prueba " + x + " " + o + " " + y, ""); pintarK();
+    return true;
+  }
+  return { montar, ayuda };
+})();
+
+/* ---------- Prueba 5: Fichas de la estación ---------- */
+const fichas = (() => {
+  let c, movs, chivada, piezas = {};
+  function montar(el) {
+    c = (DIFICIL() ? K.f.d : K.f.f).slice(); movs = 0; chivada = null;
+    el.innerHTML = '<div class="marco"><div class="tablero" id="fic-t" role="group" aria-label="Panel de números"></div></div><p class="movs" id="fic-m"></p>' +
+      '<div class="controles"><button class="btn ancho" id="fic-reiniciar" type="button">Empezar de nuevo</button></div>';
+    const n = R.lado(c), tab = $("fic-t"); tab.className = "tablero t" + n; piezas = {};
+    for (let v = 1; v < n * n; v++) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ficha"; b.dataset.v = v;
+      b.style.width = b.style.height = (100 / n) + "%"; b.innerHTML = '<span class="cara">' + v + "</span>";
+      tab.appendChild(b); piezas[v] = b;
+    }
+    let toque = null;
+    tab.addEventListener("pointerdown", e => { const b = e.target.closest(".ficha"); if (b) toque = { v: +b.dataset.v, x: e.clientX, y: e.clientY }; });
+    tab.addEventListener("pointerup", e => {
+      if (!toque) return; const { v, x, y } = toque; toque = null;
+      const dx = e.clientX - x, dy = e.clientY - y;
+      if (Math.hypot(dx, dy) < 14) { mover(v); return; }
+      const n = R.lado(c), p = c.indexOf(v), h = c.indexOf(0);
+      const hacia = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "d" : "i") : (dy > 0 ? "b" : "a");
+      const ok = (hacia === "d" && Math.floor(p / n) === Math.floor(h / n) && h > p) || (hacia === "i" && Math.floor(p / n) === Math.floor(h / n) && h < p) || (hacia === "b" && p % n === h % n && h > p) || (hacia === "a" && p % n === h % n && h < p);
+      if (ok) mover(v);
+    });
+    tab.addEventListener("pointercancel", () => { toque = null; });
+    tab.addEventListener("click", e => { if (e.detail !== 0) return; const b = e.target.closest(".ficha"); if (b) mover(+b.dataset.v); });
+    $("fic-reiniciar").onclick = () => { c = (DIFICIL() ? K.f.d : K.f.f).slice(); movs = 0; chivada = null; mensaje("El panel vuelve a como estaba", ""); pintarF(); };
+    mensaje("Ordena los números: toca una ficha junto al hueco", "");
+    pintarF();
+  }
+  function pintarF() {
+    const n = R.lado(c);
+    c.forEach((v, i) => {
+      if (!v) return; const b = piezas[v];
+      b.style.left = (i % n) * 100 / n + "%"; b.style.top = Math.floor(i / n) * 100 / n + "%";
+      b.classList.toggle("sitio", v === i + 1); b.classList.toggle("chiva", v === chivada);
+      b.setAttribute("aria-label", "Ficha " + v + (v === i + 1 ? ", en su sitio" : ""));
+    });
+    $("fic-m").textContent = plural(movs, "movimiento", "movimientos");
+  }
+  function mover(v) {
+    if (M !== fichas) return;
+    const n = R.lado(c), p = c.indexOf(v); let h = c.indexOf(0);
+    const fila = Math.floor(p / n) === Math.floor(h / n), col = p % n === h % n;
+    if (!fila && !col) { const b = piezas[v]; b.classList.remove("mal"); void b.offsetWidth; b.classList.add("mal"); mensaje("Esa no se puede mover: tiene que estar junto al hueco", "malo"); return; }
+    const paso = fila ? (p > h ? 1 : -1) : (p > h ? n : -n);
+    while (h !== p) { const s = h + paso; c[h] = c[s]; c[s] = 0; h = s; movs++; }
+    chivada = null; mensaje("", ""); pintarF();
+    if (R.ordenado(c)) { $("fic-t").classList.add("listo"); mensaje("¡Panel en orden!", "bien"); superada(); }
+  }
+  /* Ayuda: Tito señala la ficha que conviene mover */
+  function ayuda() {
+    const v = R.siguienteFicha(c.slice()); if (!v) return false;
+    chivada = v; mensaje("Tito te chiva: mueve el " + v, ""); pintarF();
+    return true;
+  }
+  document.addEventListener("keydown", e => {
+    if (M !== fichas || !$("ayuda").hidden || !$("recorrido").hidden) return;
+    const d = { ArrowUp: "a", ArrowDown: "b", ArrowLeft: "i", ArrowRight: "d" }[e.key]; if (!d) return;
+    const n = R.lado(c), h = c.indexOf(0), f = Math.floor(h / n), k = h % n;
+    const p = d === "a" ? (f < n - 1 ? h + n : -1) : d === "b" ? (f > 0 ? h - n : -1) : d === "i" ? (k < n - 1 ? h + 1 : -1) : (k > 0 ? h - 1 : -1);
+    if (p >= 0) { e.preventDefault(); mover(c[p]); }
+  });
+  return { montar, ayuda };
+})();
+const MODULOS = { escalera, cadena, numeros, cuentas, fichas };
+
+/* ---------- Final del caso ---------- */
+function pintarFin() {
+  const gano = !P.perdida, perdidas = P.perdidas.reduce((x, y) => x + y, 0);
+  const titulo = gano ? (perdidas ? "¡Caso resuelto!" : "¡Caso perfecto!") : "El caso se queda sin resolver";
+  const quedan = pendientes();
+  const sig = quedan.length ? '<button class="btn verde" id="b-sig" type="button">Siguiente: caso nº ' + quedan[0].id + "</button>" : '<p class="todas">¡Has resuelto todos! Pronto habrá más casos.</p>';
+  const datos = gano
+    ? "<p>" + (perdidas ? "Te quedan " + plural(P.vidas, "vida", "vidas") : "Sin perder ninguna vida") + " · " + reloj(P.ms) + " min</p>"
+    : "<p>Te has quedado sin vidas en la prueba " + (P.prueba + 1) + ". Puedes repetirlo cuando quieras desde el Recorrido.</p>";
+  $("fin").innerHTML = '<img class="tito" src="' + MASCOTA + (gano ? "feliz-salta" : "cae-lupa") + '.webp" alt="Tito"><p class="num">Caso nº ' + K.id + " · " + NIVELES[P.nivel] + "</p><h2>" + titulo + "</h2>" +
+    '<ol class="pasos" aria-label="Pruebas del caso">' + pasosHtml() + "</ol>" + datos +
+    '<button class="btn" id="b-compartir" type="button">' + ICONO_COMPARTIR + "Compartir</button>" + sig;
+  $("b-compartir").onclick = () => compartirTexto("El caso completo · caso nº " + K.id + " · " + NIVELES[P.nivel] + "\n" +
+    (gano ? "Resuelto en " + reloj(P.ms) + " min" + (perdidas ? " · me quedan " + plural(P.vidas, "vida", "vidas") : " sin perder vidas") : "Esta vez no") + "\nEngarza");
+  if ($("b-sig")) $("b-sig").onclick = () => { abrir(siguienteId()); scrollTo(0, 0); };
+}
+
+/* ---------- Recorrido ---------- */
+const medallas = () => leer("caso-medallas", {});
+function ponerMedalla(id, nivel) { const m = medallas(); m[id] = m[id] || {}; m[id][MEDALLA[nivel]] = true; guardar("caso-medallas", m); }
+const EJEMPLO = /[?&]ejemplo/.test(location.search);
+const FALSO = { 1: ["estrella"], 2: ["estrella", "bombilla"], 3: [], 4: ["bombilla"], 5: ["estrella", "calavera"], 6: ["estrella"] };
+function estadoDe(id) {
+  if (EJEMPLO) return FALSO[id] ? { e: FALSO[id].length ? "hecho" : "fallado", m: FALSO[id] } : { e: id === 7 ? "ahora" : "cerrado", m: [] };
+  const m = medallas()[id] || {}, p = leer(clave(id), {});
+  const lista = MEDALLA.filter(k => m[k]);
+  if (lista.length) return { e: "hecho", m: lista };
+  if (p.hecha && p.perdida) return { e: "fallado", m: [] };
+  return { e: id === siguienteId() ? "ahora" : "cerrado", m: [] };
+}
+const POR_PAGINA = 20;
+let pagina = 0;
+function pintarRecorrido() {
+  const caja = $("camino"); caja.innerHTML = "";
+  const total = CASOS.length, paginas = Math.ceil((total + 1) / POR_PAGINA);
+  pagina = Math.max(0, Math.min(pagina, paginas - 1));
+  const desde = pagina * POR_PAGINA, hasta = Math.min(desde + POR_PAGINA, total + 1);
+  /* Camino en zigzag: 4 paradas por fila, una fila hacia la derecha y la siguiente hacia la izquierda */
+  const W = caja.clientWidth || 340, COL = 4, FILA = 128, Mg = 56;
+  const pos = k => { const i = k - desde, f = Math.floor(i / COL), c = i % COL, cc = f % 2 ? COL - 1 - c : c; return { x: Mg + cc * (W - 2 * Mg) / (COL - 1), y: 58 + f * FILA }; };
+  const n = hasta - desde, filas = Math.ceil(n / COL);
+  caja.style.height = (filas * FILA + 30) + "px";
+  const pts = []; for (let k = desde; k < hasta; k++) pts.push(pos(k));
+  let d = "M" + (pagina ? pts[0].x - 40 : pts[0].x) + " " + pts[0].y + " L" + pts[0].x + " " + pts[0].y;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    if (a.y === b.y) d += " L" + b.x + " " + b.y;
+    else { const fuera = a.x > W / 2 ? 1 : -1; d += " C" + (a.x + fuera * 62) + " " + a.y + " " + (b.x + fuera * 62) + " " + b.y + " " + b.x + " " + b.y; }
+  }
+  caja.insertAdjacentHTML("beforeend", '<svg class="via" aria-hidden="true"><path class="borde" d="' + d + '"/><path class="suelo" d="' + d + '"/><path class="raya" d="' + d + '"/></svg>');
+  if (!pagina) { const p0 = pts[0]; const sal = document.createElement("span"); sal.className = "salida"; sal.textContent = "Salida"; sal.style.left = p0.x + "px"; sal.style.top = (p0.y - 46) + "px"; caja.appendChild(sal); }
+  for (let k = desde; k < hasta; k++) {
+    const b = document.createElement("button"); b.type = "button";
+    const { x, y } = pos(k); b.style.left = x + "px"; b.style.top = y + "px";
+    if (k === total) { b.className = "parada pronto"; b.innerHTML = '<span class="bola">Próxi-<br>mamente</span>'; b.disabled = true; caja.appendChild(b); continue; }
+    const t = CASOS[k], { e, m } = estadoDe(t.id);
+    b.className = "parada " + e;
+    b.innerHTML = '<span class="bola">' + t.id + (m.length ? '<span class="medallas">' + m.map(z => '<span class="medalla ' + z + '">' + ICONOS[z] + "</span>").join("") + "</span>" : "") + "</span>";
+    b.setAttribute("aria-label", "Caso " + t.id + ": " + { hecho: "resuelto" + (m.length ? " (" + m.map(z => NIVELES[MEDALLA.indexOf(z)]).join(", ") + ")" : ""), fallado: "no salió", ahora: "el siguiente", cerrado: "aún cerrado" }[e]);
+    if (e === "cerrado") b.disabled = true;
+    else if (EJEMPLO) b.onclick = () => toast(e === "ahora" ? "Aquí seguirías con el " + t.id : "Aquí repetirías el caso " + t.id);
+    else b.onclick = () => {
+      if (e !== "ahora") guardar(clave(t.id), Object.assign(nuevoProgreso(), { nivel: nivelGuardado(), vidas: nivelGuardado() === null ? null : VIDAS[nivelGuardado()] }));   // repetir: empieza de nuevo, las medallas se quedan
+      $("recorrido").hidden = true; abrir(t.id); scrollTo(0, 0);
+    };
+    caja.appendChild(b);
+    if (e === "ahora") { const ti = document.createElement("img"); ti.className = "tito-r"; ti.src = MASCOTA + "mira.webp"; ti.alt = ""; ti.style.left = (x - 22) + "px"; ti.style.top = (y + 30) + "px"; caja.appendChild(ti); }
+  }
+  $("pag-t").textContent = (desde + 1) + "–" + Math.min(desde + POR_PAGINA, total);
+  $("pag-ant").disabled = pagina === 0;
+  $("pag-sig").disabled = pagina >= paginas - 1;
+}
+function abrirRecorrido() {
+  $("ejemplo-r").hidden = !EJEMPLO;
+  const sig = EJEMPLO ? 7 : siguienteId();
+  pagina = Math.floor(CASOS.findIndex(t => t.id === sig) / POR_PAGINA);
+  $("recorrido").hidden = false;
+  pintarRecorrido();
+}
+$("pag-ant").onclick = () => { pagina--; pintarRecorrido(); };
+$("pag-sig").onclick = () => { pagina++; pintarRecorrido(); };
+$("b-recorrido").onclick = abrirRecorrido;
+$("recorrido-x").onclick = () => { $("recorrido").hidden = true; };
+
+/* Botones de nivel (los de la primera vez y el interruptor de dentro) */
+$("nivel").innerHTML = NIVELES.map((t, n) => '<button type="button" data-n="' + n + '">' + ICONOS[MEDALLA[n]] + t + "<small>" + NOTAS[n] + "</small></button>").join("");
+$("modo").innerHTML = NIVELES.map((t, n) => '<button type="button" data-n="' + n + '">' + ICONOS[MEDALLA[n]] + t + "</button>").join("");
+$("leyenda-r").innerHTML = '<span><i class="v"></i>Resuelto</span><span><i class="r"></i>No salió</span>' + NIVELES.map((t, n) => "<span>" + ICONOS[MEDALLA[n]] + t + "</span>").join("");
+document.querySelectorAll("#nivel button, #modo button").forEach(b => b.onclick = () => ponerNivel(+b.dataset.n));
+document.addEventListener("visibilitychange", () => { if (P && document.visibilityState === "hidden" && !P.hecha) guardar(clave(K.id), P); });
+montarAyuda("caso-como");
+abrir(siguienteId());
+if (EJEMPLO) { $("ayuda").hidden = true; abrirRecorrido(); }
+</script>
+<script src="../../nav.js" data-actual="mundo"></script>
+<script src="../tito-toca.js"></script>
+<script>
+/* Tocar a Tito: cómo vas en el caso, sin desvelar nada. Cada frase tiene varias formas de decirse. */
+titoToca("#tito", () => {
+  if (!K || !P) return null;
+  if (P.hecha) return [[P.perdida ? ["Este caso se quedó sin resolver. ¡El siguiente es nuestro!", "Caso archivado. Vamos a por otro."] : ["Caso cerrado. ¡Gran trabajo, detective!", "¡Caso resuelto! Qué equipo hacemos."]]];
+  if (P.nivel === null) return [["Elige el nivel del caso para empezar."]];
+  const N = titoToca.num, f = [];
+  f.push([["Vas por la prueba " + N(P.prueba + 1) + " de cinco: " + PRUEBAS[P.prueba].nombre + ".", "Prueba " + N(P.prueba + 1) + " de cinco. ¡Seguimos la pista!"]]);
+  f.push(P.vidas === 1 ? [["Te queda una sola vida. Con calma.", "Última vida: despacio y con cuidado."], "cruza-dedos"] : [["Te quedan " + N(P.vidas) + " vidas.", "Aún tienes " + N(P.vidas) + " vidas."]]);
+  f.push([["Cada prueba superada es una pista más para cerrar el caso.", "Cinco pruebas, cinco pistas. Ya falta menos."]]);
+  f.push(P.nivel === 2 ? [["En Infierno no hay ayuda: aquí vas por tu cuenta.", "Sin ayudas en Infierno. ¡Confío en ti!"]] : [["La ayuda cuesta una vida: úsala solo si te atascas de verdad.", "Guarda la ayuda para cuando de verdad la necesites."]]);
+  f.push([["Saltar una prueba también cuesta una vida.", "Saltar es posible, pero te quita una vida."]]);
+  return f;
+}, t => mensaje(t, ""));
+</script>
+</body></html>

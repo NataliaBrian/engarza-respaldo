@@ -1,0 +1,529 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3648CB">
+<title>La escalera de Tito</title>
+<link rel="icon" href="../../iconos/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#F7F7FB;--surface:#FFFFFF;--tile:#FFFFFF;--tile-edge:#DCDDEA;--ink:#1C2031;--muted:#5E6880;
+  --accent:#3648CB;--accent-ink:#FFFFFF;--soft-bg:#E8EBFC;--soft-edge:#B9C2F2;--play:#1F9D61;--play-dark:#157548;
+  --ok:#8DD8B6;--nueva:#F6BE6E;--mal:#F29A8C;--g-ink:#1B2232;--peldano:#C9A27A;--peldano-borde:#9C7650;
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--nueva:#D9A04E;--mal:#D9786B;--g-ink:#10131A;--peldano:#6B5440;--peldano-borde:#4A3A2C;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--nueva:#D9A04E;--mal:#D9786B;--g-ink:#10131A;--peldano:#6B5440;--peldano-borde:#4A3A2C;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));
+  -webkit-tap-highlight-color:transparent}
+/* Las casillas crecen con la pantalla: en móvil llenan el ancho, en tablet se hacen grandes */
+:root{--c:clamp(30px,min(calc((min(100vw,640px) - 140px) / 7),6.2dvh),66px);--f:clamp(44px,min(13.5vw,7.6dvh),78px)}
+.app{max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.volver{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:48px;padding:0 16px 0 12px;margin-left:-4px;border-radius:999px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 1.05rem var(--font-body);text-decoration:none;white-space:nowrap}
+.volver svg{width:22px;height:22px;flex:none}
+.volver:active{transform:translateY(1px)}
+h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text-align:center;letter-spacing:-.01em}
+.hueco{width:70px}
+/* Cómo se juega: pantalla completa, Tito explica y debajo un vídeo */
+.ayuda{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ayuda-caja{width:100%;max-width:640px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column}
+.ayuda-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ayuda-top h2{margin:0;font:800 1.3rem var(--font-display)}
+.ayuda-x{border:0;background:transparent;color:var(--muted);width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.ayuda-x svg{width:22px;height:22px}
+.ayuda-slide{flex:1;min-height:0;display:flex;flex-direction:column}
+.ayuda-tito{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;min-height:6.4em}
+.ayuda-tito img{width:clamp(70px,18vw,104px);height:auto;flex:none;transform-origin:50% 100%}
+.ayuda-tito.vivo img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-respira 3.2s ease-in-out 1.8s infinite}
+.ayuda-tito.vivo[data-g="saluda"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,tito-saluda .5s ease-in-out .55s 3,masc-respira 3.2s ease-in-out 2.1s infinite}
+.ayuda-tito.vivo[data-g="salta"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-salta .6s ease-in-out .55s 3,masc-respira 3.2s ease-in-out 2.4s infinite}
+.ayuda-tito.vivo[data-g="tiembla"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-tiembla .45s ease-in-out .55s 3,masc-respira 3.2s ease-in-out 2s infinite}
+.ayuda-tito.vivo[data-g="duda"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,tito-duda 1.6s ease-in-out .55s 2,masc-respira 3.2s ease-in-out 3.8s infinite}
+.ayuda-tito.vivo p{animation:tito-burbuja .35s cubic-bezier(.2,1.4,.5,1) .3s backwards}
+.ayuda-tito p{margin:6px 0 0;padding:10px 13px;border-radius:4px 16px 16px 16px;background:var(--soft-bg);border:1.5px solid var(--soft-edge);line-height:1.4;font-size:clamp(.98rem,2.6vw,1.15rem);font-weight:600}
+.ayuda-media{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+.ayuda-media video,.ayuda-media img{display:block;max-width:100%;max-height:100%;width:auto;height:100%;aspect-ratio:var(--ar);object-fit:contain;border-radius:14px;border:1.5px solid var(--tile-edge);background:var(--bg)}
+.ayuda-dots{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.ayuda-dots span{width:9px;height:9px;border-radius:50%;background:var(--tile-edge);transition:background .2s,transform .2s}
+.ayuda-dots span.on{background:var(--accent);transform:scale(1.25)}
+.ayuda-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.ayuda-nav .btn{padding:14px 10px;font-size:1.05rem}
+.ayuda-nav .btn:disabled{visibility:hidden}
+.btn.primario{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.como-link{border:0;background:none;color:var(--accent);cursor:pointer;padding:6px 0 6px 30px;width:70px;display:flex;justify-content:flex-end}
+.como-link svg{width:32px;height:32px}
+@keyframes masc-respira{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(1.02,.98) rotate(-2deg)}50%{transform:scale(.99,1.02) rotate(0)}75%{transform:scale(1.02,.98) rotate(2deg)}}
+@keyframes masc-salta{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-14px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg)}}
+@keyframes masc-tiembla{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-4deg)}40%{transform:translateX(5px) rotate(4deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes tito-entra{from{transform:translateX(-40px) translateY(-10px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tito-saluda{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(9deg)}}
+@keyframes tito-duda{0%,100%{transform:rotate(0)}25%,45%{transform:rotate(-10deg) translateY(-2px)}65%,85%{transform:rotate(8deg)}}
+@keyframes tito-burbuja{from{transform:scale(.6);opacity:0;transform-origin:0 0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ayuda-tito img,.ayuda-tito p{animation:none!important}}
+
+.elige{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.elige::-webkit-scrollbar{display:none}
+.chip{flex:none;font:800 .9rem var(--font-body);border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:disabled{cursor:default;color:var(--muted);border-style:dashed;background:transparent}
+.cuenta{font-weight:800;color:var(--muted);font-size:.9rem;margin:0 0 6px;text-align:center}
+.cuenta b{color:var(--accent);font-size:1.05rem}
+.elegir{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+.elegir p{margin:0 0 10px;font:800 1.15rem var(--font-display)}
+.nivel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nivel button{font:800 1.15rem var(--font-display);border:1.5px solid var(--soft-edge);border-radius:14px;padding:14px 8px;background:var(--soft-bg);color:var(--accent);cursor:pointer}
+.nivel button small{display:block;font:700 .8rem var(--font-body);color:var(--muted);margin-top:3px}
+.nivel button.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.selector{background:var(--surface);border:1.5px solid var(--nueva);border-radius:14px;padding:10px;margin:-4px 0 12px;text-align:center}
+.selector p{margin:0 0 8px;font-weight:800}
+.selector div{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.selector button{font:800 1.05rem var(--font-display);height:40px;border-radius:8px;border:1.5px solid var(--tile-edge);background:var(--tile);color:var(--ink);cursor:pointer;padding:0}
+.selector .cerrar{margin-top:8px;width:100%;font:800 .9rem var(--font-body);height:36px;background:transparent}
+.aviso-prueba{font-size:.8rem;color:var(--muted);text-align:center;margin:0 0 8px}
+
+/* La escalera: el peldaño más largo arriba */
+.escalera{position:relative;display:flex;flex-direction:column-reverse;gap:6px;padding:8px 0 4px}
+.fila{display:flex;align-items:center;gap:8px;min-height:46px}
+.tito-sitio{width:calc(var(--c) * 1.3);flex:none;display:flex;justify-content:center}
+.tito-sitio img{width:auto;height:calc(var(--c) * 1.55);max-width:calc(var(--c) * 1.75);object-fit:contain;display:block;transform-origin:50% 100%}
+.fin .tito-fin{display:block;width:auto;height:110px;margin:0 auto 6px}
+.tito-sitio img.salta{animation:masc-salta .6s ease-in-out}
+.peldano{display:flex;gap:5px;padding:5px 7px;border-radius:10px;background:transparent;border-bottom:5px solid transparent}
+.fila.hecha .peldano,.fila.actual .peldano{border-bottom-color:var(--peldano);background:color-mix(in srgb,var(--peldano) 14%,transparent)}
+.casilla{width:var(--c);height:calc(var(--c) * 1.1);border-radius:calc(var(--c) * .2);border:1.5px solid var(--tile-edge);
+  background:var(--tile);display:grid;place-items:center;font:800 calc(var(--c) * .52) var(--font-display);color:var(--ink);text-transform:uppercase}
+.fila.futura .casilla{background:transparent;border-style:dashed;opacity:.55}
+.fila.hecha .casilla{background:var(--ok);border-color:var(--ok);color:var(--g-ink)}
+.fila.hecha.ayudada .casilla{background:color-mix(in srgb,var(--ok) 55%,var(--nueva))}
+.fila.actual .casilla{cursor:pointer}
+.fila.actual .casilla.llena{border-color:var(--accent);box-shadow:0 2px 0 var(--soft-edge)}
+.fila.actual .casilla.fija{background:var(--soft-bg);border-color:var(--soft-edge);cursor:default}
+.fila.actual .casilla.cursor{border-color:var(--accent);border-width:2.5px}
+.fila.mal .peldano{animation:temblor .38s}
+@keyframes temblor{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fila.sube .casilla{animation:sube .45s both}
+@keyframes sube{from{transform:scale(.7);opacity:.3}to{transform:none;opacity:1}}
+
+.pista{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:14px;padding:12px 14px;margin:12px 0 10px}
+.pista small{display:block;color:var(--muted);font-weight:800;font-size:.8rem;margin-bottom:3px}
+.pista p{margin:0;font-size:clamp(1.08rem,2.8vw,1.35rem);font-weight:700}
+.msg{min-height:1.4em;text-align:center;font-weight:800;color:var(--muted);margin:2px 0 8px}
+.msg.bien{color:var(--play)}.msg.malo{color:var(--mal)}
+.fichas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:12px}
+.ficha{position:relative;width:var(--f);height:calc(var(--f) * 1.08);border-radius:calc(var(--f) * .2);border:1.5px solid var(--tile-edge);background:var(--tile);
+  font:800 calc(var(--f) * .5) var(--font-display);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--tile-edge)}
+.ficha:active{transform:translateY(2px);box-shadow:none}
+.ficha.nueva{background:var(--nueva);border-color:var(--nueva);color:var(--g-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--nueva) 70%,#000)}
+.ficha.nueva::after{content:"+1";position:absolute;top:-8px;right:-8px;font:800 .62rem var(--font-body);background:var(--surface);color:var(--ink);border:1.5px solid var(--nueva);border-radius:999px;padding:1px 4px}
+.ficha.usada{visibility:hidden}
+.controles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{font:800 clamp(1rem,2.4vw,1.15rem) var(--font-body);border-radius:12px;padding:clamp(12px,1.6dvh,16px) 8px;border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn .i{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px}
+.tito-ayuda{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding-top:6px;padding-bottom:6px}
+.tito-ayuda img{width:auto;height:clamp(30px,4dvh,42px);margin:-4px 0}
+.btn.soft{background:var(--soft-bg);border-color:var(--soft-edge);color:var(--accent)}
+.btn.verde{background:var(--play);border-color:var(--play);color:#fff;box-shadow:0 3px 0 var(--play-dark)}
+.leyenda{font-size:.82rem;color:var(--muted);text-align:center;margin:10px 0 0}
+.fin{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:16px;text-align:center;margin-top:12px}
+.fin h2{font:800 1.4rem var(--font-display);margin:0 0 6px}
+.fin p{margin:4px 0;color:var(--muted);font-weight:700}
+.fin .cuadros{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.cuadros i{width:26px;height:26px;border-radius:6px;background:var(--ok)}.cuadros i.f{background:#F2D16B}.cuadros i.l{background:var(--nueva)}
+.fin .num{margin:0;font-size:.85rem}.fin .todas{font-weight:800;color:var(--play)}
+.fin .btn{width:100%;margin-top:8px}
+.como{background:var(--soft-bg);border:1.5px solid var(--soft-edge);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:.95rem}
+.como b{color:var(--accent)}
+.como ol{margin:6px 0 8px;padding-left:20px}.como li{margin:3px 0}
+.como .btn{width:100%;padding:9px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:9}
+</style></head><body>
+<div class="app">
+  <header>
+    <a class="volver" href="../../mapa/" aria-label="Volver al mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa</a>
+    <h1>La escalera de Tito</h1>
+    <button class="como-link" id="b-como" type="button" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg></button>
+  </header>
+
+  <p class="cuenta" id="cuenta"></p>
+  <div class="elige" id="elige"></div>
+
+  <div class="escalera" id="escalera" aria-label="Escalera"></div>
+
+  <div class="elegir" id="elegir" hidden>
+    <p>¿Cómo quieres subir esta escalera?</p>
+    <div class="nivel" id="nivel" role="group" aria-label="Nivel"><button type="button" data-n="0">Fácil<small>Ves la letra nueva</small></button><button type="button" data-n="1">Difícil<small>Tienes que adivinarla</small></button></div>
+  </div>
+  <div id="juego">
+    <div class="pista"><small id="pista-t"></small><p id="pista"></p></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="fichas" id="fichas"></div>
+    <div class="selector" id="selector" hidden></div>
+    <div class="controles">
+      <button class="btn" id="b-borrar" type="button">Borrar</button>
+      <button class="btn" id="b-mezclar" type="button">Mezclar</button>
+      <button class="btn soft tito-ayuda" id="b-lupa" type="button"><img src="../../mascota/mira.webp" alt="" width="28" height="35"><span>Ayuda</span></button>
+    </div>
+    <p class="leyenda">Las tildes no cuentan: tú solo ordena las letras.</p>
+  </div>
+  <div class="fin" id="fin" hidden></div>
+</div>
+<div class="ayuda" id="ayuda" role="dialog" aria-modal="true" aria-labelledby="ayuda-t" hidden style="--ar:420 / 640"><div class="ayuda-caja">
+  <div class="ayuda-top"><h2 id="ayuda-t">Cómo se juega</h2><button class="ayuda-x" id="ayuda-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ayuda-slide"><div class="ayuda-tito" data-g="saluda"><img src="../../mascota/contento.webp" alt="Tito" width="54" height="68"><p>¡Hola! Esta es mi <b>escalera</b>. Empiezas abajo, con una palabra corta. Lee la pista y toca las letras para formarla.</p></div><div class="ayuda-media"><video src="ayuda/esc-empezar.mp4" muted loop playsinline preload="none" poster="ayuda/esc-empezar.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="salta"><img src="../../mascota/celebra.webp" alt="Tito" width="54" height="68"><p>En cada escalón tienes las mismas letras <b>y una nueva</b>, la naranja. Ordénalas para formar la palabra de la pista y subirás un escalón.</p></div><div class="ayuda-media"><video src="ayuda/esc-subir.mp4" muted loop playsinline preload="none" poster="ayuda/esc-subir.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="duda"><img src="../../mascota/cruzados.webp" alt="Tito" width="54" height="68"><p>Al entrar en cada escalera eliges: <b>Fácil</b> o <b>Difícil</b>. En Difícil no ves la letra nueva: toca la ficha con interrogación y adivina cuál es.</p></div><div class="ayuda-media"><video src="ayuda/esc-dificil.mp4" muted loop playsinline preload="none" poster="ayuda/esc-dificil.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="tiembla"><img src="../../mascota/mira.webp" alt="Tito" width="54" height="68"><p>¿Te has atascado? <b>Tócame</b> y te chivo una letra. Tengo 3 ayudas por escalera. Las tildes no cuentan.</p></div><div class="ayuda-media"><video src="ayuda/esc-ayuda.mp4" muted loop playsinline preload="none" poster="ayuda/esc-ayuda.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="salta"><img src="../../mascota/reloj.webp" alt="Tito" width="54" height="68"><p>Cuando llegues arriba, pasas a la siguiente escalera. ¡A ver cuántas subes!</p></div><div class="ayuda-media"><img src="ayuda/esc-fin.webp" alt="" loading="lazy"></div></div>
+  <div class="ayuda-dots" id="ayuda-dots" aria-hidden="true"></div>
+  <div class="ayuda-nav"><button class="btn" id="ayuda-prev" type="button">Atrás</button><button class="btn primario" id="ayuda-next" type="button">Siguiente</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="datos.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const LUPAS = 3;
+const MASCOTA = "../../mascota/";
+const ESCALERAS = JSON.parse(decodeURIComponent(escape(atob(self.ESCALERAS.split("").reverse().join("")))));
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const ordenar = s => [...s].sort().join("");
+const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let DIFICIL = false;  // en Difícil la letra nueva no se ve: hay que adivinarla. Se elige al entrar en cada escalera.
+const clave = id => "escalera-" + id;
+let E, P;           // escalera actual y su progreso
+let fichas = [];    // [{letra, nueva, usada}]
+let puestas = [];   // por casilla: índice de ficha o null
+let fijas = [];     // casillas puestas por la lupa
+
+function nuevoProgreso() { return { nivel: null, paso: 0, fallos: [], lupas: [], hecha: false, inicio: Date.now(), fin: 0 }; }
+
+function abrir(id) {
+  E = ESCALERAS.find(e => e.id === id) || ESCALERAS[0];
+  /* Antes Fácil y Difícil se guardaban aparte: si había partida en Difícil, se usa esa */
+  const vieja = leer(clave(E.id) + "-dificil", null);
+  P = leer(clave(E.id), null) || (vieja ? Object.assign(vieja, { nivel: 1 }) : nuevoProgreso());
+  if (P.nivel === undefined) P.nivel = P.paso || P.hecha ? 0 : null;
+  DIFICIL = P.nivel === 1;
+  P.fallos.length = P.lupas.length = E.pasos.length;
+  P.fallos = Array.from(P.fallos, v => v || 0); P.lupas = Array.from(P.lupas, v => v || 0);
+  guardar("escalera-ultima", E.id);
+  prepararPaso();
+  pintarElige();
+}
+
+function prepararPaso() {
+  $("msg").textContent = ""; $("msg").className = "msg";
+  if (P.hecha) { fichas = []; puestas = []; fijas = []; pintar(); return; }
+  const paso = E.pasos[P.paso];
+  let letras = [...paso.l].map(l => ({ letra: l, nueva: false, usada: false }));
+  if (P.paso > 0) {   // marca cuál es la letra nueva
+    const resto = [...E.pasos[P.paso - 1].l];
+    letras.forEach(f => { const i = resto.indexOf(f.letra); if (i >= 0) resto.splice(i, 1); else f.nueva = true; });
+  }
+  if (DIFICIL) letras.forEach(f => { if (f.nueva) { f.real = f.letra; f.letra = "?"; } });
+  // que no salga ya ordenada
+  do { fichas = mezclar(letras); } while (fichas.map(f => f.letra).join("") === paso.l && paso.l.length > 2);
+  puestas = Array(paso.l.length).fill(null); fijas = [];
+  pintar();
+}
+
+/* Van en orden: la hecha desaparece y solo se ven las tres siguientes */
+const esHecha = id => [clave(id), clave(id) + "-dificil"].some(k => { const p = leer(k, null); return !!p && p.hecha === true; });
+const pendientes = () => ESCALERAS.filter(x => !esHecha(x.id));
+const siguienteId = () => (pendientes()[0] || ESCALERAS[ESCALERAS.length - 1]).id;
+function pintarElige() {
+  const hechas = ESCALERAS.length - pendientes().length;
+  $("cuenta").innerHTML = hechas ? "Llevas <b>" + hechas + "</b> " + (hechas === 1 ? "escalera" : "escaleras") : "";
+  $("elige").innerHTML = "";
+  pendientes().slice(0, 3).forEach((x, k) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.textContent = "Escalera nº " + x.id;
+    if (x.id === E.id) b.classList.add("on");
+    if (k === 0) b.onclick = () => abrir(x.id); else { b.disabled = true; b.setAttribute("aria-label", "Escalera nº " + x.id + ", aún cerrada"); }
+    $("elige").appendChild(b);
+  });
+}
+
+/* Tito cambia de pose en cada escalón que sube */
+const POSES_SUBIR = ["mira", "busca", "apunta", "escucha", "contento", "camina", "cruzados"];
+function pose() {
+  if (P.hecha) return "sentado";
+  return POSES_SUBIR[P.paso % POSES_SUBIR.length];
+}
+
+function pintar() {
+  const esc = $("escalera"); esc.innerHTML = "";
+  E.pasos.forEach((paso, i) => {
+    const fila = document.createElement("div");
+    const hecha = P.hecha || i < P.paso, actual = !P.hecha && i === P.paso;
+    fila.className = "fila " + (hecha ? "hecha" : actual ? "actual" : "futura") + (hecha && (P.fallos[i] || P.lupas[i]) ? " ayudada" : "");
+    fila.id = "fila-" + i;
+    const sitio = document.createElement("div"); sitio.className = "tito-sitio";
+    if (actual || (P.hecha && i === E.pasos.length - 1)) {
+      const img = document.createElement("img"); img.id = "tito"; img.alt = "Tito"; img.src = MASCOTA + pose() + ".webp"; sitio.appendChild(img);
+    }
+    fila.appendChild(sitio);
+    const pel = document.createElement("div"); pel.className = "peldano";
+    for (let c = 0; c < paso.l.length; c++) {
+      const cas = document.createElement("div"); cas.className = "casilla";
+      if (hecha) cas.textContent = [...paso.p][c] || "";
+      else if (actual) {
+        const f = puestas[c];
+        if (f !== null) { cas.textContent = fichas[f].letra; cas.classList.add("llena"); }
+        if (fijas.includes(c)) cas.classList.add("fija");
+        if (c === puestas.indexOf(null)) cas.classList.add("cursor");
+        cas.setAttribute("role", "button");
+        cas.setAttribute("aria-label", f !== null ? "Quitar " + fichas[f].letra : "Casilla vacía");
+        cas.onclick = () => quitar(c);
+      }
+      pel.appendChild(cas);
+    }
+    fila.appendChild(pel);
+    esc.appendChild(fila);
+  });
+
+  const eligiendo = !P.hecha && P.nivel === null;
+  $("elegir").hidden = !eligiendo;
+  if (eligiendo) { const ult = leer("escalera-nivel", 0); document.querySelectorAll("#nivel button").forEach(b => b.classList.toggle("on", +b.dataset.n === ult)); }
+  $("juego").hidden = P.hecha || eligiendo;
+  $("fin").hidden = !P.hecha;
+  if (P.hecha) { pintarFin(); return; }
+
+  const paso = E.pasos[P.paso];
+  $("pista-t").textContent = "Escalón " + (P.paso + 1) + " de " + E.pasos.length + " · " + paso.l.length + " letras · " + (DIFICIL ? "Difícil" : "Fácil");
+  $("pista").textContent = paso.q;
+  const caja = $("fichas"); caja.innerHTML = "";
+  fichas.forEach((f, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ficha" + (f.nueva ? " nueva" : "") + (f.usada ? " usada" : "");
+    b.textContent = f.letra; b.setAttribute("aria-label", "Letra " + f.letra + (f.nueva ? ", la nueva" : ""));
+    b.onclick = () => poner(i);
+    caja.appendChild(b);
+  });
+  const usadas = P.lupas.reduce((a, b) => a + b, 0);
+  $("b-lupa").querySelector("span").textContent = "Ayuda (" + (LUPAS - usadas) + ")";
+  $("b-lupa").disabled = usadas >= LUPAS;
+}
+
+function poner(i) {
+  if (fichas[i].usada) return;
+  if (DIFICIL && fichas[i].nueva && fichas[i].letra === "?") { abrirSelector(i); return; }
+  const c = puestas.indexOf(null); if (c < 0) return;
+  puestas[c] = i; fichas[i].usada = true;
+  pintar();
+  if (!puestas.includes(null)) setTimeout(comprobar, 180);
+}
+function quitar(c) {
+  if (puestas[c] === null || fijas.includes(c)) return;
+  if (DIFICIL && fichas[puestas[c]].nueva) fichas[puestas[c]].letra = "?";
+  fichas[puestas[c]].usada = false; puestas[c] = null; pintar();
+}
+function borrar() {
+  puestas.forEach((f, c) => { if (f !== null && !fijas.includes(c)) { if (DIFICIL && fichas[f].nueva) fichas[f].letra = "?"; fichas[f].usada = false; puestas[c] = null; } });
+  pintar();
+}
+function remover() {
+  const libres = fichas.map((f, i) => i).filter(i => !fichas[i].usada);
+  const nuevas = mezclar(libres.map(i => fichas[i]));
+  libres.forEach((i, k) => { fichas[i] = nuevas[k]; });
+  pintar();
+}
+
+function lupa() {
+  const usadas = P.lupas.reduce((a, b) => a + b, 0); if (usadas >= LUPAS) return;
+  const palabra = E.pasos[P.paso].l;
+  const c = [...palabra].findIndex((l, k) => !fijas.includes(k));
+  if (c < 0) return;
+  borrar();
+  const i = fichas.findIndex(f => !f.usada && (f.real || f.letra) === palabra[c]);
+  if (fichas[i].real) fichas[i].letra = fichas[i].real;
+  puestas[c] = i; fichas[i].usada = true; fijas.push(c); fijas.sort((a, b) => a - b);
+  P.lupas[P.paso]++; guardar(clave(E.id), P);
+  mensaje("Tito te chiva una letra", "");
+  setTimeout(() => { const t = $("tito"); if (t) { t.src = MASCOTA + "chiva.webp"; setTimeout(() => { if ($("tito")) $("tito").src = MASCOTA + pose() + ".webp"; }, 1400); } }, 0);
+  pintar();
+  if (!puestas.includes(null)) setTimeout(comprobar, 180);
+}
+
+/* Difícil: al tocar la ficha «?» se elige qué letra crees que es la nueva */
+function abrirSelector(i) {
+  const caja = $("selector"); caja.innerHTML = "<p>¿Qué letra se ha colado?</p>";
+  const rejilla = document.createElement("div");
+  [..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"].forEach(l => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = l;
+    b.onclick = () => { caja.hidden = true; fichas[i].letra = l; poner(i); };
+    rejilla.appendChild(b);
+  });
+  const no = document.createElement("button"); no.type = "button"; no.className = "cerrar"; no.textContent = "Cancelar";
+  no.onclick = () => { caja.hidden = true; };
+  caja.append(rejilla, no); caja.hidden = false;
+}
+/* Al entrar en una escalera nueva se elige cómo jugarla; la última elección sale marcada */
+document.querySelectorAll("#nivel button").forEach(b => b.onclick = () => {
+  P.nivel = b.dataset.n === "1" ? 1 : 0; DIFICIL = P.nivel === 1; P.inicio = Date.now();
+  guardar("escalera-nivel", P.nivel); guardar(clave(E.id), P); $("selector").hidden = true; prepararPaso();
+});
+
+function mensaje(t, cls) { $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); }
+
+function comprobar() {
+  const paso = E.pasos[P.paso];
+  const intento = puestas.map(f => fichas[f].letra).join("");
+  if (intento === paso.l) {
+    P.paso++;
+    if (P.paso >= E.pasos.length) { P.hecha = true; P.fin = Date.now(); }
+    guardar(clave(E.id), P);
+    prepararPaso();
+    const f = $("fila-" + (P.hecha ? E.pasos.length - 1 : P.paso - 1)); if (f) f.classList.add("sube");
+    const t = $("tito");
+    if (t && !P.hecha) { /* Tito coge impulso y salta al escalón nuevo */
+      t.src = MASCOTA + "agacha.webp";
+      setTimeout(() => { if ($("tito") === t) { t.src = MASCOTA + "salta.webp"; t.classList.add("salta"); } }, 220);
+      setTimeout(() => { if ($("tito") === t) t.src = MASCOTA + pose() + ".webp"; }, 780);
+    } else if (t) t.classList.add("salta");
+    quieto();
+    if (!P.hecha) mensaje(["¡Bien!", "¡Un escalón más!", "¡Eso es!", "¡Arriba!"][Math.floor(Math.random() * 4)], "bien");
+    pintarElige();
+    return;
+  }
+  const fila = $("fila-" + P.paso);
+  if (E.t.includes(intento)) {
+    mensaje("Esa palabra existe, pero la pista busca otra", "");
+  } else {
+    P.fallos[P.paso]++; guardar(clave(E.id), P);
+    mensaje("No es esa. ¡Prueba otro orden!", "malo");
+    const t = $("tito"); if (t) { t.src = MASCOTA + "colgado.webp"; setTimeout(() => { if ($("tito")) $("tito").src = MASCOTA + pose() + ".webp"; }, 1200); }
+  }
+  fila.classList.remove("mal"); void fila.offsetWidth; fila.classList.add("mal");
+  setTimeout(() => { borrar(); }, 450);
+}
+
+function cuadros() {
+  return E.pasos.map((_, i) => P.lupas[i] ? "🟧" : P.fallos[i] ? "🟨" : "🟩").join("");
+}
+function pintarFin() {
+  const fallos = P.fallos.reduce((a, b) => a + b, 0), lupas = P.lupas.reduce((a, b) => a + b, 0);
+  const min = Math.max(1, Math.round((P.fin - P.inicio) / 60000));
+  const titulo = !fallos && !lupas ? "¡Escalera perfecta!" : "¡Has llegado arriba!";
+  const quedan = pendientes();
+  const sig = quedan.length ? '<button class="btn verde" id="b-sig" type="button">Siguiente: escalera nº ' + quedan[0].id + '</button>' : '<p class="todas">¡Has hecho todas! Pronto habrá más.</p>';
+  $("fin").innerHTML = '<img class="tito-fin" alt="Tito" src="' + MASCOTA + (!fallos && !lupas ? "sentado" : "feliz-salta") + '.webp"><p class="num">Escalera nº ' + E.id + "</p><h2>" + titulo + "</h2>" +
+    '<div class="cuadros">' + E.pasos.map((_, i) => P.lupas[i] ? '<i class="l"></i>' : P.fallos[i] ? '<i class="f"></i>' : '<i></i>').join("") + "</div>" +
+    "<p>" + (fallos ? fallos + (fallos === 1 ? " fallo" : " fallos") : "Sin fallos") + " · " +
+    (lupas ? lupas + (lupas === 1 ? " ayuda" : " ayudas") : "sin ayuda") + " · " + (min < 60 ? "unos " + min + " min" : "más de 1 h") + "</p>" +
+    '<button class="btn" id="b-compartir" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartir</button>' +
+    sig;
+  $("b-compartir").onclick = compartir;
+  if ($("b-sig")) $("b-sig").onclick = () => { abrir(siguienteId()); scrollTo(0, 0); };
+}
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+async function compartir() {
+  const texto = "La escalera de Tito nº " + E.id + (DIFICIL ? " · Difícil" : "") + "\n" + cuadros() + "\nEngarza";
+  try { if (navigator.share) { await navigator.share({ text: texto }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(texto); toast("Copiado: pégalo donde quieras"); } catch (e) { toast("No se ha podido copiar"); }
+}
+
+$("b-borrar").onclick = borrar;
+$("b-mezclar").onclick = remover;
+$("b-lupa").onclick = lupa;
+/* Si pasas un rato sin tocar nada, Tito se frota las manos: tiene una pista para ti */
+let quietoT;
+function quieto() {
+  clearTimeout(quietoT);
+  quietoT = setTimeout(() => { const t = $("tito"); if (t && P && !P.hecha && P.nivel !== null && !$("b-lupa").disabled) { t.src = MASCOTA + "frota.webp"; mensaje("¿Te atascas? Pulsa Ayuda y te chivo una letra", ""); } }, 40000);
+}
+document.addEventListener("pointerdown", () => { const t = $("tito"); if (t && t.src.includes("frota")) t.src = MASCOTA + pose() + ".webp"; quieto(); }, { passive: true });
+quieto();
+/* Poses con dos dibujos: Tito camina, escribe, guiña o salta de alegría */
+const PARES = { camina: "camina-2", apunta: "apunta-2", chiva: "chiva-2", "feliz-salta": "feliz-suelo" };
+const DEL_PAR = Object.fromEntries(Object.entries(PARES).map(([a, b]) => [b, a]));
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => {
+  [$("tito"), document.querySelector(".tito-fin")].forEach(im => {
+    if (!im) return; const m = im.src.match(/\/([a-z-]+)\.webp$/); if (!m) return;
+    const otro = PARES[m[1]] || DEL_PAR[m[1]]; if (otro) im.src = MASCOTA + otro + ".webp";
+  });
+}, 480);
+["camina-2", "apunta-2", "chiva-2", "feliz-suelo", "agacha", "salta", "colgado", "chiva", "frota", "sentado"].concat(POSES_SUBIR).forEach(n => { const i = new Image(); i.src = MASCOTA + n + ".webp"; });
+
+/* Cómo se juega: pantallas con Tito y vídeo. Sale sola la primera vez. */
+const AY = { i: 0, slides: [...document.querySelectorAll(".ayuda-slide")] };
+$("ayuda-dots").innerHTML = AY.slides.map(() => "<span></span>").join("");
+function ayudaIr(n) {
+  AY.i = Math.max(0, Math.min(n, AY.slides.length - 1));
+  AY.slides.forEach((sl, k) => {
+    sl.hidden = k !== AY.i;
+    const v = sl.querySelector("video");
+    if (v) { if (k === AY.i) { v.currentTime = 0; const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause(); }
+  });
+  const t = AY.slides[AY.i].querySelector(".ayuda-tito");
+  if (t) { t.classList.remove("vivo"); void t.offsetWidth; t.classList.add("vivo"); }
+  [...$("ayuda-dots").children].forEach((d, k) => d.classList.toggle("on", k === AY.i));
+  $("ayuda-prev").disabled = AY.i === 0;
+  $("ayuda-next").textContent = AY.i === AY.slides.length - 1 ? "¡A jugar!" : "Siguiente";
+}
+function ayudaCerrar() { $("ayuda").hidden = true; AY.slides.forEach(sl => { const v = sl.querySelector("video"); if (v) v.pause(); }); guardar("escalera-como2", 1); }
+function ayuda() { $("ayuda").hidden = false; ayudaIr(0); }
+$("b-como").onclick = ayuda;
+$("ayuda-x").onclick = ayudaCerrar;
+$("ayuda-prev").onclick = () => ayudaIr(AY.i - 1);
+$("ayuda-next").onclick = () => AY.i === AY.slides.length - 1 ? ayudaCerrar() : ayudaIr(AY.i + 1);
+document.addEventListener("keydown", e => { if (!$("ayuda").hidden && e.key === "Escape") ayudaCerrar(); });
+(() => { let x0 = null; const box = $("ayuda");
+  box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) ayudaIr(AY.i + (dx < 0 ? 1 : -1)); });
+})();
+if (!leer("escalera-como2", 0)) ayuda();
+
+document.addEventListener("keydown", e => {
+  if (!E || P.hecha || !$("ayuda").hidden) return;
+  if (e.key === "Backspace") { const c = [...puestas.keys()].reverse().find(k => puestas[k] !== null && !fijas.includes(k)); if (c !== undefined) quitar(c); return; }
+  const l = e.key.toUpperCase();
+  let i = fichas.findIndex(f => !f.usada && f.letra === l);
+  if (i < 0 && DIFICIL && /^[A-ZÑ]$/.test(l)) { i = fichas.findIndex(f => !f.usada && f.nueva && f.letra === "?"); if (i >= 0) fichas[i].letra = l; }
+  if (i >= 0) poner(i);
+});
+abrir(siguienteId());
+</script>
+<script src="../../nav.js" data-actual="mundo"></script>
+<script src="../tito-toca.js"></script>
+<script>
+/* Tocar a Tito: cómo vas, sin desvelar la palabra. Cada frase tiene varias formas de decirse. */
+titoToca("#tito", () => {
+  if (!E || !P) return null;
+  const N = titoToca.num;
+  if (P.hecha) return [[["Escalera terminada. ¡Desde aquí arriba se ve todo!", "¡Arriba del todo! Qué vistas."], "sentado"], [["Pulsa Siguiente para subir otra.", "¿Otra escalera? Pulsa Siguiente."]]];
+  if (P.nivel === null) return [["Elige si quieres jugar en Fácil o en Difícil."]];
+  const largo = E.pasos[P.paso].l.length, faltan = largo - puestas.filter(x => x !== null).length;
+  const quedanAy = LUPAS - P.lupas.reduce((a, b) => a + b, 0), total = E.pasos.length;
+  const Ff = faltan === 1 ? "Te falta una letra" : "Te faltan " + N(faltan) + " letras";
+  const f = [];
+  f.push(faltan ? [[Ff + " por colocar. Este escalón es de " + N(largo) + ".", Ff + ". Usa todas las del escalón.", "Este escalón tiene " + N(largo) + " letras. " + Ff + "."], "cuenta-dedos"] : [["Ya están todas. Si no encaja, prueba otro orden.", "Todas colocadas. ¿No sale? Cambia el orden."]]);
+  f.push([["Vas por el escalón " + N(P.paso + 1) + " de " + N(total) + ".", "Escalón " + N(P.paso + 1) + " de " + N(total) + ". ¡Vas subiendo!"]]);
+  f.push([["Cada escalón usa las letras del de abajo más una nueva.", "La letra naranja es la nueva: las demás ya las conoces."]]);
+  if (DIFICIL) f.push([["La ficha con interrogación es la letra nueva: tócala y elige cuál crees que es.", "¿Qué letra se esconde en la interrogación? Piensa qué palabra pide la pista."]]);
+  f.push([["Lee bien la pista del escalón: la palabra tiene que encajar con ella.", "La pista manda: piensa primero la palabra y luego coloca las letras."]]);
+  f.push(quedanAy > 0 ? [["Me quedan " + N(quedanAy) + (quedanAy === 1 ? " ayuda" : " ayudas") + ". Si te atascas, pulsa Ayuda y te chivo una letra.", "Si te bloqueas, tengo " + N(quedanAy) + (quedanAy === 1 ? " ayuda" : " ayudas") + " para ti."]] : [["Ya no me quedan ayudas en esta escalera. ¡Tú puedes!"]]);
+  f.push([["Pulsa Mezclar para ver las letras en otro orden.", "A veces, mezclando las letras, la palabra salta sola."]]);
+  return f;
+}, t => mensaje(t, ""));
+</script>
+</body></html>

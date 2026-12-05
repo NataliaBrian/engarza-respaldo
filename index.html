@@ -1,0 +1,1076 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#3648CB"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="iconos/icono-192.png"><link rel="apple-touch-icon" href="iconos/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Engarza"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Engarza: juego de palabras</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: una columna centrada tipo app de móvil; cabecera, selector de tablero, rejilla N x N, controles. */
+:root {
+  --bg: #F7F7FB;
+  --surface: #FFFFFF;
+  --tile: #FFFFFF;
+  --tile-edge: #DCDDEA;
+  --ink: #1C2031;
+  --muted: #5E6880;
+  --accent: #3648CB;
+  --accent-ink: #FFFFFF;
+  --soft-bg: #E8EBFC; --soft-edge: #B9C2F2; --play: #1F9D61; --play-dark: #157548;
+  --g1: #8DD8B6; --g2: #F6BE6E; --g3: #F29A8C; --g4: #9AA8F0; --g5: #CDB0EE; --g6: #8FD3E8;
+  --g-ink: #1B2232;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Nunito", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --gap: clamp(6px, 1.8vw, 10px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11141B; --surface: #1A1F2B; --tile: #232A3A; --tile-edge: #333C52;
+    --ink: #E9EDF6; --muted: #A2ABC2; --accent: #7D93FF; --accent-ink: #0E1220; --soft-bg: #232B44; --soft-edge: #3E4A78; --play: #22A86A; --play-dark: #14663F;
+    --g1: #5FB892; --g2: #D9A04E; --g3: #D9786B; --g4: #7C8AE0; --g5: #A182CC; --g6: #5DA9C2; --g-ink: #10131A; --logo-soft: #3A4260;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11141B; --surface: #1A1F2B; --tile: #232A3A; --tile-edge: #333C52;
+  --ink: #E9EDF6; --muted: #A2ABC2; --accent: #7D93FF; --accent-ink: #0E1220; --soft-bg: #232B44; --soft-edge: #3E4A78; --play: #22A86A; --play-dark: #14663F;
+  --g1: #5FB892; --g2: #D9A04E; --g3: #D9786B; --g4: #7C8AE0; --g5: #A182CC; --g6: #5DA9C2; --g-ink: #10131A; --logo-soft: #3A4260;
+  color-scheme: dark;
+}
+html, body { min-height: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+}
+/* Navidad (del 20 dic al 6 ene): adornos que no tapan el juego y no reciben toques */
+.deco { position: absolute; pointer-events: none; z-index: 2; }
+.deco-guirnalda { right: -8px; top: 4px; width: 150px; transform: rotate(-4deg); }
+.deco-rama1 { left: -12px; top: -14px; width: 54px; }
+.deco-rama2 { right: -12px; bottom: -14px; width: 50px; }
+.deco-copo { width: 22px; height: 9px; border-radius: 12px 12px 4px 4px; background: #fff; box-shadow: 0 1px 2px rgba(60,70,120,.25); }
+.deco-copo.c1 { right: 6px; top: -5px; width: 30px; }
+.deco-copo.c2 { left: 4px; bottom: -4px; }
+.deco-serpentina { right: -4px; top: 0; width: 132px; }
+.marco-oro { border: 1.5px solid #D4AF37; border-radius: 16px; padding: 6px; margin: 0 -7px; }
+.deco-fuego { width: 40px; height: 40px; }
+.deco-fuego.f1 { left: -14px; top: -16px; color: #D4AF37; }
+.deco-fuego.f2 { right: -14px; bottom: -16px; color: var(--accent); }
+.masc .copo.oro { color: #D4AF37; }
+.masc .copo.confeti { width: 6px; height: 10px; border-radius: 2px; }
+.masc .copo { position: absolute; color: #9FB0EE; font-size: 12px; line-height: 1; pointer-events: none; }
+.masc .copo.e1 { left: -10px; top: 30px; } .masc .copo.e2 { right: -6px; top: 4px; font-size: 15px; } .masc .copo.e3 { right: -8px; top: 62px; font-size: 10px; }
+.masc .copo.cae { animation: copo-cae 2s ease-in forwards; opacity: 0; }
+.masc .copo.rafaga { animation: copo-rafaga 1.1s ease-out forwards; }
+@keyframes copo-cae { 0% { opacity: 0; transform: translateY(-14px); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(64px) rotate(160deg); } }
+@keyframes copo-rafaga { 0% { opacity: 1; transform: translate(0,0) scale(.6); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(200deg); } }
+@media (prefers-reduced-motion: reduce) { .masc .copo.cae, .masc .copo.rafaga { display: none; } }
+.app { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 44px; height: 44px; flex: none; }
+.logo-a { fill: var(--accent); } .logo-c { fill: var(--logo-soft, #B7BCD6); }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: 2rem; letter-spacing: -0.02em; margin: 0; line-height: 1; }
+h1 span { color: var(--accent); }
+.tagline { color: var(--muted); font-size: 0.95rem; margin: 0; }
+.boards { display: flex; gap: 8px; flex-wrap: wrap; }
+.board-chip {
+  font: 700 0.85rem var(--font-body); padding: 7px 12px; border-radius: 999px;
+  border: 1.5px solid var(--tile-edge); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.board-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.board-chip .done { color: var(--muted); font-weight: 800; }
+.boards { justify-content: center; }
+.board-chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.board-chip[aria-pressed="true"] .done { color: var(--accent-ink); }
+/* Niveles como en el dibujo de Xise: tres botones grandes con su icono */
+.boards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.board-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px; border-radius: 14px; font: 800 1rem var(--font-body); }
+.board-chip svg { width: 24px; height: 24px; }
+.hint { margin: 0; color: var(--muted); font-size: 0.95rem; text-align: center; }
+.grid { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: var(--gap); }
+.tile {
+  aspect-ratio: 1 / 0.78; max-width: 100%;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 4px 2px; border-radius: 10px; border: 1.5px solid var(--tile-edge);
+  background: var(--tile); color: var(--ink); cursor: pointer;
+  font-family: var(--font-body); font-weight: 800;
+  font-size: clamp(0.8rem, 3.8vw, 1.05rem); letter-spacing: 0; line-height: 1.1;
+  white-space: nowrap; overflow: hidden; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.grid.n6 { --gap: 4px; }
+.grid.n6 .tile { padding: 2px 1px; letter-spacing: -0.02em; border-radius: 8px; }
+.tile:active { transform: scale(0.96); }
+.tile[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tile:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.solved {
+  grid-column: 1 / -1; border-radius: 10px; padding: 10px 12px; text-align: center; color: var(--g-ink);
+  display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 64px;
+  animation: pop 0.25s ease;
+}
+.solved strong { font-family: var(--font-display); font-weight: 800; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.solved span { font-weight: 700; font-size: 0.9rem; text-transform: uppercase; }
+.lvl1 { background: var(--g1); } .lvl2 { background: var(--g2); } .lvl3 { background: var(--g3); } .lvl4 { background: var(--g4); } .lvl5 { background: var(--g5); } .lvl6 { background: var(--g6); }
+.status { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--muted); font-weight: 700; font-size: 0.95rem; }
+.dots { display: flex; gap: 6px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); opacity: 0.8; }
+.dot.used { background: transparent; border: 1.5px solid var(--tile-edge); opacity: 1; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.controls #btn-check { grid-column: 1 / -1; }
+.btn {
+  font: 800 0.95rem var(--font-body); padding: 11px 18px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn.primary:disabled { opacity: 1; background: transparent; color: var(--muted); border-color: var(--tile-edge); }
+.toast {
+  position: fixed; left: 0; right: 0; margin: 0 auto; width: max-content; top: calc(env(safe-area-inset-top, 0px) + 18px);
+  background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 800;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2); z-index: 20; max-width: calc(100% - 32px); text-align: center; text-wrap: balance;
+}
+.toast.cheer { background: var(--play); color: #FFFFFF; font-size: 1.05rem; padding: 12px 18px; }
+.toast.pop { animation: pop .35s ease; }
+@keyframes pop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.play-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 104px; }
+.play-head .date-line { flex: 1; padding: 0 90px; }
+.masc { position: absolute; right: 0; top: -4px; pointer-events: none; z-index: 5; }
+.masc img { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.masc img:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+.masc img { display: block; width: 86px; height: auto; transform-origin: 50% 100%; animation: masc-respira 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.15)); }
+.masc-bubble { position: absolute; right: 90px; top: 14px; width: max-content; max-width: 220px; background: var(--surface); color: var(--ink); border: 2.5px solid var(--accent); border-radius: 18px 4px 18px 18px; padding: 9px 12px; font-weight: 800; font-size: 0.98rem; line-height: 1.3; box-shadow: 0 8px 22px rgba(0,0,0,0.16); text-wrap: balance; animation: burbuja .3s cubic-bezier(.2,1.4,.5,1) both; }
+/* En pantallas anchas el bocadillo se estira lo justo para tapar la fecha (lo calcula mascota()). */
+.masc-bubble.ancho { display: flex; align-items: center; }
+.masc-bubble.ancho[hidden] { display: none; }
+.masc.celebra img { animation: masc-salta .6s ease-in-out 3; }
+.masc.fallo img { animation: masc-tiembla .45s ease-in-out 2; }
+@keyframes masc-respira { 0%,100% { transform: scale(1,1) rotate(0); } 25% { transform: scale(1.02,.98) rotate(-2deg); } 50% { transform: scale(.99,1.02) rotate(0); } 75% { transform: scale(1.02,.98) rotate(2deg); } }
+@keyframes burbuja { from { transform: scale(.6); opacity: 0; transform-origin: 100% 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes masc-salta { 0%,100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-14px) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
+@keyframes masc-tiembla { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-5px) rotate(-4deg); } 40% { transform: translateX(5px) rotate(4deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .masc img, .masc-bubble { animation: none !important; } }
+.end { background: var(--surface); border-radius: 14px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; border: 1.5px solid var(--tile-edge); }
+.end h2 { font-family: var(--font-display); margin: 0; font-size: 1.5rem; }
+.end p { margin: 0; color: var(--muted); }
+.shake { animation: shake 0.35s ease; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes pop { from { transform: scale(0.97); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .shake, .solved, .toast.pop { animation: none; } .tile { transition: none; } }
+footer { color: var(--muted); font-size: 0.8rem; text-align: center; }
+footer a { color: var(--muted); }
+.tabs { display: flex; gap: 6px; background: var(--surface); border: 1.5px solid var(--tile-edge); border-radius: 999px; padding: 4px; align-self: center; }
+.tab { font: 800 0.85rem var(--font-body); padding: 8px 11px; border-radius: 999px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.date-line { text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.date-line strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; }
+.date-line span { color: var(--muted); font-size: 0.9rem; font-weight: 700; }
+.cal { background: var(--surface); border: 1.5px solid var(--tile-edge); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-head strong { font-family: var(--font-display); font-size: 1.2rem; text-transform: capitalize; }
+.cal-nav { font: 800 1.1rem var(--font-body); width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--tile-edge); background: transparent; color: var(--ink); cursor: pointer; }
+.cal-nav:disabled { opacity: 0.3; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cal-dow { text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--muted); letter-spacing: 0.06em; padding-bottom: 2px; }
+.day { aspect-ratio: 1; max-width: 100%; border-radius: 9px; border: 1.5px solid transparent; background: transparent; color: var(--muted);
+  font: 800 0.92rem var(--font-body); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; font-variant-numeric: tabular-nums; }
+.day small { font-size: 0.7rem; line-height: 1; }
+.day.playable { background: var(--tile); border-color: var(--tile-edge); color: var(--ink); cursor: pointer; }
+.day.won { background: var(--g1); border-color: var(--g1); color: var(--g-ink); cursor: pointer; }
+.day.lost { background: var(--g3); border-color: var(--g3); color: var(--g-ink); cursor: pointer; }
+.day.started { background: var(--g2); border-color: var(--g2); color: var(--g-ink); cursor: pointer; }
+.day.today { outline: 2.5px solid var(--accent); outline-offset: 1px; }
+.day.future { opacity: 0.45; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+.niv { width: 1.05em; height: 1.05em; vertical-align: -0.15em; }
+.n-normal { color: #E0A100; } .n-dificil { color: #E08A00; } .n-infierno { color: #C0392B; }
+.ico-btn { width: 1.1em; height: 1.1em; vertical-align: -0.18em; margin-right: 8px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1.5px solid var(--tile-edge); }
+.legend .l-won { background: var(--g1); border-color: var(--g1); } .legend .l-lost { background: var(--g3); border-color: var(--g3); } .legend .l-play { background: var(--tile); } .legend .l-started { background: var(--g2); border-color: var(--g2); }
+.streak { text-align: center; font-weight: 800; color: var(--ink); margin: 0; }
+.home, .profile { display: flex; flex-direction: column; gap: 14px; }
+.welcome { background: var(--accent); color: var(--accent-ink); border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.welcome img { width: 58px; height: auto; flex: none; margin: -6px 0 -10px; }
+.welcome div { display: flex; flex-direction: column; gap: 2px; }
+.mundo { display: block; border-radius: 16px; overflow: hidden; text-decoration: none; color: var(--ink); background: var(--soft-bg); border: 1.5px solid var(--soft-edge); box-shadow: 0 2px 0 var(--soft-edge); }
+.mundo:active { transform: translateY(2px); box-shadow: none; }
+.mundo-img { display: block; aspect-ratio: 16 / 8; background: url(mapa/mapa.webp) 0 26% / 100% auto no-repeat; }
+.mundo-txt { display: flex; flex-direction: column; gap: 2px; padding: 12px 44px 14px 16px; position: relative; }
+.mundo-txt::after { content: ""; position: absolute; right: 20px; top: 50%; width: 10px; height: 10px; border: solid var(--accent); border-width: 3px 3px 0 0; transform: translateY(-50%) rotate(45deg); }
+.mundo strong { font-family: var(--font-display); font-size: 1.3rem; }
+.mundo small { color: var(--muted); font-weight: 700; font-size: 0.95rem; }
+.btn.soft.ico { display: flex; align-items: center; justify-content: center; gap: 12px; border-radius: 16px; color: var(--ink); padding: 18px 12px; font-size: 1.15rem; }
+.btn.soft.ico svg { width: 30px; height: 30px; color: var(--accent); flex: none; }
+.enlace { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 800; font-size: 1.05rem; padding: 10px; cursor: pointer; }
+.welcome strong { font-family: var(--font-display); font-size: 1.35rem; }
+.welcome .big { font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; line-height: 1.1; }
+.welcome span { font-weight: 700; opacity: 0.92; }
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* Portada: dos tarjetas de juego diario (Engarza Diario y Palabra oculta) y debajo el mapa */
+.juego-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; padding: 12px 8px 10px; border-radius: 18px; border: 1.5px solid var(--soft-edge); background: var(--soft-bg); box-shadow: 0 2px 0 var(--soft-edge); color: var(--ink); text-decoration: none; font: inherit; text-align: center; cursor: pointer; }
+.juego-card:active { transform: translateY(2px); box-shadow: none; }
+.juego-card strong { font-family: var(--font-display); font-size: clamp(1.05rem, 4.6vw, 1.3rem); line-height: 1.1; }
+.juego-card small { color: var(--play); font-weight: 800; font-size: 0.9rem; line-height: 1.2; }
+.jc-dibujo { display: block; width: 100%; height: auto; aspect-ratio: 600 / 522; object-fit: cover; border-radius: 14px; }
+.menu .btn { width: 100%; }
+.menu .wide { grid-column: 1 / -1; }
+.btn.soft { background: var(--soft-bg); border-color: var(--soft-edge); color: var(--accent); padding: 15px 12px; font-size: 1.05rem; box-shadow: 0 2px 0 var(--soft-edge); }
+.btn.play-big { background: var(--play); border-color: var(--play); color: #FFFFFF; font-size: 1.3rem; padding: 20px 18px; box-shadow: 0 4px 0 var(--play-dark), 0 8px 18px rgba(0,0,0,0.12); }
+.btn.soft:active, .btn.play-big:active { transform: translateY(2px); box-shadow: none; }
+.ayuda { box-sizing: border-box; max-height: calc(100% - 24px); overflow-y: auto; max-width: 420px; width: calc(100% - 24px); border: 0; border-radius: 16px; padding: 14px 16px 16px; background: var(--surface); color: var(--ink); }
+.ayuda::backdrop { background: rgba(0,0,0,0.55); }
+.ayuda-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.ayuda h2 { margin: 0; font-size: 1.25rem; }
+.ayuda-x { border: 0; background: transparent; color: var(--muted); font-size: 1.2rem; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+.ayuda-tito { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; min-height: 7.6em; }
+.ayuda-tito img { width: 78px; height: auto; flex: none; transform-origin: 50% 100%; }
+.ayuda-tito.vivo img { animation: tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards, masc-respira 3.2s ease-in-out 1.8s infinite; }
+.ayuda-tito.vivo[data-g="saluda"] img { animation: tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards, tito-saluda .5s ease-in-out .55s 3, masc-respira 3.2s ease-in-out 2.1s infinite; }
+.ayuda-tito.vivo[data-g="salta"] img { animation: tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards, masc-salta .6s ease-in-out .55s 3, masc-respira 3.2s ease-in-out 2.4s infinite; }
+.ayuda-tito.vivo[data-g="tiembla"] img { animation: tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards, masc-tiembla .45s ease-in-out .55s 3, masc-respira 3.2s ease-in-out 2s infinite; }
+.ayuda-tito.vivo[data-g="duda"] img { animation: tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards, tito-duda 1.6s ease-in-out .55s 2, masc-respira 3.2s ease-in-out 3.8s infinite; }
+.ayuda-tito.vivo p { animation: tito-burbuja .35s cubic-bezier(.2,1.4,.5,1) .3s backwards; }
+@keyframes tito-entra { from { transform: translateX(-40px) translateY(-10px) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tito-saluda { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-9deg); } 70% { transform: rotate(9deg); } }
+@keyframes tito-duda { 0%,100% { transform: rotate(0); } 25%,45% { transform: rotate(-10deg) translateY(-2px); } 65%,85% { transform: rotate(8deg); } }
+@keyframes tito-burbuja { from { transform: scale(.6); opacity: 0; transform-origin: 0 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ayuda-tito img, .ayuda-tito p { animation: none !important; } }
+.ayuda-tito p { position: relative; margin: 4px 0 0; padding: 9px 12px; border-radius: 4px 16px 16px 16px; background: var(--soft-bg); border: 1.5px solid var(--soft-edge); line-height: 1.38; font-size: 0.98rem; }
+.ayuda-media { display: flex; justify-content: center; }
+.ayuda-media img, .ayuda-media video { display: block; width: min(100%, 470px, calc(56vh * 540 / 644)); height: auto; aspect-ratio: 540 / 644; object-fit: contain; border-radius: 12px; border: 1.5px solid var(--tile-edge); background: #F7F7FB; }
+.ayuda-media img[src$="cal.webp"] { width: auto; height: min(44vh, 400px); aspect-ratio: 540 / 864; }
+.ayuda-dots { display: flex; justify-content: center; gap: 8px; margin: 14px 0; }
+.ayuda-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--tile-edge); transition: background .2s, transform .2s; }
+.ayuda-dots span.on { background: var(--accent); transform: scale(1.25); }
+.ayuda-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.ayuda-nav .btn { padding: 14px 10px; font-size: 1.05rem; }
+.ayuda-nav .btn:disabled { visibility: hidden; }
+.btn.soon { border-style: dashed; color: var(--muted); }
+.btn.soon small { display: block; font-size: 0.72rem; font-weight: 700; }
+.card { background: var(--surface); border: 1.5px solid var(--tile-edge); border-radius: 14px; padding: 16px; }
+.card h2 { font-family: var(--font-display); font-size: 1.15rem; margin: 0 0 10px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--bg); border-radius: 12px; padding: 10px; text-align: center; }
+.stat b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.1; }
+.stat span { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+.stat.total { grid-column: 1 / -1; background: var(--soft-bg); }
+.stat.total b { font-size: 2.2rem; }
+.end .pts { font-family: var(--font-display); font-size: 1.15rem; }
+.end .pts b { font-size: 1.8rem; }
+.end .pts span { font-family: inherit; font-size: 0.95rem; color: var(--muted); }
+.end .pts-det { font-size: 0.8rem; }
+.lvl-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.lvl-table th, .lvl-table td { padding: 7px 4px; text-align: center; border-bottom: 1px solid var(--tile-edge); }
+.lvl-table th:first-child, .lvl-table td:first-child { text-align: left; }
+.lvl-table th { color: var(--muted); font-size: 0.75rem; font-weight: 800; }
+.note { color: var(--muted); font-size: 0.82rem; margin: 0; text-align: center; }
+.day .ico { font-size: 0.7rem; display: flex; justify-content: center; gap: 1px; line-height: 1; letter-spacing: -1px; min-height: 0.7rem; }
+.link-btn { font: 800 0.9rem var(--font-body); background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; padding: 4px; }
+
+/* Tablet: columna más ancha, fichas y textos más grandes. En horizontal se limita por la altura para que la rejilla quepa. */
+@media (min-width: 700px) {
+  body { font-size: 18px; padding-block: 28px 40px; }
+  .app { max-width: min(760px, 100%, calc(100vh * 0.95)); gap: 18px; }
+  :root { --gap: 12px; }
+  .brand svg { width: 56px; height: 56px; }
+  h1 { font-size: 2.6rem; }
+  .tagline, .hint, .status { font-size: 1.05rem; }
+  .board-chip { font-size: 1rem; padding: 9px 16px; }
+  .tab { font-size: 1.05rem; padding: 10px 24px; }
+  .tile { font-size: clamp(1.05rem, 2.4vw, 1.5rem); border-radius: 14px; }
+  .grid.n5 .tile { font-size: clamp(1rem, 2.4vw, 1.35rem); }
+  .grid.n6 { --gap: 8px; }
+  .grid.n6 .tile { font-size: clamp(0.9rem, 2.1vw, 1.2rem); border-radius: 10px; }
+  .solved { min-height: 84px; border-radius: 14px; }
+  .solved strong { font-size: 1.2rem; } .solved span { font-size: 1.05rem; }
+  .dot { width: 15px; height: 15px; }
+  .btn { font-size: 1.1rem; padding: 14px 22px; }
+  #controls { grid-template-columns: 1fr 1fr 2fr; }
+  #controls #btn-check { grid-column: auto; }
+  .date-line strong { font-size: 1.5rem; } .date-line span { font-size: 1rem; }
+  .cal { padding: 20px; gap: 16px; }
+  .cal-grid { gap: 8px; }
+  .day { font-size: 1.1rem; border-radius: 12px; } .day small { font-size: 0.8rem; }
+  .cal-dow { font-size: 0.85rem; }
+  .legend { font-size: 0.95rem; }
+  footer { font-size: 0.9rem; }
+}
+/* Tablet en horizontal: fichas más planas y menos aire para que rejilla y botones quepan sin desplazar. */
+@media (min-width: 700px) and (orientation: landscape) and (max-height: 1000px) {
+  body { padding-block: 16px 24px; }
+  .app { gap: 12px; }
+  .tile { aspect-ratio: 1 / 0.5; }
+  .grid.n5 .tile { aspect-ratio: 1 / 0.48; }
+  .grid.n6 .tile { aspect-ratio: 1 / 0.46; }
+  .brand svg { width: 44px; height: 44px; } h1 { font-size: 2.1rem; }
+  .btn { padding: 11px 20px; }
+}
+</style>
+
+<div class="app">
+  <div id="cab-engarza" data-titulo="Engarza Diario" data-cal data-ayuda hidden></div>
+  <header id="cab-portada">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect class="logo-c" x="0" y="0" width="22" height="22" rx="5"/><rect class="logo-a" x="26" y="0" width="22" height="22" rx="5"/><rect class="logo-c" x="52" y="0" width="22" height="22" rx="5"/><rect class="logo-c" x="78" y="0" width="22" height="22" rx="5"/><rect class="logo-c" x="0" y="26" width="22" height="22" rx="5"/><rect class="logo-c" x="26" y="26" width="22" height="22" rx="5"/><rect class="logo-c" x="52" y="26" width="22" height="22" rx="5"/><rect class="logo-a" x="78" y="26" width="22" height="22" rx="5"/><rect class="logo-a" x="0" y="52" width="22" height="22" rx="5"/><rect class="logo-c" x="26" y="52" width="22" height="22" rx="5"/><rect class="logo-c" x="52" y="52" width="22" height="22" rx="5"/><rect class="logo-c" x="78" y="52" width="22" height="22" rx="5"/><rect class="logo-c" x="0" y="78" width="22" height="22" rx="5"/><rect class="logo-c" x="26" y="78" width="22" height="22" rx="5"/><rect class="logo-a" x="52" y="78" width="22" height="22" rx="5"/><rect class="logo-c" x="78" y="78" width="22" height="22" rx="5"/></svg>
+      <h1>Engar<span>za</span></h1>
+    </div>
+    <p class="tagline" id="tagline">Un tablero nuevo cada día</p>
+  </header>
+  <div class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab" id="tab-home" role="tab" type="button">Inicio</button>
+    <button class="tab" id="tab-play" role="tab" type="button">Jugar</button>
+    <button class="tab" id="tab-cal" role="tab" type="button">Calendario</button>
+    <button class="tab" id="tab-profile" role="tab" type="button">Perfil</button>
+  </div>
+  <div class="boards" id="levels" role="group" aria-label="Nivel" hidden></div>
+
+  <section id="view-home" class="home" hidden>
+    <div class="welcome" id="welcome"></div>
+    <div class="menu">
+      <button class="juego-card" id="home-play" type="button">
+        <strong>Engarza Diario</strong>
+        <img class="jc-dibujo" src="portada/diario.webp" alt="" width="600" height="523">
+        <small id="home-play-txt">Jugar el tablero de hoy</small>
+      </button>
+      <a class="juego-card" id="home-oculta" href="juegos/oculta/">
+        <strong>Palabra oculta</strong>
+        <img class="jc-dibujo" src="portada/oculta.webp" alt="" width="600" height="521">
+        <small id="home-oculta-txt">Descubre la palabra de hoy</small>
+      </a>
+      <a class="mundo wide" href="mapa/">
+        <span class="mundo-img" aria-hidden="true"></span>
+        <span class="mundo-txt"><strong>El mundo de Tito</strong><small>Explora el mapa · 4 barrios por descubrir</small></span>
+      </a>
+      <button class="btn soft ico" id="home-cal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="15" r=".6" fill="currentColor"/><circle cx="15.5" cy="15" r=".6" fill="currentColor"/></svg>Calendario</button>
+      <button class="btn soft ico" id="home-profile" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg>Perfil</button>
+      <button class="enlace wide" id="home-help" type="button">Cómo se juega</button>
+    </div>
+  </section>
+
+  <section id="view-profile" class="profile" hidden>
+    <div class="card"><h2>Tu perfil</h2><div class="stats" id="stats"></div></div>
+    <div class="card"><h2>Por nivel</h2><table class="lvl-table" id="lvl-table"></table></div>
+    <p class="note">Tus datos se guardan en este dispositivo. Cuando puedas iniciar sesión, se guardarán en tu cuenta.</p>
+  </section>
+
+  <section id="view-play" class="app">
+    <div class="play-head">
+      <div class="date-line" id="date-line" hidden></div>
+      <div class="masc" id="masc"><div class="masc-bubble" id="masc-msg" hidden aria-live="polite"></div><img id="masc-img" src="mascota/contento.webp" alt="Tito. Tócalo y te dice cómo vas" role="button" tabindex="0" width="64" height="81"></div>
+    </div>
+    <p class="hint" id="hint"></p>
+    <div class="grid" id="grid"></div>
+    <div class="status" id="status"></div>
+    <div class="controls" id="controls">
+      <button class="btn" id="btn-shuffle" type="button">Mezclar</button>
+      <button class="btn" id="btn-clear" type="button">Quitar selección</button>
+      <button class="btn primary" id="btn-check" type="button">Comprobar</button>
+    </div>
+    <div id="end" hidden></div>
+  </section>
+
+  <section id="view-cal" hidden>
+    <div class="cal">
+      <div class="cal-head">
+        <button class="cal-nav" id="cal-prev" type="button" aria-label="Mes anterior">‹</button>
+        <strong id="cal-title"></strong>
+        <button class="cal-nav" id="cal-next" type="button" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="legend"><span><i class="l-won"></i>Resuelto</span><span><i class="l-lost"></i>No resuelto</span><span><i class="l-started"></i>A medias</span><span><i class="l-play"></i>Por jugar</span></div>
+      <div class="legend"><span><svg class="niv n-normal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/></svg> Normal resuelto</span><span><svg class="niv n-dificil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg> Difícil resuelto</span><span><svg class="niv n-infierno" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 0-5 14.2V20a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2.8A8 8 0 0 0 12 3z"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><path d="M10.5 21v-2M13.5 21v-2"/></svg> Infierno resuelto</span></div>
+      <p class="streak" id="streak"></p>
+    </div>
+  </section>
+
+  <footer><span id="pie"></span> <a href="privacidad">Privacidad</a></footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+<dialog class="ayuda" id="ayuda" aria-labelledby="ayuda-t">
+  <div class="ayuda-top"><h2 id="ayuda-t">Cómo se juega</h2><button class="ayuda-x" id="ayuda-x" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="ayuda-slides" id="ayuda-slides">
+    <div class="ayuda-slide"><div class="ayuda-tito" data-g="saluda" data-alt="mira"><img src="mascota/contento.webp" alt="Tito" width="54" height="68"><p>¡Hola, soy <b>Tito</b>, tu detective! Te enseño a jugar. Mira: estas palabras esconden <b>grupos</b> que tienen algo en común.</p></div><div class="ayuda-media"><img src="ayuda/tablero.webp" alt="" loading="lazy"></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="duda" data-alt="contento"><img src="mascota/mira.webp" alt="Tito" width="54" height="68"><p>Cuando sospeches que unas palabras van juntas, tócalas una a una. Se pondrán de color.</p></div><div class="ayuda-media"><video src="ayuda/tocar.mp4" muted loop playsinline preload="none" poster="ayuda/tablero.webp"></video></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="salta"><img src="mascota/celebra.webp" alt="Tito" width="54" height="68"><p>Luego pulsa <b>Comprobar</b>. Si aciertas, el grupo se colorea y te digo qué tienen en común. ¡Y lo celebro contigo!</p></div><div class="ayuda-media"><video src="ayuda/comprobar.mp4" muted loop playsinline preload="none" poster="ayuda/tablero.webp"></video></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="tiembla"><img src="mascota/fallo.webp" alt="Tito" width="54" height="68"><p>Si te equivocas, gastas un fallo y me pongo nervioso. Tienes 4: al quinto se cierra el caso y te enseño la solución.</p></div><div class="ayuda-media"><video src="ayuda/fallo.mp4" muted loop playsinline preload="none" poster="ayuda/tablero.webp"></video></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="duda"><img src="mascota/cruzados.webp" alt="Tito" width="54" height="68"><p>Ojo con las trampas: palabras que parecen ir en dos grupos, palabras escondidas y frases hechas. Si te digo que te sobra una, ¡estás muy cerca!</p></div><div class="ayuda-media"><img src="ayuda/casi.webp" alt="" loading="lazy"></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="saluda"><img src="mascota/reloj.webp" alt="Tito" width="54" height="68"><p>Cada día hay un caso nuevo, y en el <b>Calendario</b> puedes resolver los de días anteriores. Hay tres niveles: Normal (4×4), Difícil (5×5) e Infierno (6×6). ¡Te espero!</p></div><div class="ayuda-media"><img src="ayuda/cal.webp" alt="" loading="lazy"></div></div>
+  </div>
+  <div class="ayuda-dots" id="ayuda-dots" aria-hidden="true"></div>
+  <div class="ayuda-nav"><button class="btn" id="ayuda-prev" type="button">Atrás</button><button class="btn primary" id="ayuda-next" type="button" autofocus>Siguiente</button></div>
+</dialog>
+
+<script src="nav.js" data-actual="diario"></script>
+<script>
+/* ===== DATOS =====
+   Un tablero por día (date = AAAA-MM-DD).
+   size = N (rejilla N x N), N grupos de N palabras.
+   level: 1 más fácil ... 4 más difícil (decide el color).
+   difficulty: "normal" (4x4) | "dificil" (5x5) | "infierno" (6x6). Cada día puede tener un tablero de cada nivel.
+   Para 5x5 o 6x6 basta con poner size 5 o 6 y grupos de 5 o 6 palabras. */
+const MAX_MISTAKES = 4; /* fallos permitidos: al siguiente se acaba y se muestra la solución */
+
+/* ===== Comprobación de los tableros (lo que hará el agente antes de proponerlos) ===== */
+function norm(w) { return w.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase(); }
+function validatePuzzle(p) {
+  const errors = [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date || "")) errors.push("Falta la fecha");
+  if (p.groups.length !== p.size) errors.push("Debe tener " + p.size + " grupos");
+  const seen = new Set();
+  p.groups.forEach(g => {
+    if (g.words.length !== p.size) errors.push("«" + g.title + "» debe tener " + p.size + " palabras");
+    g.words.forEach(w => { const k = norm(w); if (seen.has(k)) errors.push("Palabra repetida: " + w); seen.add(k); });
+  });
+  return errors;
+}
+/* ===== Niveles: cada día puede tener un tablero de cada nivel ===== */
+const NIVELES = [
+  { id: "normal", name: "Normal", size: 4 },
+  { id: "dificil", name: "Difícil", size: 5 },
+  { id: "infierno", name: "Infierno", size: 6 }
+];
+function levelId(p) { const d = norm(p.difficulty || "normal").toLowerCase(); return NIVELES.some(l => l.id === d) ? d : "normal"; }
+/* Los tableros llegan del servidor (/api/tableros): en la web pública, solo hasta hoy.
+   En la dirección de prueba (protegida con contraseña de Cloudflare) llegan todos: es el MODO PRUEBA.
+   Modo revisión (?revisar, solo en la dirección de prueba): se juegan las propuestas pendientes de aprobar. */
+let API = { prueba: false, revisar: false, hasta: "", tableros: [] };
+/* Si Cloudflare no contesta (bloqueos del fútbol), el service worker abre la copia guardada del juego
+   y mete aquí los tableros de la copia de respaldo (sw.js): así no hace falta esperar a Cloudflare. */
+if (window.TABLEROS_RESPALDO) API = window.TABLEROS_RESPALDO;
+else try {
+  const x = new XMLHttpRequest();
+  x.open("GET", "/api/tableros" + (new URLSearchParams(location.search).has("revisar") ? "?revisar" : ""), false);
+  x.send();
+  if (x.status === 200) API = JSON.parse(x.responseText);
+} catch (e) { console.error("No se pudieron cargar los tableros", e); }
+const REVISAR = !!API.revisar;
+const PRUEBA = !!API.prueba && !REVISAR;
+// Fiestas de Navidad: del 20 de diciembre al 6 de enero (fecha del móvil). En la web de prueba, ?navidad lo fuerza para revisarlo.
+const NAVIDAD = (() => { if (API.prueba && new URLSearchParams(location.search).has("navidad")) return true; const d = new Date(), m = d.getMonth() + 1, dia = d.getDate(); return (m === 12 && dia >= 20) || (m === 1 && dia <= 6); })();
+// Nochevieja y Año Nuevo (31 de diciembre y 1 de enero): Tito de etiqueta. En la web de prueba, ?nochevieja lo fuerza.
+const forzar = q => API.prueba && new URLSearchParams(location.search).has(q);
+const NOCHEVIEJA = forzar("nochevieja") || (!forzar("anonuevo") && new Date().getMonth() === 11 && new Date().getDate() === 31);
+// 1 de enero: «El primer caso del año», Tito con la corona y una taza de café. En la web de prueba, ?anonuevo lo fuerza.
+const ANONUEVO = !NOCHEVIEJA && (forzar("anonuevo") || (new Date().getMonth() === 0 && new Date().getDate() === 1));
+if (NOCHEVIEJA || ANONUEVO) {
+  const deco = (padre, html) => { padre.style.position = "relative"; padre.insertAdjacentHTML("beforeend", html); };
+  deco(document.querySelector("header"), '<img class="deco deco-serpentina" src="nochevieja/serpentina.webp" alt="" aria-hidden="true">');
+  const g = document.getElementById("grid"), envol = document.createElement("div"); envol.className = "marco-oro"; g.before(envol); envol.appendChild(g);
+  const FUEGO = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M31.0 24.0L43.0 24.0"/><circle cx="46.2" cy="29.9" r="1.3" stroke="none" fill="currentColor"/><path d="M30.1 27.5L43.9 35.5"/><path d="M27.5 30.1L33.5 40.5"/><circle cx="30.0" cy="46.2" r="1.3" stroke="none" fill="currentColor"/><path d="M24.0 31.0L24.0 47.0"/><path d="M20.5 30.1L14.5 40.5"/><circle cx="7.8" cy="40.3" r="1.3" stroke="none" fill="currentColor"/><path d="M17.9 27.5L4.1 35.5"/><path d="M17.0 24.0L5.0 24.0"/><circle cx="1.8" cy="18.1" r="1.3" stroke="none" fill="currentColor"/><path d="M17.9 20.5L4.1 12.5"/><path d="M20.5 17.9L14.5 7.5"/><circle cx="18.0" cy="1.8" r="1.3" stroke="none" fill="currentColor"/><path d="M24.0 17.0L24.0 1.0"/><path d="M27.5 17.9L33.5 7.5"/><circle cx="40.2" cy="7.7" r="1.3" stroke="none" fill="currentColor"/><path d="M30.1 20.5L43.9 12.5"/></svg>';
+  deco(envol, '<span class="deco deco-fuego f1" aria-hidden="true">' + FUEGO + '</span><span class="deco deco-fuego f2" aria-hidden="true">' + FUEGO + '</span>');
+  document.getElementById("masc").insertAdjacentHTML("beforeend", '<span class="copo oro e2" aria-hidden="true">✦</span><span class="copo oro e3" aria-hidden="true">✦</span>');
+} else if (NAVIDAD) {
+  const deco = (padre, html) => { padre.style.position = "relative"; padre.insertAdjacentHTML("beforeend", html); };
+  deco(document.querySelector("header"), '<img class="deco deco-guirnalda" src="navidad/guirnalda.webp" alt="" aria-hidden="true">');
+  const g = document.getElementById("grid"), envol = document.createElement("div"); g.before(envol); envol.appendChild(g);
+  deco(envol, '<img class="deco deco-rama1" src="navidad/rama-1.webp" alt="" aria-hidden="true"><img class="deco deco-rama2" src="navidad/rama-2.webp" alt="" aria-hidden="true"><span class="deco deco-copo c1" aria-hidden="true"></span><span class="deco deco-copo c2" aria-hidden="true"></span>');
+  document.getElementById("masc").insertAdjacentHTML("beforeend", '<span class="copo e1" aria-hidden="true">❄︎</span><span class="copo e2" aria-hidden="true">❄︎</span><span class="copo e3" aria-hidden="true">❄︎</span>');
+}
+// Copos alrededor de Tito: unos pocos al abrir el tablero (2 s, se paran si tocas una ficha) y una ráfaga al resolverlo
+const enPartidaVisible = () => !$("view-play").hidden;
+document.getElementById("grid").addEventListener("pointerdown", () => coposAlAbrir.parar && coposAlAbrir.parar(), { passive: true });
+function coposAlAbrir() {
+  if (!NAVIDAD) return; parar();
+  if (NOCHEVIEJA) { if (!S.solved.length && !S.mistakes) rafagaNieve("destello"); return; }
+  if (ANONUEVO) return;
+  for (let k = 0; k < 8; k++) $("masc").insertAdjacentHTML("beforeend", '<span class="copo cae extra" aria-hidden="true" style="left:' + (-30 + Math.random() * 100).toFixed(0) + 'px;top:' + (Math.random() * 20).toFixed(0) + 'px;font-size:' + (9 + Math.random() * 6).toFixed(0) + 'px;animation-delay:' + (Math.random() * .9).toFixed(2) + 's">❄︎</span>');
+  setTimeout(parar, 2600);
+  function parar() { document.querySelectorAll(".masc .copo.extra").forEach(c => c.remove()); }
+  coposAlAbrir.parar = parar;
+}
+// Ráfaga junto a Tito: "nieve" (Navidad), "confeti" dorado (Nochevieja al ganar) o "destello" (Nochevieja al abrir)
+function rafagaNieve(tipo) {
+  if (!NAVIDAD) return; tipo = tipo || "nieve";
+  const brillo = tipo === "destello" || tipo === "estrella", cuantos = tipo === "destello" ? 7 : tipo === "estrella" ? 10 : 14, ORO = ["#D4AF37", "#F2D27A", "#B8892B", "#FFF1C1"];
+  for (let k = 0; k < cuantos; k++) { const ang = Math.PI * (0.55 + Math.random() * 0.9), d = (tipo === "destello" ? 22 : 40) + Math.random() * (tipo === "destello" ? 24 : 50);
+    const estilo = "left:20px;top:30px;font-size:" + (10 + Math.random() * 8).toFixed(0) + "px;--dx:" + (Math.cos(ang) * d).toFixed(0) + "px;--dy:" + (-Math.sin(ang) * d * 0.7 + 20).toFixed(0) + "px";
+    $("masc").insertAdjacentHTML("beforeend", tipo === "confeti"
+      ? '<span class="copo rafaga extra confeti" aria-hidden="true" style="' + estilo + ';background:' + ORO[k % 4] + '"></span>'
+      : '<span class="copo rafaga extra' + (brillo ? " oro" : "") + '" aria-hidden="true" style="' + estilo + '">' + (tipo === "estrella" ? "★" : tipo === "destello" ? "✦" : "❄︎") + '</span>'); }
+  setTimeout(() => document.querySelectorAll(".masc .copo.rafaga").forEach(c => c.remove()), 1300);
+}
+const FUENTE = API.tableros || [];
+const BOARDS = { normal: {}, dificil: {}, infierno: {} };
+FUENTE.forEach(p => {
+  const e = validatePuzzle(p), lv = levelId(p);
+  if (e.length) console.error(p.date, lv, e);
+  else if (BOARDS[lv][p.date]) console.error("Fecha repetida", p.date, lv);
+  else BOARDS[lv][p.date] = p;
+});
+let LEVEL = "normal";
+const board = k => BOARDS[LEVEL][k];
+/* Los resultados del nivel normal usan solo la fecha (como antes); los demás, fecha|nivel. */
+const rkey = k => LEVEL === "normal" ? k : k + "|" + LEVEL;
+
+/* ===== Fechas ===== */
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function keyOf(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function dateOf(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }
+function longDate(k) { const d = dateOf(k); return DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()]; }
+const TODAY = REVISAR || PRUEBA ? "9999-12-31" : keyOf(new Date());
+const dates = () => Object.keys(BOARDS[LEVEL]).sort();
+const playableDates = () => dates().filter(k => k <= TODAY);
+
+/* ===== Guardado local (si el navegador lo permite) ===== */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+/* La clave interna sigue siendo "enlaza-results" para no perder los resultados guardados. */
+const RKEY = REVISAR ? "engarza-revisar" : PRUEBA ? "engarza-prueba" : "enlaza-results";
+let results = store.get(RKEY, {}); /* { "2026-11-27": { won: true, mistakes: 1 } } */
+/* Partidas a medias: grupos acertados, fallos y combinaciones probadas, para seguir donde se dejó. */
+const PKEY = RKEY + "-progreso";
+let progreso = store.get(PKEY, {}); /* { "2026-11-27": { solved: ["MUEBLES"], mistakes: 1, tried: [...] } } */
+function guardarProgreso() {
+  if (!S || S.replay || S.over) return;
+  if (!S.solved.length && !S.mistakes) { delete progreso[rkey(S.date)]; }
+  else progreso[rkey(S.date)] = { solved: S.solved.map(g => g.title), mistakes: S.mistakes, tried: [...S.tried] };
+  store.set(PKEY, progreso);
+}
+const empezado = k => !results[rkey(k)] && !!progreso[rkey(k)];
+/* Tiempo de juego de cada tablero (solo cuenta mientras la partida está a la vista). */
+const TKEY = RKEY + "-tiempo";
+let tiempos = store.get(TKEY, {}); /* { "2026-11-27": 125 } segundos */
+setInterval(() => {
+  if (!S || S.over || S.replay || $("view-play").hidden || document.hidden) return;
+  const k = rkey(S.date); tiempos[k] = (tiempos[k] || 0) + 1;
+  if (tiempos[k] % 5 === 0) store.set(TKEY, tiempos);
+}, 1000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) store.set(TKEY, tiempos); });
+
+/* ===== Puntos =====
+   Base por nivel; cada fallo quita un 20 %; perder da 0.
+   Rapidez: +50 % si lo resuelves antes del tiempo del nivel; baja poco a poco hasta 0 al doble de ese tiempo.
+   Racha: +10 por cada día seguido resuelto en ese nivel (sin contar el de hoy), hasta +100. */
+const PUNTOS = { normal: { base: 100, seg: 180 }, dificil: { base: 200, seg: 300 }, infierno: { base: 300, seg: 480 } };
+function racha(k, lv) {
+  const ds = Object.keys(BOARDS[lv]).filter(d => d < k).sort().reverse();
+  let n = 0; for (const d of ds) { const r = results[resKey(d, lv)]; if (r && r.won) n++; else break; } return n;
+}
+function calcPuntos(lv, won, mistakes, secs, k) {
+  const c = PUNTOS[lv] || PUNTOS.normal;
+  if (!won) return { total: 0, base: 0, fallos: 0, rapidez: 0, racha: 0 };
+  const fallos = -Math.round(c.base * 0.2 * mistakes);
+  const rapidez = secs == null ? 0 : Math.round(c.base * 0.5 * Math.max(0, Math.min(1, (2 * c.seg - secs) / c.seg)));
+  const rc = Math.min(100, 10 * racha(k, lv));
+  return { total: c.base + fallos + rapidez + rc, base: c.base, fallos, rapidez, racha: rc };
+}
+/* Partidas antiguas sin puntos guardados: base y fallos, sin rapidez ni racha. */
+const puntosDe = (r, lv) => !r ? 0 : r.pts != null ? r.pts : r.won ? Math.round((PUNTOS[lv] || PUNTOS.normal).base * (1 - 0.2 * r.mistakes)) : 0;
+const reloj = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+
+/* ===== Estado ===== */
+let S, calMonth;
+const $ = id => document.getElementById(id);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function start(dateKey, replay) {
+  const p = board(dateKey);
+  const prev = results[rkey(dateKey)];
+  S = { date: dateKey, p, n: p.size, left: shuffle(p.groups.flatMap(g => g.words)), selected: [], solved: [], mistakes: 0, tried: new Set(), over: false, replay: !!replay };
+  if (prev && !replay) {
+    S.over = true; S.won = prev.won; S.mistakes = prev.mistakes; S.left = [];
+    S.solved = [...p.groups].sort((a, b) => a.level - b.level);
+    S.already = true;
+  } else if (!replay && progreso[rkey(dateKey)]) {
+    const pr = progreso[rkey(dateKey)];
+    S.solved = pr.solved.map(t => p.groups.find(g => g.title === t)).filter(Boolean);
+    S.left = S.left.filter(w => !S.solved.some(g => g.words.includes(w)));
+    S.mistakes = pr.mistakes || 0; S.tried = new Set(pr.tried || []);
+  }
+  showView("play");
+  render();
+  const fiesta = felicitacion(new Date()) || (forzar("nochevieja") || forzar("anonuevo") ? "¡Feliz Año Nuevo!" : forzar("navidad") ? "¡Feliz Navidad!" : "");
+  if (!S.over && enPartidaVisible()) coposAlAbrir();
+  let presentado = true; try { presentado = localStorage.getItem("engarza-tito") === "1"; } catch (e) {}
+  if (!S.over && !presentado) setTimeout(() => { if (enPartida()) { mascota("celebra", (fiesta ? fiesta + " " : "") + "¡Hola, soy Tito! Si te atascas, tócame y te digo cómo vas."); try { localStorage.setItem("engarza-tito", "1"); } catch (e) {} } }, 700);
+  else if (!S.over && fiesta) setTimeout(() => { if (enPartida()) mascota("celebra", S.solved.length || S.mistakes ? fiesta + " ¡Seguimos con el caso!" : NOCHEVIEJA ? "¡Tenemos un caso antes de las campanadas!" : ANONUEVO ? "Primer caso del año. ¿Café o empezamos?" : fiesta + " ¿Resolvemos el caso de hoy?"); }, 700);
+  else if (!S.over) setTimeout(() => { if (enPartida() && !S.solved.length && !S.mistakes) mascota("contento", elige([cap(NUM[S.n * S.n]) + " palabras y " + NUM[S.n] + " conexiones. ¿Qué te huele raro?", "A ver qué traman estas palabras…"])); else if (enPartida()) mascota("contento", "¡Seguimos con el caso!"); }, 700);
+}
+
+function render() {
+  $("date-line").innerHTML = "<strong></strong><span></span>";
+  $("date-line").querySelector("strong").textContent = REVISAR ? "Por revisar · " + NIVELES.find(l => l.id === LEVEL).name : S.date === TODAY ? "Tablero de hoy" : "Tablero del " + longDate(S.date).replace(/^\S+ /, "");
+  $("date-line").querySelector("span").textContent = longDate(S.date).replace(/^./, c => c.toUpperCase());
+  const grid = $("grid");
+  grid.style.setProperty("--n", S.n);
+  grid.classList.toggle("n6", S.n >= 6);
+  grid.classList.toggle("n5", S.n === 5);
+  grid.innerHTML = "";
+  S.solved.forEach(g => grid.appendChild(solvedRow(g)));
+  S.left.forEach(w => {
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "tile";
+    t.textContent = w;
+    t.setAttribute("aria-pressed", String(S.selected.includes(w)));
+    t.onclick = () => toggle(w);
+    grid.appendChild(t);
+  });
+  $("hint").textContent = S.over ? "" : S.selected.length ? S.selected.length + " de " + S.n + " seleccionadas" : "Elige " + S.n + " palabras que tengan algo en común.";
+  const dots = Array.from({ length: MAX_MISTAKES }, (_, i) => '<span class="dot' + (i < Math.min(S.mistakes, MAX_MISTAKES) ? " used" : "") + '"></span>').join("");
+  $("status").innerHTML = S.over ? "" : 'Fallos permitidos <span class="dots">' + dots + "</span>";
+  $("btn-check").disabled = S.selected.length !== S.n;
+  $("btn-clear").disabled = !S.selected.length;
+  $("controls").hidden = S.over;
+  renderEnd();
+  renderLevels();
+  fitTiles();
+}
+
+/* Botones de nivel: solo aparecen si existe algún tablero que no sea normal. */
+function renderLevels() {
+  const box = $("levels");
+  const avail = NIVELES.filter(l => Object.keys(BOARDS[l.id]).some(k => k <= TODAY));
+  box.hidden = avail.length < 2;
+  box.innerHTML = "";
+  avail.forEach(l => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "board-chip";
+    b.setAttribute("aria-pressed", String(l.id === LEVEL));
+    const key = l.id === "normal" ? S.date : S.date + "|" + l.id, r = results[key];
+    b.innerHTML = ICONO[l.id] + "<span>" + l.name + (r ? ' <span class="done">' + (r.won ? "✓" : "✗") + "</span>" : "") + "</span>";
+    b.onclick = () => setLevel(l.id);
+    box.appendChild(b);
+  });
+}
+
+function setLevel(id) {
+  if (id === LEVEL) return;
+  LEVEL = id; store.set("engarza-nivel", id);
+  const k = board(S.date) ? S.date : (board(TODAY) ? TODAY : playableDates().pop());
+  const inCal = !$("view-cal").hidden;
+  start(k);
+  if (inCal) showView("cal");
+}
+
+/* Reduce la letra solo en las fichas cuya palabra no cabe en una línea. */
+function fitTiles() {
+  document.querySelectorAll(".tile").forEach(t => {
+    t.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(t).fontSize);
+    while (t.scrollWidth > t.clientWidth && size > 9) { size -= 0.5; t.style.fontSize = size + "px"; }
+  });
+}
+window.addEventListener("resize", () => fitTiles());
+if (document.fonts) document.fonts.ready.then(() => fitTiles());
+
+function solvedRow(g) {
+  const d = document.createElement("div");
+  d.className = "solved lvl" + g.level;
+  d.innerHTML = "<strong></strong><span></span>";
+  d.querySelector("strong").textContent = g.title;
+  d.querySelector("span").textContent = g.words.join(", ");
+  return d;
+}
+
+function toggle(w) {
+  if (S.over) return;
+  const i = S.selected.indexOf(w);
+  if (i >= 0) S.selected.splice(i, 1);
+  else if (S.selected.length < S.n) S.selected.push(w);
+  render();
+}
+
+function check() {
+  const key = S.selected.map(norm).sort().join("|");
+  if (S.tried.has(key)) { toast("Esa combinación ya la has probado"); return; }
+  S.tried.add(key);
+  const remaining = S.p.groups.filter(g => !S.solved.includes(g));
+  const hit = remaining.find(g => S.selected.every(w => g.words.includes(w)));
+  if (hit) {
+    S.casi = false;
+    S.solved.push(hit);
+    S.left = S.left.filter(w => !hit.words.includes(w));
+    S.selected = [];
+    if (S.solved.length === S.n) { finish(true); if (ANONUEVO) { mascota("celebra", "¡Caso cerrado! Ya puedes tachar un propósito."); rafagaNieve("estrella"); }
+      else if (NOCHEVIEJA) { const d = new Date(); mascota("celebra", "¡Caso cerrado! Las " + NUM[S.n] + " conexiones en su sitio. ¡Feliz " + (d.getFullYear() + (d.getMonth() === 11 ? 1 : 0)) + "!"); rafagaNieve("confeti"); }
+      else if (NAVIDAD) { mascota("celebra", "¡Caso navideño resuelto!"); rafagaNieve(); } else mascota("celebra", elige(["¡Caso cerrado! Las " + NUM[S.n * S.n] + " en su sitio. ¿Mañana repetimos?", "¡Lo has conseguido!", "¡Tablero resuelto! Eres un crack", "¡Caso resuelto!", "¡Elemental! Todos los grupos", "¡Bravo! Ni Sherlock lo haría mejor", "¡Completo! Qué gran detective"])); }
+    else { animar(hit); guardarProgreso(); }
+    render();
+    return;
+  }
+  const best = Math.max(...remaining.map(g => S.selected.filter(w => g.words.includes(w)).length));
+  S.mistakes++; S.casi = best === S.n - 1;
+  mascota(S.mistakes > MAX_MISTAKES ? "cae-lupa" : S.mistakes === MAX_MISTAKES ? "cruza-dedos" : "fallo", S.mistakes > MAX_MISTAKES ? elige(["Se acabaron los intentos", "Caso sin resolver… ¡mañana más!", "Esta vez no ha podido ser"]) : best === S.n - 1 ? elige(["¡Casi! Te sobra una", "¡Por poco! Hay una que no es", "¡Caliente! Cambia solo una", "Tres de cuatro… ¡una sobra!".replace("Tres de cuatro", (S.n - 1) + " de " + S.n)]) : elige(["No es un grupo", "Mmm… esas no van juntas", "¡Uy! Prueba otra combinación", "Esa pista no encaja", "Nada, por ahí no es", "Vuelve a mirar con la lupa", "Esa teoría no cuadra. Probemos otra.", "Hasta los mejores detectives siguen alguna pista falsa."]));
+  document.querySelectorAll('.tile[aria-pressed="true"]').forEach(t => { t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); });
+  if (S.mistakes > MAX_MISTAKES) {
+    S.over = true;
+    setTimeout(() => {
+      S.ganados = S.solved.length; S.p.groups.filter(g => !S.solved.includes(g)).sort((a, b) => a.level - b.level).forEach(g => S.solved.push(g));
+      S.left = []; S.selected = []; finish(false); render();
+    }, 600);
+  } else { guardarProgreso(); setTimeout(render, 360); }
+}
+
+/* Mensajes de ánimo después de cada grupo acertado (el último lo celebra la pantalla final). */
+/* Elige una frase al azar sin repetir la última que se dijo. */
+let ultimaFrase = "";
+const NUM = { 1: "uno", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis", 16: "dieciséis", 25: "veinticinco", 36: "treinta y seis" };
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const elige = a => { const op = a.length > 1 ? a.filter(x => x !== ultimaFrase) : a; ultimaFrase = op[Math.floor(Math.random() * op.length)]; return ultimaFrase; };
+const ORDINAL = ["", "Primer", "Segundo", "Tercer", "Cuarto", "Quinto"];
+function animar(hit) {
+  const r = S.n - S.solved.length;
+  if (ANONUEVO && S.solved.length === 1) { mascota("celebra", "¡Primera conexión del " + new Date().getFullYear() + "!"); return; }
+  if (NOCHEVIEJA) { mascota("celebra", r === 1 ? "¡Una más y saco el espantasuegras!" : "¡" + ORDINAL[S.solved.length] + " grupo! Quedan " + NUM[r] + "."); return; }
+  const dificil = hit.level === Math.max(...S.p.groups.map(g => g.level));
+  const F = r === 1 ? "Solo falta uno." : "Te faltan " + r + ".";
+  let msg;
+  const hechos = S.solved.length + " de " + S.n;
+  if (S.solved.length === 1) msg = elige(["¡Primer grupo resuelto! Quedan " + NUM[r] + ".", "¡Primer grupo conseguido! " + F, "¡Primera pista resuelta! " + F, "¡Buen comienzo, detective! " + F, "¡Ese ya está! " + F]);
+  else if (S.solved.length === 2 && r > 1) msg = elige(["¡" + cap(NUM[2]) + " de " + NUM[S.n] + "! Ya le vas cogiendo el truco.", "¡Vas como un rayo! " + F, "¡Qué olfato! " + F]);
+  else if (r === 1) msg = elige(["¡" + cap(NUM[S.n - 1]) + " de " + NUM[S.n] + "! Ya casi podemos guardar la lupa.", "¡Ya casi lo tienes! Solo falta uno.", "¡Uno más y lo consigues!", "¡Último grupo, ánimo!", "¡El caso está casi cerrado!", "¡Solo queda una pista!", "¡Venga, que ya es tuyo!"]);
+  else if (r === 2) msg = elige(["¡Genial! Solo quedan 2.", "¡Ánimo, ya solo faltan 2!", "¡Muy bien! Quedan 2 grupos.", "¡Vas como un rayo! Faltan 2.", "¡Qué olfato! Quedan 2.", "¡Otra pista resuelta! Faltan 2."]);
+  else msg = elige(["¡Muy bien!", "¡Sigue así!", "¡Otro más!", "¡Bien visto!", "¡Elemental!", "¡Qué buena vista!"]) + " " + F;
+  if (dificil) { mascota("idea", elige(["¡Esa era retorcida! Bien visto.", "Esa me habría hecho sacar la lupa.", "¡Increíble, esa era la más difícil!", "¡Esa era la más rebuscada y la has pillado!"]) + " " + F); return; }
+  mascota(S.solved.length === S.n - 1 ? "feliz-salta" : "celebra", msg);
+}
+
+function finish(won) {
+  S.over = true; S.won = won;
+  if (!results[rkey(S.date)]) {
+    const m = Math.min(S.mistakes, MAX_MISTAKES + 1), secs = tiempos[rkey(S.date)] || 0;
+    const pt = calcPuntos(LEVEL, won, m, secs, S.date);
+    results[rkey(S.date)] = { won, mistakes: m, secs, pts: pt.total, det: pt }; store.set(RKEY, results);
+    delete tiempos[rkey(S.date)]; store.set(TKEY, tiempos);
+  }
+  if (!S.replay && progreso[rkey(S.date)]) { delete progreso[rkey(S.date)]; store.set(PKEY, progreso); }
+}
+
+function renderEnd() {
+  const end = $("end");
+  if (!S.over || !S.solved.length || S.left.length) { end.hidden = true; return; }
+  end.hidden = false; end.className = "end";
+  const r = results[rkey(S.date)] || { won: S.won, mistakes: S.mistakes };
+  const msg = r.won ? (r.mistakes === 0 ? "Sin ningún fallo." : "Con " + r.mistakes + (r.mistakes === 1 ? " fallo." : " fallos.")) : "Arriba tienes la solución.";
+  const pts = puntosDe(r, LEVEL), d = r.det;
+  const desglose = d && r.won ? [ "Base " + d.base, d.fallos ? "fallos −" + (-d.fallos) : "", d.rapidez ? "rapidez +" + d.rapidez : "", d.racha ? "racha +" + d.racha : "" ].filter(Boolean).join(" · ") : "";
+  const puntosHtml = '<div class="pts"><b>' + pts + '</b> puntos' + (r.secs ? ' <span>· Tiempo ' + reloj(r.secs) + '</span>' : "") + '</div>' + (desglose ? '<p class="pts-det">' + desglose + '</p>' : "");
+  const pending = playableDates().filter(k => !results[rkey(k)] && k !== S.date).pop();
+  end.innerHTML = "<h2>" + (r.won ? "¡Conseguido!" : "Esta vez no") + "</h2><p>" + (S.already ? "Ya jugaste este tablero. " : "") + msg +
+    (S.date === TODAY && r.won ? " Vuelve mañana a por otro." : "") + "</p>" + puntosHtml +
+    '<div class="controls">' + (pending ? '<button class="btn primary" id="btn-pending" type="button">Jugar un día pendiente</button>' : "") +
+    '<button class="btn" id="btn-cal" type="button">Ver calendario</button></div>' +
+    (S.replay || S.already ? "" : '<button class="btn soft wide" id="btn-share" type="button"><svg class="ico-btn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Compartir resultado</button>') +
+    '<button class="link-btn" id="btn-replay" type="button">Volver a jugar (no cambia tu resultado)</button>';
+  if (pending) $("btn-pending").onclick = () => start(pending);
+  $("btn-cal").onclick = () => showView("cal");
+  if ($("btn-share")) $("btn-share").onclick = () => compartir(r);
+  $("btn-replay").onclick = () => start(S.date, true);
+}
+
+// Compartir: una fila de cuadrados por grupo, en el orden en que se resolvieron, sin las palabras
+const CUADROS = ["", "🟩", "🟨", "🟥", "🟦", "🟪", "🟧"];
+/* Enlace al compartir: la web hasta que Google Play apruebe la producción; entonces poner EN_PLAY = true. */
+const EN_PLAY = false;
+const ENLACE = EN_PLAY ? "https://play.google.com/store/apps/details?id=com.engarza.juego" : "https://enlaza.pages.dev";
+function compartir(r) {
+  const nivel = (NIVELES.find(l => l.id === LEVEL) || {}).name || "";
+  const filas = S.solved.map((g, i) => (r.won || i < S.ganados ? CUADROS[g.level] : "⬜").repeat(S.n)).join("\n");
+  const texto = "Engarza Diario · " + longDate(S.date).replace(/^\S+ /, "") + (nivel ? " · " + nivel : "") + "\n" + filas + "\n" +
+    (r.won ? "" + puntosDe(r, LEVEL) + " puntos" + (r.secs ? " · Tiempo " + reloj(r.secs) : "") + " · " + (r.mistakes ? "Fallos: " + r.mistakes : "¡Sin fallos!") : "Esta vez no") +
+    "\nTotal: " + puntosTotales() + " puntos" + "\n" + ENLACE;
+  if (navigator.share) navigator.share({ text: texto }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => toast("Resultado copiado. ¡Pégalo donde quieras!", true), () => toast("No se ha podido copiar"));
+}
+
+/* ===== Calendario ===== */
+function renderCal() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  $("cal-title").textContent = MESES[m] + " " + y;
+  const g = $("cal-grid"); g.innerHTML = "";
+  ["L","M","X","J","V","S","D"].forEach(d => { const e = document.createElement("div"); e.className = "cal-dow"; e.textContent = d; g.appendChild(e); });
+  const first = new Date(y, m, 1), offset = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  for (let i = 0; i < offset; i++) g.appendChild(document.createElement("div"));
+  for (let d = 1; d <= days; d++) {
+    const k = keyOf(new Date(y, m, d)), b = document.createElement("button");
+    b.type = "button"; b.className = "day"; b.innerHTML = d + '<small></small><span class="ico"></span>';
+    b.querySelector(".ico").innerHTML = iconos(k);
+    const r = results[rkey(k)], has = !!board(k);
+    if (k > TODAY) { b.classList.add("future"); b.disabled = true; if (has) b.title = "Aún no disponible"; }
+    else if (!has) { b.disabled = true; }
+    else {
+      const med = empezado(k);
+      b.classList.add(r ? (r.won ? "won" : "lost") : med ? "started" : "playable");
+      b.querySelector("small").textContent = r ? (r.won ? "✓" : "✗") : med ? "…" : "•";
+      b.setAttribute("aria-label", longDate(k) + (r ? (r.won ? ", resuelto" : ", no resuelto") : med ? ", a medias" : ", por jugar"));
+      b.onclick = () => start(k);
+    }
+    if (k === TODAY) b.classList.add("today");
+    g.appendChild(b);
+  }
+  const months = dates().map(k => k.slice(0, 7));
+  const cur = keyOf(calMonth).slice(0, 7);
+  $("cal-prev").disabled = !months.some(x => x < cur);
+  $("cal-next").disabled = !months.some(x => x > cur) || cur >= TODAY.slice(0, 7);
+  let streak = 0;
+  for (const k of playableDates().reverse()) { const r = results[rkey(k)]; if (r && r.won) streak++; else if (k === TODAY && !r) continue; else break; }
+  const won = playableDates().filter(k => results[rkey(k)] && results[rkey(k)].won).length;
+  $("streak").textContent = (NIVELES.find(l => l.id === LEVEL).name) + " · Racha: " + streak + (streak === 1 ? " día" : " días") + " · Resueltos: " + won + " de " + playableDates().length;
+}
+
+/* ===== Iconos del calendario: uno por cada nivel resuelto ese día ===== */
+const ICONO = { normal: '<svg class="niv n-normal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/></svg>', dificil: '<svg class="niv n-dificil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>', infierno: '<svg class="niv n-infierno" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 0-5 14.2V20a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2.8A8 8 0 0 0 12 3z"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><path d="M10.5 21v-2M13.5 21v-2"/></svg>' };
+const resKey = (k, lv) => lv === "normal" ? k : k + "|" + lv;
+function iconos(k) { return NIVELES.map(l => (results[resKey(k, l.id)] || {}).won ? ICONO[l.id] : "").join(""); }
+
+/* ===== Días que has entrado (nunca baja: cuenta cada día distinto que abres el juego) ===== */
+const DKEY = REVISAR ? "engarza-revisar-dias" : PRUEBA ? "engarza-prueba-dias" : "engarza-dias";
+let diasEntrados = store.get(DKEY, []);
+const primeraVez = !diasEntrados.length;
+{ const hoy = keyOf(new Date()); if (!diasEntrados.includes(hoy)) { diasEntrados.push(hoy); store.set(DKEY, diasEntrados); } }
+
+function renderHome() {
+  const n = diasEntrados.length;
+  $("welcome").innerHTML = "<img alt=\"\" width=\"58\" height=\"74\"><div><strong></strong><span></span></div>";
+  $("welcome").querySelector("img").src = traje() === "mascota/" ? "mascota/saluda.webp" : POSES.contento;
+  $("welcome").querySelector("strong").textContent = primeraVez ? "¡Te damos la bienvenida a Engarza!" : "¡Hola de nuevo!";
+  $("welcome").querySelector("span").textContent = "Llevas " + n + (n === 1 ? " día" : " días") + " jugando a Engarza";
+  const hoy = board(TODAY) ? TODAY : null;
+  try { const os = ["facil", "dificil", "infierno"].map(n => JSON.parse(localStorage.getItem("oculta-" + TODAY + "-" + n) || "null")).filter(Boolean);
+    const g = os.filter(o => o.fin === "gana").length;
+    $("home-oculta-txt").textContent = g ? "Hoy: " + g + " de 3 resueltas" : os.some(o => o.intentos && o.intentos.length) ? "Seguir investigando" : "Descubre la palabra de hoy"; } catch (e) {}
+  $("home-play-txt").textContent = hoy ? (results[rkey(hoy)] ? "Ver el tablero de hoy" : empezado(hoy) ? "Seguir con el tablero de hoy" : "Jugar el tablero de hoy") : "Jugar";
+}
+
+/* ===== Perfil: rachas y partidas de cada nivel ===== */
+function statsNivel(lv) {
+  const ds = Object.keys(BOARDS[lv]).filter(k => k <= TODAY).sort();
+  let jugados = 0, resueltos = 0, mejor = 0, run = 0;
+  ds.forEach(k => { const r = results[resKey(k, lv)]; if (r) jugados++; if (r && r.won) { resueltos++; run++; mejor = Math.max(mejor, run); } else run = 0; });
+  let actual = 0;
+  for (const k of [...ds].reverse()) { const r = results[resKey(k, lv)]; if (r && r.won) actual++; else if (k === keyOf(new Date()) && !r) continue; else break; }
+  const puntos = ds.reduce((a, k) => a + puntosDe(results[resKey(k, lv)], lv), 0);
+  return { total: ds.length, jugados, resueltos, mejor, actual, puntos };
+}
+const puntosTotales = () => NIVELES.reduce((a, l) => a + (BOARDS[l.id] ? statsNivel(l.id).puntos : 0), 0);
+function renderProfile() {
+  const st = NIVELES.map(l => ({ l, ...statsNivel(l.id) })).filter(x => x.total);
+  const sum = f => st.reduce((a, x) => a + x[f], 0);
+  const box = (v, t) => '<div class="stat"><b>' + v + "</b><span>" + t + "</span></div>";
+  $("stats").innerHTML = '<div class="stat total"><b>' + sum("puntos") + "</b><span>Puntos totales</span></div>" + box(Math.max(0, ...st.map(x => x.mejor)), "Racha más larga") + box(Math.max(0, ...st.map(x => x.actual)), "Racha actual") +
+    box(sum("jugados"), "Partidas jugadas") + box(sum("resueltos"), "Partidas resueltas") +
+    box(sum("total"), "Tableros disponibles") + box(diasEntrados.length, "Días que has entrado");
+  $("lvl-table").innerHTML = "<tr><th>Nivel</th><th>Jugados</th><th>Resueltos</th><th>Racha</th><th>Mejor</th><th>Puntos</th></tr>" +
+    st.map(x => "<tr><td>" + ICONO[x.l.id] + " " + x.l.name + "</td><td>" + x.jugados + " / " + x.total + "</td><td>" + x.resueltos + "</td><td>" + x.actual + "</td><td>" + x.mejor + "</td><td>" + x.puntos + "</td></tr>").join("");
+}
+
+function showView(v) {
+  esconderMascota(); vigilar();
+  /* Portada: cabecera de la marca y sin barra; en el juego: cabecera común y botones a las otras partes */
+  $("cab-portada").hidden = v !== "home"; $("cab-engarza").hidden = v === "home";
+  if (window.navEngarza) { navEngarza.barra(v !== "home"); navEngarza.sub(v === "profile" ? "Tu perfil" : S ? longDate(S.date).replace(/^./, c => c.toUpperCase()) : ""); }
+  document.querySelector(".tabs").hidden = true;  /* el calendario y la ayuda están en la cabecera común */
+  ["home", "play", "cal", "profile"].forEach(x => { $("view-" + x).hidden = v !== x; $("tab-" + x).setAttribute("aria-selected", String(v === x)); });
+  if (v === "cal") { renderCal(); renderLevels(); }
+  if (v === "play") renderLevels();
+  if (v === "home" || v === "profile") $("levels").hidden = true;
+  if (v === "home") renderHome();
+  if (v === "profile") renderProfile();
+}
+
+/* ===== Mascota: el detective aparece abajo con un bocadillo ===== */
+// En fiestas (del 20 de diciembre al 6 de enero, fecha del móvil) Tito se pone el traje de Navidad
+const TRAJE = ANONUEVO ? "mascota/anonuevo/" : NOCHEVIEJA ? "mascota/nochevieja/" : NAVIDAD ? "mascota/navidad/" : "mascota/";
+// En Nochevieja y el 1 de enero, en modo oscuro, Tito lleva el esmoquin claro para que se vea bien sobre el fondo oscuro
+const OSCURO = matchMedia("(prefers-color-scheme: dark)");
+const traje = () => OSCURO.matches && (TRAJE === "mascota/anonuevo/" || TRAJE === "mascota/nochevieja/") ? TRAJE.replace(/\/$/, "-oscuro/") : TRAJE;
+const POSES = {}; ["contento", "celebra", "fallo", "mira", "cruzados", "reloj"].forEach(k => Object.defineProperty(POSES, k, { get: () => traje() + k + ".webp", enumerable: true }));
+if (traje() !== "mascota/") document.querySelectorAll('img[src^="mascota/"]').forEach(im => im.src = im.getAttribute("src").replace("mascota/", traje()));
+Object.values(POSES).forEach(src => { const i = new Image(); i.src = src; });
+/* Poses nuevas de Tito (sin traje): para variar. Con traje de fiesta se usan solo las de siempre. */
+const VARIAS = { fallo: ["fallo", "tapa-ojos", "sudor"], celebra: ["celebra", "feliz-salta"], mira: ["mira", "busca", "escucha"], cruzados: ["cruzados", "frota", "apunta"] };
+const SUELTAS = { duerme: "reloj", "cae-lupa": "fallo", "cruza-dedos": "fallo", idea: "celebra", "feliz-salta": "celebra" };
+const CONSEJO = ["idea", "apunta", "busca", "escucha", "cuenta-dedos", "chiva", "frota", "camina", "cruzados", "feliz-suelo", "saluda", "sudor", "tapa-ojos"];
+function imgPose(p) {
+  if (traje() !== "mascota/") return POSES[p] || POSES[SUELTAS[p]] || POSES.contento;
+  if (CONSEJO.includes(p)) return "mascota/" + p + ".webp";
+  if (SUELTAS[p]) return "mascota/" + p + ".webp";
+  const op = VARIAS[p]; if (!op) return POSES[p] || POSES.contento;
+  return "mascota/" + op[Math.floor(Math.random() * op.length)] + ".webp";
+}
+function ponerMasc(src) {
+  const im = $("masc-img"); im.src = src;
+  const nueva = !/\/(contento|celebra|fallo|mira|cruzados|reloj)\.webp$/.test(src);
+  im.style.width = nueva ? "auto" : ""; im.style.height = nueva ? "109px" : "";
+}
+if (traje() === "mascota/") [...new Set([...Object.values(VARIAS).flat(), ...Object.keys(SUELTAS)])].forEach(k => { const i = new Image(); i.src = "mascota/" + k + ".webp"; });
+let mascTimer;
+function mascota(pose, msg, quedarse) {
+  const m = $("masc"), b = $("masc-msg");
+  ponerMasc(imgPose(pose));
+  const anim = pose === "idea" || pose === "feliz-salta" || CONSEJO.includes(pose) ? "celebra" : pose === "cae-lupa" || pose === "cruza-dedos" ? "fallo" : pose;
+  m.className = "masc"; void m.offsetWidth; m.className = "masc " + anim;
+  b.textContent = msg; b.hidden = false;
+  b.style.width = b.style.maxWidth = b.style.minHeight = ""; b.classList.remove("ancho");
+  if (m.closest(".play-head")) {
+    const txt = [...$("date-line").children].map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }).filter(r => r.width);
+    if (txt.length) {
+      const izq = Math.min(...txt.map(r => r.left)) - 18, der = m.getBoundingClientRect().right - 90;
+      const alto = Math.max(...txt.map(r => r.bottom)) - Math.min(...txt.map(r => r.top)) + 4;
+      if (der - izq > b.offsetWidth) { b.style.width = (der - izq) + "px"; b.style.maxWidth = "none"; }
+      b.style.minHeight = alto + "px"; b.classList.add("ancho");
+    }
+  } b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
+  clearTimeout(mascTimer);
+  hablando = true;
+  mascTimer = setTimeout(() => { if (quedarse) { hablando = false; $("masc-msg").hidden = true; $("masc").className = "masc"; } else esconderMascota(); }, Math.max(3200, (msg || "").length * 65));
+}
+/* Mientras esperas: mira a los lados; a los 25 s se cruza de brazos; a los 45 s mira el reloj y pregunta; a los 2 min se duerme. */
+let quietoTimers = [], miradaTimer, hablando = false;
+const enPartida = () => S && !S.over && !$("view-play").hidden && !document.hidden;
+function pose(p) { ponerMasc(POSES[p]); }
+function mirar() {
+  clearTimeout(miradaTimer);
+  miradaTimer = setTimeout(() => {
+    if (!hablando && enPartida() && S && !S.miroDicho && Math.random() < 0.3) { S.miroDicho = true; mascota("mira", elige(["Esa palabra tiene cara de saber algo.", "Mmm… aquí hay dos que se hacen las despistadas."])); mirar(); }
+    else if (!hablando && enReposo() && Math.random() < 0.45) { reposo(); mirar(); }
+    else if (!hablando && enReposo()) { pose("mira"); setTimeout(() => { if (!hablando && $("masc-img").src.endsWith(POSES.mira)) reposo(); mirar(); }, 1400); }
+    else mirar();
+  }, 4000 + Math.random() * 4000);
+}
+function vigilar() {
+  quietoTimers.forEach(clearTimeout);
+  if ($("masc-img").src.includes("duerme")) esconderMascota();
+  else if (!hablando && !enReposo()) reposo();
+  quietoTimers = [
+    setTimeout(() => { if (enPartida() && !hablando) { clearTimeout(miradaTimer); mascota("cruzados", elige(["Tú piensa. Yo vigilo.", "Estoy intentando poner cara de paciencia."]), true); } }, 25000),
+    setTimeout(() => { if (enPartida() && NOCHEVIEJA && !S.campanadas) { S.campanadas = true; mascota("reloj", "Tranqui, las campanadas pueden esperar."); } else if (enPartida()) mascota("reloj", elige(["Tranqui, el reloj es de atrezo.", "¿Qué hora es? La de desconfiar de la palabra más obvia.", "¿Sigues ahí?", "Tómate tu tiempo…", "¿Atascado? Prueba a pulsar Mezclar", "¿Te atascas? Tócame y te oriento.", "Tic, tac… ¿alguna pista?", "A veces ayuda mirar las palabras al revés", "Busca la palabra que parece de dos grupos"])); }, 45000),
+    setTimeout(() => { if (enPartida() && !hablando) { clearTimeout(miradaTimer); mascota("duerme", elige(["Zzz… Despiértame cuando lo tengas.", "Me echo una siestecita. Tú sigue."]), true); } }, 120000)
+  ];
+  mirar();
+}
+document.addEventListener("pointerdown", vigilar, { passive: true });
+/* Al tocar a Tito: te dice cómo vas según la partida, sin desvelar nunca palabras ni grupos.
+   El primer toque cuenta lo más útil del momento; si vuelves a tocar sin cambiar nada, va diciendo otras cosas. */
+function consejoTito() {
+  if (!S) return;
+  const n = S.n, k = S.selected.length, R = n - S.solved.length, q = MAX_MISTAKES - S.mistakes;
+  const nivel = (NIVELES.find(l => l.id === LEVEL) || NIVELES[0]).name;
+  if (S.over) { mascota(S.won ? "feliz-suelo" : "sudor", S.won ? elige(["Caso cerrado. Mañana tenemos otro.", "Ya está resuelto. Puedes jugar días anteriores en el Calendario.", "¡Buen trabajo! Mañana más palabras."]) : elige(["Este caso ya está cerrado. Mañana más.", "Puedes probar suerte con días anteriores en el Calendario.", "Mañana lo resolvemos, ya verás."])); return; }
+  const de = "en " + nivel + " los grupos son de " + NUM[n];
+  const falta = m => m === 1 ? "Te falta una" : "Te faltan " + NUM[m];
+  const clave = k + "|" + S.solved.length + "|" + S.mistakes + "|" + S.selected.join(",");
+  let principal, pose = "mira";
+  if (k === 0) principal = ["Toca las palabras que creas que van juntas. Recuerda: " + de + ".", cap(de) + ". Elige " + NUM[n] + " que tengan algo en común.", "¿Por dónde empezamos? Busca " + NUM[n] + " palabras con algo en común."];
+  else if (k < n) { principal = [falta(n - k) + " para poder comprobar. Recuerda: " + de + ".", "Llevas " + NUM[k] + ". " + falta(n - k) + ": " + de + ".", cap(de) + ". " + falta(n - k) + " para comprobar."]; pose = "cuenta-dedos"; }
+  else if (S.tried.has(S.selected.map(norm).sort().join("|"))) { principal = ["Esa combinación ya la probaste. Cambia alguna.", "Esas ya las probaste juntas. Prueba a cambiar alguna."]; pose = "tapa-ojos"; }
+  else if (q === 0) { principal = ["Ya tienes " + NUM[n] + ". Ojo, es tu último intento: piénsalo con calma.", "Último intento. Antes de comprobar, repásalas una a una."]; pose = "cruza-dedos"; }
+  else principal = ["Ya tienes " + NUM[n] + ". Si lo ves claro, pulsa Comprobar.", "Grupo listo. ¿Comprobamos?", "Ya están las " + NUM[n] + ". Cuando quieras, Comprobar."];
+  const extra = [];
+  if (S.casi) extra.push(["En tu último intento te sobraba solo una. Cambia una y vuelve a probar.", "Estuviste a una de acertar. Cambia solo una."]);
+  extra.push(q === 0 ? ["No te quedan fallos: el próximo cierra el caso.", "Sin fallos de sobra: con calma."] : S.mistakes === 0 ? ["Aún no has fallado. Te quedan " + NUM[q] + " fallos.", "Ni un fallo todavía. ¡Vas fino!"] : q === 1 ? ["Te queda un solo fallo. Sin prisa.", "Un fallo más y se cierra el caso. Piénsalo bien."] : ["Te quedan " + NUM[q] + " fallos.", "Aún puedes fallar " + NUM[q] + " veces."]);
+  extra.push(S.solved.length === 0 ? ["Hay " + NUM[n] + " grupos escondidos. Empieza por el que veas más claro.", "Empieza por el grupo más fácil: luego todo se aclara."] : R === 1 ? ["Solo te queda un grupo.", "¡Último grupo!"] : ["Llevas " + NUM[S.solved.length] + " de " + NUM[n] + ". Quedan " + NUM[R] + " grupos.", "Ya tienes " + NUM[S.solved.length] + ". Faltan " + NUM[R] + "."]);
+  if (R > 1) extra.push(
+    ["Cada tablero tiene al menos dos grupos con truco: palabras escondidas, frases hechas, al revés…", "Aquí no todo es lo que parece: hay grupos con truco."],
+    ["Desconfía de la palabra que parece ir en dos grupos.", "Si una palabra encaja en dos sitios, déjala para después."],
+    ["Si te bloqueas, pulsa Mezclar: verlas en otro orden ayuda.", "Mezclar las fichas a veces enseña lo que no veías."],
+    ["El grupo más retorcido suele quedarse para el final.", "No te empeñes con el difícil: déjalo para el final."],
+    ["Prueba a leer las palabras en voz alta o al revés.", "Busca palabras escondidas dentro de otras."],
+    ["Piensa en frases hechas: a veces la conexión es una expresión.", "¿Hay varias que puedan ir delante o detrás de una misma palabra?"]
+  );
+  if (S.consejoClave !== clave) { S.consejoClave = clave; S.consejoN = 0; S.consejoOrden = shuffle(extra.map((_, i) => i)); } else S.consejoN++;
+  const di = t => elige(Array.isArray(t) ? t : [t]);
+  if (S.consejoN === 0) { mascota(pose, di(principal)); return; }
+  const op = ["idea", "apunta", "busca", "escucha", "chiva", "frota", "camina", "cruzados", "feliz-suelo", "saluda"].filter(x => x !== S.consejoPose);
+  S.consejoPose = op[Math.floor(Math.random() * op.length)];
+  const orden = S.consejoOrden.filter(i => i < extra.length);
+  mascota(S.consejoPose, di(extra[orden[(S.consejoN - 1) % orden.length] ?? 0]));
+}
+$("masc-img").addEventListener("click", consejoTito);
+$("masc-img").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); consejoTito(); } });
+/* Quieto, Tito no está siempre igual: va cambiando de postura tranquila (con traje de fiesta, solo las de siempre) */
+const REPOSO = ["contento", "busca", "escucha", "cruzados", "apunta", "frota", "cuenta-dedos", "idea", "camina", "feliz-suelo"];
+function reposo() {
+  if (traje() !== "mascota/") { ponerMasc(POSES.contento); return; }
+  const ya = ($("masc-img").getAttribute("src") || "").match(/([a-z-]+)\.webp$/), op = REPOSO.filter(x => !ya || x !== ya[1]);
+  const p = op[Math.floor(Math.random() * op.length)]; ponerMasc(p === "contento" ? POSES.contento : "mascota/" + p + ".webp");
+}
+const enReposo = () => { const m = ($("masc-img").getAttribute("src") || "").match(/\/([a-z-]+)\.webp$/); return !!m && REPOSO.includes(m[1]); };
+function esconderMascota() { clearTimeout(mascTimer); hablando = false; $("masc-msg").hidden = true; $("masc").className = "masc"; reposo(); }
+
+let toastTimer;
+function toast(msg, bueno) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  t.classList.toggle("cheer", !!bueno);
+  if (bueno) { t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop"); }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, bueno ? 2600 : 1600);
+}
+
+$("btn-check").onclick = check;
+$("btn-clear").onclick = () => { S.selected = []; render(); };
+$("btn-shuffle").onclick = () => { shuffle(S.left); render(); };
+$("tab-home").onclick = () => showView("home");
+$("tab-profile").onclick = () => showView("profile");
+$("home-play").onclick = () => { const k = board(TODAY) ? TODAY : (S && S.date); if (k && (!S || S.date !== k)) start(k); else showView("play"); };
+$("home-cal").onclick = () => showView("cal");
+$("home-profile").onclick = () => showView("profile");
+/* ===== Instrucciones: pantallas que se pasan con «Siguiente» o deslizando ===== */
+// Felicitaciones de fiestas (fecha del móvil): Navidad del 24 al 26 de diciembre, Año Nuevo el 31 y el 1
+function felicitacion(d) {
+  const m = d.getMonth() + 1, dia = d.getDate();
+  if (m === 12 && dia >= 24 && dia <= 26) return "¡Feliz Navidad!";
+  if ((m === 12 && dia === 31) || (m === 1 && dia === 1)) return "¡Feliz Año Nuevo!";
+  return "";
+}
+const AY = { i: 0, slides: [...document.querySelectorAll(".ayuda-slide")] };
+$("ayuda-dots").innerHTML = AY.slides.map(() => "<span></span>").join("");
+function ayudaIr(n) {
+  AY.i = Math.max(0, Math.min(n, AY.slides.length - 1));
+  AY.slides.forEach((sl, k) => {
+    sl.hidden = k !== AY.i;
+    const v = sl.querySelector("video");
+    if (v) { if (k === AY.i) { v.currentTime = 0; const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause(); }
+  });
+  // Tito entra en cada pantalla con su gesto y luego respira; en algunas mira de reojo
+  const t = AY.slides[AY.i].querySelector(".ayuda-tito");
+  if (t) { t.classList.remove("vivo"); void t.offsetWidth; t.classList.add("vivo"); }
+  clearInterval(AY.ojo);
+  if (t && t.dataset.alt) { const im = t.querySelector("img"), base = im.getAttribute("src"), alt = POSES[t.dataset.alt]; im.src = base; AY.ojo = setInterval(() => { im.src = alt; setTimeout(() => { im.src = base; }, 1100); }, 3400); }
+  [...$("ayuda-dots").children].forEach((d, k) => d.classList.toggle("on", k === AY.i));
+  $("ayuda-prev").disabled = AY.i === 0;
+  $("ayuda-next").textContent = AY.i === AY.slides.length - 1 ? "¡A jugar!" : "Siguiente";
+}
+function ayudaCerrar() { clearInterval(AY.ojo); const d = $("ayuda"); AY.slides.forEach(sl => { const v = sl.querySelector("video"); if (v) v.pause(); }); if (d.close) d.close(); else d.removeAttribute("open"); }
+function ayuda() { const d = $("ayuda"); ayudaIr(0); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+$("home-help").onclick = ayuda;
+$("ayuda-x").onclick = ayudaCerrar;
+$("ayuda").addEventListener("close", () => clearInterval(AY.ojo) || AY.slides.forEach(sl => { const v = sl.querySelector("video"); if (v) v.pause(); }));
+$("ayuda-prev").onclick = () => ayudaIr(AY.i - 1);
+$("ayuda-next").onclick = () => AY.i === AY.slides.length - 1 ? ayudaCerrar() : ayudaIr(AY.i + 1);
+(() => { let x0 = null; const box = $("ayuda-slides");
+  box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) ayudaIr(AY.i + (dx < 0 ? 1 : -1)); });
+})();
+$("tab-play").onclick = () => showView("play");
+$("tab-cal").onclick = () => showView("cal");
+$("cal-prev").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCal(); };
+$("cal-next").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCal(); };
+
+if (REVISAR) { $("tagline").textContent = "Modo revisión: tableros pendientes de aprobar"; $("tagline").style.color = "var(--accent)"; }
+if (PRUEBA) { $("tagline").textContent = "Modo prueba: todos los tableros desbloqueados"; $("tagline").style.color = "var(--accent)"; }
+if (REVISAR && !FUENTE.length) { $("tagline").textContent = "No hay tableros por revisar."; }
+const savedLevel = store.get("engarza-nivel", "normal");
+if (BOARDS[savedLevel] && Object.keys(BOARDS[savedLevel]).some(k => k <= TODAY)) LEVEL = savedLevel;
+const startDate = REVISAR ? dates()[0] : PRUEBA ? (board(keyOf(new Date())) ? keyOf(new Date()) : dates()[0]) : board(TODAY) ? TODAY : playableDates().pop() || dates()[0];
+if (startDate) { calMonth = dateOf(startDate); calMonth.setDate(1); start(startDate); }
+else { $("view-play").hidden = true; }
+if (!REVISAR) showView(new URLSearchParams(location.search).has("jugar") && S ? "play" : "home");
+/* Cabecera común: Inicio, calendario y ayuda sin recargar la página */
+if ($("cab-inicio")) {
+  $("cab-inicio").onclick = e => { e.preventDefault(); showView("home"); scrollTo(0, 0); };
+  $("cab-cal").onclick = () => showView("cal");
+  $("cab-ayuda").onclick = () => ayuda();
+}
+if (!REVISAR) { let vista = false; try { vista = localStorage.getItem("engarza-ayuda") === "1"; localStorage.setItem("engarza-ayuda", "1"); } catch (e) {} if (!vista) ayuda(); }
+{ const todas = Object.values(BOARDS).flatMap(b => Object.keys(b)).sort();
+  if (PRUEBA) $("pie").textContent = "Versión de prueba" + (API.hasta ? " · tableros hasta el " + longDate(API.hasta).replace(/^\S+ /, "") : "") + " ·"; }
+
+/* App instalable: registra el service worker (copia sin conexión). */
+/* Se registra en seguida (no al terminar de cargar) para que una visita corta baste para guardar el respaldo del fútbol. */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body></html>

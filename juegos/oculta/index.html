@@ -1,0 +1,497 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3648CB">
+<title>Palabra oculta</title>
+<link rel="icon" href="../../iconos/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Palabra oculta: Tito investiga una palabra al día por nivel (Fácil 5 letras, Difícil 6, Infierno 7; 6 intentos).
+   Arriba el expediente con los huecos (se rellenan con las letras que ya están en su sitio),
+   debajo la sospecha que se escribe, las notas de cada intento y el teclado.
+   Marcas propias de Engarza: ficha azul llena = en su sitio; borde de puntos = está en otro sitio;
+   letra tachada y apagada = no está. */
+[hidden]{display:none!important}
+:root{
+  --bg:#F7F7FB;--surface:#FFFFFF;--tile:#FFFFFF;--tile-edge:#DCDDEA;--ink:#1C2031;--muted:#5E6880;
+  --accent:#3648CB;--accent-ink:#FFFFFF;--soft-bg:#E8EBFC;--soft-edge:#B9C2F2;--play:#1F9D61;--play-dark:#157548;
+  --lila:#9B6BD6;--lila-bg:#F3ECFC;--papel:#FFF7E6;--papel-edge:#EBD9B4;--mal:#D9786B;
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --lila:#C19BF0;--lila-bg:#2C2440;--papel:#2A2619;--papel-edge:#4A4128;--mal:#D9786B;--logo-soft:#3A4260;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --lila:#C19BF0;--lila-bg:#2C2440;--papel:#2A2619;--papel-edge:#4A4128;--mal:#D9786B;--logo-soft:#3A4260;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px));
+  -webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+/* Niveles: iguales que en Engarza Diario (tres botones grandes con icono) */
+.boards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.board-chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:14px;border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);font:800 1rem var(--font-body);cursor:pointer}
+.board-chip svg{width:24px;height:24px}
+.board-chip .done{color:var(--muted);font-weight:800}
+.board-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.board-chip[aria-pressed="true"] .done{color:var(--accent-ink)}
+/* Expediente: papel con los 5 huecos y Tito */
+.expediente{position:relative;overflow:hidden;background:var(--papel);border:1.5px solid var(--papel-edge);border-radius:18px;padding:14px 14px 16px}
+.exp-top{display:flex;align-items:flex-end;gap:10px;margin-bottom:12px;min-height:74px}
+.exp-top img{width:62px;height:auto;flex:none;transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite}
+.exp-top img.salta{animation:salta .6s ease-in-out 3}
+.exp-top img.tiembla{animation:tiembla .45s ease-in-out 2}
+.bocadillo{flex:1;margin:0 0 8px;padding:9px 12px;border-radius:14px 14px 14px 4px;background:var(--surface);border:1.5px solid var(--papel-edge);font-weight:700;line-height:1.3}
+.huecos{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:clamp(4px,1.6vw,10px)}
+.hueco{aspect-ratio:1;min-width:0;overflow:hidden;border-radius:12px;border:2px dashed var(--papel-edge);background:transparent;display:grid;place-items:center;font:800 min(2.3rem,calc((100vw - 100px) / var(--n,5) * .62)) var(--font-display);color:var(--accent);text-transform:uppercase}
+.hueco.lleno{border:2px solid var(--accent);background:var(--surface);box-shadow:0 3px 0 var(--soft-edge);animation:aparece .35s cubic-bezier(.2,1.4,.5,1)}
+/* Sospecha que se escribe */
+.sospecha{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:clamp(4px,1.6vw,10px)}
+.sospecha span{aspect-ratio:1.1;min-width:0;border-radius:12px;border:1.5px solid var(--tile-edge);background:var(--tile);display:grid;place-items:center;font:800 min(2rem,calc((100vw - 90px) / var(--n,5) * .6)) var(--font-display)}
+.sospecha span.esc{border-color:var(--accent)}
+.sospecha span{cursor:pointer}
+.sospecha span.cur{border:3px solid var(--accent);background:var(--soft-bg,#E8EBFC);position:relative}.sospecha span.cur::after{content:"";position:absolute;left:30%;right:30%;bottom:14%;height:3px;border-radius:2px;background:var(--accent);animation:parpadeo 1s steps(1) infinite}@keyframes parpadeo{50%{opacity:0}}
+.sospecha.no{animation:tiembla .4s}
+/* Intentos (lupas) */
+.intentos{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;color:var(--muted);font-size:.95rem;flex-wrap:wrap}
+.intentos svg{width:22px;height:22px;color:var(--accent)}
+.intentos svg.gastada{opacity:.25}
+/* Notas: cada intento con sus marcas */
+.notas{display:flex;flex-direction:column;gap:6px}
+.nota{display:flex;align-items:center;gap:8px}
+.nota b{width:22px;text-align:right;color:var(--muted);font-size:.85rem;flex:none}
+.nota-l{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:4px;flex:1;min-width:0}
+.m{position:relative;min-width:0;height:38px;border-radius:9px;display:grid;place-items:center;font:800 min(1.15rem,calc((100vw - 120px) / var(--n,5) * .55)) var(--font-display);text-transform:uppercase}
+.m.si{background:var(--accent);color:var(--accent-ink)}
+.m.otro{border:2.5px dotted var(--lila);color:var(--lila);background:var(--lila-bg)}
+.m.no{color:var(--muted);opacity:.55;background:transparent;border:1.5px solid var(--tile-edge)}
+.m.no::after{content:"";position:absolute;left:24%;right:24%;top:50%;height:2px;background:currentColor;transform:rotate(-12deg)}
+.leyenda{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:.85rem;font-weight:700;color:var(--muted)}
+.leyenda span{display:flex;align-items:center;gap:5px}
+.leyenda .m{width:24px;height:24px;font-size:.8rem;border-radius:6px}
+/* Teclado */
+.teclado{display:flex;flex-direction:column;gap:6px;user-select:none}
+.fila{display:flex;gap:4px;justify-content:center}
+.k{flex:1;max-width:46px;height:52px;border-radius:9px;border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);font:800 1.1rem var(--font-body);cursor:pointer;padding:0;position:relative;touch-action:manipulation}
+.k:active{transform:translateY(1px)}
+.k.ancha{flex:1.6;max-width:76px;font-size:.85rem}
+.k.ancha svg{width:24px;height:24px}
+.k.si{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.k.otro{border:2.5px dotted var(--lila);color:var(--lila);background:var(--lila-bg)}
+.k.no{opacity:.35}
+.k.probar{background:var(--play);border-color:var(--play);color:#fff;box-shadow:0 3px 0 var(--play-dark)}
+.k.borrar{background:#D64545;border-color:#D64545;color:#fff;box-shadow:0 3px 0 #A33030}
+.acciones{display:flex;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 1.05rem var(--font-body);padding:12px 20px;cursor:pointer;box-shadow:0 2px 0 var(--soft-edge)}
+.btn svg{width:22px;height:22px}
+.btn.verde{background:var(--play);border-color:var(--play);color:#fff;box-shadow:0 3px 0 var(--play-dark)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:disabled{opacity:.45}
+/* Final */
+.final{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.final img{width:96px;height:auto}
+.final h2{margin:0;font:800 1.5rem var(--font-display)}
+.final .palabra{font:800 2rem var(--font-display);letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+.final p{margin:0;font-weight:700;color:var(--muted)}
+.final .botones{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+/* Calendario */
+.cal{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:18px;padding:14px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head strong{font:800 1.2rem var(--font-display);text-transform:capitalize}
+.cal-nav{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 1.4rem var(--font-body);cursor:pointer}
+.cal-nav:disabled{opacity:.3}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-weight:800;color:var(--muted);font-size:.8rem;padding:4px 0}
+.dia{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);font:800 .95rem var(--font-body);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
+.dia .meds{display:flex;gap:0;height:13px}
+.dia svg{width:13px;height:13px;color:var(--accent)}
+.dia.gana{background:var(--soft-bg);border-color:var(--soft-edge)}
+.dia.pierde{color:var(--mal)}
+.dia.medias{border-style:dashed;border-color:var(--accent)}
+.dia.hoy{outline:2.5px solid var(--play);outline-offset:1px}
+.dia:disabled{opacity:.3;cursor:default}
+.racha{text-align:center;font-weight:800;margin:10px 0 0}
+/* Aviso y ayuda */
+.aviso{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:30;max-width:90vw;text-align:center}
+.ayuda{position:fixed;inset:0;z-index:20;background:rgba(10,14,30,.5);display:grid;place-items:center;padding:16px}
+.ayuda-caja{background:var(--bg);border-radius:20px;padding:18px;max-width:440px;width:100%;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.ayuda-caja h2{margin:0;font:800 1.4rem var(--font-display)}
+.ayuda-tito{display:flex;gap:10px;align-items:flex-start}
+.ayuda-tito img{width:70px;flex:none}
+.ayuda-tito p{margin:4px 0 0;padding:10px 12px;border-radius:4px 14px 14px 14px;background:var(--soft-bg);border:1.5px solid var(--soft-edge);font-weight:700;line-height:1.35}
+.ayuda ul{margin:0;padding-left:20px;line-height:1.5;font-weight:600}
+.ayuda .ej{display:flex;flex-direction:column;gap:8px}
+.ayuda .ej div{display:flex;align-items:center;gap:10px;font-weight:700}
+.ayuda .ej .m{width:38px;flex:none}
+@keyframes respira{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(1.02,.98) rotate(-2deg)}50%{transform:scale(.99,1.02)}75%{transform:scale(1.02,.98) rotate(2deg)}}
+@keyframes salta{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg)}}
+@keyframes tiembla{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes aparece{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (min-width:600px){.k{height:58px}.m{height:44px}}
+</style>
+</head><body>
+<div class="app">
+  <div id="cab-engarza" data-titulo="Palabra oculta" data-sub="Una palabra nueva cada día" data-cal data-ayuda></div>
+  <div class="boards" id="niveles" role="group" aria-label="Nivel"></div>
+
+  <section id="v-juego" class="app" hidden>
+    <div class="expediente">
+      <div class="exp-top"><img id="tito" src="../../mascota/mira.webp" alt="" width="62" height="78"><p class="bocadillo" id="msg" aria-live="polite"></p></div>
+      <div class="huecos" id="huecos"></div>
+    </div>
+    <div class="notas" id="notas"></div>
+    <div class="leyenda" id="leyenda" hidden><span><i class="m si">a</i>En su sitio</span><span><i class="m otro">a</i>En otro sitio</span><span><i class="m no">a</i>No está</span></div>
+    <div id="zona">
+      <div class="sospecha" id="sospecha"></div>
+    </div>
+    <div class="intentos" id="intentos"></div>
+    <div class="teclado" id="teclado"></div>
+    <div class="final" id="final" hidden></div>
+  </section>
+
+  <section id="v-cal" hidden>
+    <div class="cal">
+      <div class="cal-head"><button class="cal-nav" id="c-ant" type="button" aria-label="Mes anterior">‹</button><strong id="c-tit"></strong><button class="cal-nav" id="c-sig" type="button" aria-label="Mes siguiente">›</button></div>
+      <div class="cal-grid" id="c-grid"></div>
+      <p class="racha" id="racha"></p>
+    </div>
+    <div class="acciones" style="margin-top:12px"><button class="btn verde" id="c-hoy" type="button">Palabra de hoy</button></div>
+  </section>
+
+  <p class="fecha" id="cargando">Cargando…</p>
+</div>
+
+<div class="ayuda" id="ayuda" hidden>
+  <div class="ayuda-caja" role="dialog" aria-labelledby="ay-t">
+    <h2 id="ay-t">Cómo se juega</h2>
+    <div class="ayuda-tito"><img src="../../mascota/mira.webp" alt=""><p>Cada día escondo tres palabras: una de 5 letras, otra de 6 y otra de 7. ¿Las descubres antes de que se acaben las lupas?</p></div>
+    <ul>
+      <li>Escribe una palabra con las letras que toque y pulsa <b>Probar</b>.</li>
+      <li>Toca una casilla para escribir en ella, en el orden que quieras.</li>
+      <li>Tienes 6 intentos. Cada uno gasta una lupa.</li>
+      <li>Las letras que aciertes en su sitio aparecen en los huecos.</li>
+      <li>Las tildes no cuentan.</li>
+    </ul>
+    <div class="ej">
+      <div><i class="m si">c</i>Está en la palabra y en su sitio.</div>
+      <div><i class="m otro">c</i>Está en la palabra, pero en otro sitio.</div>
+      <div><i class="m no">c</i>No está en la palabra.</div>
+    </div>
+    <ul>
+      <li><b>Normal:</b> palabra de 5 letras.</li>
+      <li><b>Difícil:</b> palabra de 6 letras.</li>
+      <li><b>Infierno:</b> palabra de 7 letras.</li>
+    </ul>
+    <button class="btn verde" id="ay-ok" type="button">¡A investigar!</button>
+  </div>
+</div>
+<div class="aviso" id="aviso" hidden></div>
+
+<script src="../../nav.js" data-actual="oculta"></script>
+<script src="validas.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, m => m === "̃" ? m : "").normalize("NFC").toUpperCase();
+const sinEnie = s => s.replace(/Ñ/g, "N");
+const VALIDAS = new Set((self.VALIDAS || "").split(" "));
+const hoyMadrid = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fechaLarga = f => new Date(f + "T12:00:00Z").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+/* Iconos de nivel: los mismos de todo Engarza */
+const ICO = {
+  facil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/></svg>',
+  dificil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  infierno: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a8 8 0 0 0-5 14.2V20a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2.8A8 8 0 0 0 12 3z"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><path d="M10.5 21v-2M13.5 21v-2"/></svg>',
+  lupa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>',
+  borrar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="m12 9.5 5 5M17 9.5l-5 5"/></svg>'
+};
+const NIVELES = [
+  { id: "facil", nombre: "Normal", letras: 5 },
+  { id: "dificil", nombre: "Difícil", letras: 6 },
+  { id: "infierno", nombre: "Infierno", letras: 7 }
+];
+const INTENTOS = 6; /* los mismos en todos los niveles: la dificultad está en las letras */
+const nivelDe = id => NIVELES.find(n => n.id === id) || NIVELES[0];
+
+let LISTA = [], HOY = hoyMadrid(), F = null, NV = "facil", P = null, J = null, L = 5, escrito = [], cur = 0;
+
+/* ===== Palabras: llegan del servidor solo hasta hoy; se guarda la última lista por si falla internet ===== */
+async function cargar() {
+  try {
+    const r = await fetch("../../api/palabras", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (d.hoy) HOY = d.hoy;
+    LISTA = d.palabras || [];
+    guardar("oculta-lista", LISTA);
+  } catch (e) {
+    LISTA = leer("oculta-lista", []);
+  }
+  LISTA = LISTA.filter(p => p.date <= HOY);
+}
+const diaDe = f => LISTA.find(p => p.date === f) || null;
+const clave = (f, nv) => "oculta-" + f + "-" + nv;
+const partida = (f, nv) => leer(clave(f, nv), null);
+
+/* ===== Partida de un día y un nivel ===== */
+function abrir(f, nv) {
+  F = f; NV = nv || leer("oculta-nivel", "facil"); escrito = [];
+  const d = diaDe(f); P = d ? d[NV] : null; L = P ? norm(P).length : nivelDe(NV).letras; limpiar();
+  J = partida(f, NV) || { intentos: [], fin: null };
+  $("v-cal").hidden = true; $("v-juego").hidden = false;
+  if (window.navEngarza) navEngarza.sub("Una palabra nueva cada día\n" + fechaLarga(f).replace(/^./, c => c.toUpperCase()) + " · " + nivelDe(NV).letras + " letras");
+  tabs("jugar");
+  history.replaceState(null, "", f === HOY ? location.pathname : "?fecha=" + f);
+  if (!P) { pintarNiveles(); $("msg").textContent = "Hoy aún no hay palabra. ¡Vuelve mañana!"; return; }
+  if (!J.fin && !J.intentos.length) decir("Tengo una palabra de " + L + " letras escondida. ¿Empezamos?");
+  else if (!J.fin) decir("Seguimos con la investigación.");
+  pintar();
+}
+
+/* Marcas de un intento: 2 = en su sitio, 1 = en otro sitio, 0 = no está (cuenta las letras repetidas bien) */
+function marcar(g, s) {
+  const r = Array(s.length).fill(0), quedan = {};
+  for (let i = 0; i < s.length; i++) { if (g[i] === s[i]) r[i] = 2; else quedan[s[i]] = (quedan[s[i]] || 0) + 1; }
+  for (let i = 0; i < s.length; i++) if (r[i] !== 2 && quedan[g[i]]) { r[i] = 1; quedan[g[i]]--; }
+  return r;
+}
+const sol = () => norm(P);
+const casillas = () => Array.from({ length: L }, (_, i) => i);
+
+/* Niveles: se puede cambiar cuando quieras; cada uno es su propia palabra del día */
+function pintarNiveles() {
+  $("niveles").hidden = false;
+  $("niveles").innerHTML = NIVELES.map(n => {
+    const r = partida(F, n.id);
+    return '<button class="board-chip" type="button" data-n="' + n.id + '" aria-pressed="' + (n.id === NV) + '">' + ICO[n.id] + "<span>" + n.nombre +
+      (r && r.fin ? ' <span class="done">' + (r.fin === "gana" ? "✓" : "✗") + "</span>" : "") + "</span></button>";
+  }).join("");
+  $("niveles").querySelectorAll(".board-chip").forEach(b => b.onclick = () => { if (b.dataset.n === NV) return; guardar("oculta-nivel", b.dataset.n); abrir(F, b.dataset.n); });
+}
+function tabs(v) {}
+
+function pintar() {
+  const s = sol(), jugando = !J.fin;
+  document.documentElement.style.setProperty("--n", L);
+  pintarNiveles();
+  /* Huecos del expediente */
+  const sabidas = Array(L).fill(null);
+  J.intentos.forEach(g => marcar(g, s).forEach((m, i) => { if (m === 2) sabidas[i] = s[i]; }));
+  $("huecos").innerHTML = sabidas.map((l, i) => J.fin ? '<div class="hueco lleno">' + s[i] + "</div>" :
+    l ? '<div class="hueco lleno">' + l + "</div>" : '<div class="hueco" aria-label="hueco vacío"></div>').join("");
+  /* Sospecha */
+  $("zona").hidden = !jugando;
+  pintarSospecha();
+  /* Lupas */
+  const quedan = INTENTOS - J.intentos.length;
+  $("intentos").innerHTML = jugando ? Array.from({ length: INTENTOS }, (_, i) => ICO.lupa.replace("<svg", '<svg class="' + (i < J.intentos.length ? "gastada" : "") + '"')).join("") +
+    '<span>' + (quedan === 1 ? "Te queda 1 intento" : "Te quedan " + quedan + " intentos") + "</span>" : "";
+  /* Notas de cada intento */
+  $("notas").innerHTML = J.intentos.map((g, i) => {
+    const m = marcar(g, s), c = ["no","otro","si"];
+    return '<div class="nota"><b>' + (i + 1) + '</b><div class="nota-l">' + [...g].map((l, k) => '<span class="m ' + c[m[k]] + '">' + l + "</span>").join("") + "</div></div>";
+  }).join("");
+  $("leyenda").hidden = !J.intentos.length;
+  /* Teclado */
+  $("teclado").hidden = !jugando;
+  if (jugando) teclado();
+  /* Final */
+  $("final").hidden = !J.fin;
+  if (J.fin) final();
+}
+function pintarSospecha() {
+  const libre = P && !J.fin;
+  $("sospecha").innerHTML = casillas().map(i => '<span data-i="' + i + '" class="' + (escrito[i] ? "esc" : "") + (libre && i === cur ? " cur" : "") + '">' + (escrito[i] || "") + "</span>").join("");
+}
+function limpiar() { escrito = Array(L).fill(""); cur = 0; }
+/* Tocar una casilla para escribir en ella */
+$("sospecha").addEventListener("click", e => { const c = e.target.closest("[data-i]"); if (c && P && !J.fin) { cur = +c.dataset.i; pintarSospecha(); } });
+function siguiente(desde) {
+  for (let k = 1; k <= L; k++) { const i = (desde + k) % L; if (!escrito[i]) return i; }
+  return Math.min(desde + 1, L - 1);
+}
+
+function teclado() {
+  const est = {}, s = sol();
+  J.intentos.forEach(g => marcar(g, s).forEach((m, i) => { est[g[i]] = Math.max(est[g[i]] ?? -1, m); }));
+  const c = ["no","otro","si"];
+  const filas = ["QWERTYUIOP", "ASDFGHJKLÑ", "<ZXCVBNM>"];
+  $("teclado").innerHTML = filas.map(f => '<div class="fila">' + [...f].map(l => {
+    if (l === "<") return '<button class="k ancha borrar" type="button" data-k="borrar" aria-label="Borrar">' + ICO.borrar + "</button>";
+    if (l === ">") return '<button class="k ancha probar" type="button" data-k="probar">Probar</button>';
+    return '<button class="k ' + (est[l] != null ? c[est[l]] : "") + '" type="button" data-k="' + l + '">' + l + "</button>";
+  }).join("") + "</div>").join("");
+}
+$("teclado").addEventListener("click", e => { const b = e.target.closest(".k"); if (b) tecla(b.dataset.k); });
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || $("v-juego").hidden || !$("ayuda").hidden) return;
+  if (e.key === "Enter") { tecla("probar"); e.preventDefault(); }
+  else if (e.key === "Backspace") tecla("borrar");
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") { if (P && !J.fin) { cur = Math.max(0, Math.min(L - 1, cur + (e.key === "ArrowLeft" ? -1 : 1))); pintarSospecha(); } }
+  else if (/^[a-zñ]$/i.test(e.key)) tecla(e.key.toUpperCase());
+});
+
+function tecla(k) {
+  if (!P || J.fin) return;
+  if (k === "borrar") {
+    if (!escrito[cur] && cur > 0) cur--;
+    escrito[cur] = "";
+  }
+  else if (k === "probar") return probar();
+  else { escrito[cur] = k; cur = siguiente(cur); }
+  pintarSospecha();
+}
+
+function no(texto) {
+  decir(texto, "tiembla");
+  const s = $("sospecha"); s.classList.remove("no"); void s.offsetWidth; s.classList.add("no");
+}
+
+function probar() {
+  const w = escrito.join("");
+  if (w.length < L) { cur = escrito.findIndex(x => !x); pintarSospecha(); return no("Faltan letras: tiene que tener " + L + "."); }
+  if (!VALIDAS.has(sinEnie(w))) return no("Esa palabra no la tengo en mi diccionario.");
+  if (J.intentos.includes(w)) return no("Esa ya la has probado.");
+  const s = sol(), g = w;
+  J.intentos.push(g); limpiar();
+  const m = marcar(g, s), aciertos = m.filter(x => x === 2).length, otros = m.filter(x => x === 1).length;
+  if (g === s) { J.fin = "gana"; decir("¡Caso resuelto!", "salta"); }
+  else if (J.intentos.length >= INTENTOS) { J.fin = "pierde"; decir("Esta vez se nos ha escapado.", "tiembla"); }
+  else if (aciertos >= L - 2) decir("¡Caliente, caliente! Ya casi la tienes.", "salta");
+  else if (aciertos) decir(aciertos === 1 ? "Una letra en su sitio. ¡Va saliendo!" : aciertos + " letras en su sitio. ¡Bien!");
+  else if (otros) decir("Hay letras buenas, pero en otro sitio.");
+  else decir("Nada por aquí. Descartamos esas letras.");
+  guardar(clave(F, NV), J);
+  if (J.fin) { const d = leer("oculta-dias", []); if (!d.includes(F)) { d.push(F); d.sort(); guardar("oculta-dias", d); } }
+  pintar();
+  requestAnimationFrame(() => (J.fin ? $("final") : $("teclado")).scrollIntoView({ block: "end", behavior: "smooth" }));
+}
+
+function decir(t, gesto) {
+  $("msg").textContent = t;
+  const img = $("tito");
+  img.src = "../../mascota/" + (gesto === "salta" ? (J && J.fin === "gana" ? "celebra" : "contento") : gesto === "tiembla" ? "fallo" : "mira") + ".webp";
+  img.className = ""; void img.offsetWidth; if (gesto) img.className = gesto;
+}
+
+function final() {
+  const N = nivelDe(NV), gana = J.fin === "gana";
+  const otro = NIVELES.find(n => n.id !== NV && !(partida(F, n.id) || {}).fin);
+  $("final").innerHTML =
+    '<img src="../../mascota/' + (gana ? "celebra" : "cae-lupa") + '.webp" alt="">' +
+    "<h2>" + (gana ? "¡Caso resuelto!" : "Caso sin resolver") + "</h2>" +
+    '<div class="palabra">' + P + "</div>" +
+    "<p>" + (gana ? "Lo has descubierto en " + J.intentos.length + " de " + INTENTOS + " intentos · " + N.nombre : "Era esta palabra. ¡Mañana hay otra!") + "</p>" +
+    '<div class="botones"><button class="btn verde" type="button" id="f-comp">Compartir</button>' +
+    (otro ? '<button class="btn" type="button" id="f-sig">' + ICO[otro.id] + "Probar " + otro.nombre + "</button>" : "") +
+    '<button class="btn" type="button" id="f-cal">Otros días</button></div>';
+  $("f-comp").onclick = compartir;
+  if (otro) $("f-sig").onclick = () => { guardar("oculta-nivel", otro.id); abrir(F, otro.id); scrollTo({ top: 0, behavior: "smooth" }); };
+  $("f-cal").onclick = () => verCal();
+}
+
+const ENLACE = "https://enlaza.pages.dev";
+function compartir() {
+  const N = nivelDe(NV);
+  const texto = "Palabra oculta · " + fechaLarga(F).replace(/^\S+ /, "") + " · " + N.nombre + " (" + L + " letras)\n" +
+    (J.fin === "gana" ? "Caso resuelto en " + J.intentos.length + " de " + INTENTOS + " intentos" : "Esta vez se me escapó") + "\n" + ENLACE;
+  if (navigator.share) navigator.share({ text: texto }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => aviso("Resultado copiado. ¡Pégalo donde quieras!"), () => aviso("No se ha podido copiar"));
+}
+let tAviso;
+function aviso(t) { $("aviso").textContent = t; $("aviso").hidden = false; clearTimeout(tAviso); tAviso = setTimeout(() => $("aviso").hidden = true, 2600); }
+
+/* ===== Calendario: cada día enseña la medalla de cada nivel resuelto ===== */
+let mes = null;
+function verCal() {
+  $("v-juego").hidden = true; $("v-cal").hidden = false; $("niveles").hidden = true; tabs("cal");
+  if (!mes) mes = (F || HOY).slice(0, 7);
+  const [y, m] = mes.split("-").map(Number);
+  $("c-tit").textContent = MESES[m - 1] + " " + y;
+  const g = $("c-grid"); g.innerHTML = ["L","M","X","J","V","S","D"].map(d => '<div class="dow">' + d + "</div>").join("");
+  const off = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, dias = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  g.insertAdjacentHTML("beforeend", "<div></div>".repeat(off));
+  for (let d = 1; d <= dias; d++) {
+    const f = mes + "-" + String(d).padStart(2, "0"), rs = NIVELES.map(n => partida(f, n.id));
+    const b = document.createElement("button"); b.type = "button"; b.className = "dia";
+    b.innerHTML = "<span>" + d + '</span><span class="meds">' + NIVELES.map((n, i) => rs[i] && rs[i].fin === "gana" ? ICO[n.id] : "").join("") + "</span>";
+    if (!diaDe(f) || f > HOY) b.disabled = true;
+    else {
+      const ganadas = rs.filter(r => r && r.fin === "gana").length, tocadas = rs.filter(r => r && (r.fin || r.intentos.length)).length;
+      if (ganadas) b.classList.add("gana");
+      else if (rs.some(r => r && r.fin)) b.classList.add("pierde");
+      else if (tocadas) b.classList.add("medias");
+      b.setAttribute("aria-label", fechaLarga(f) + ", " + ganadas + " de 3 resueltas");
+      b.onclick = () => abrir(f);
+    }
+    if (f === HOY) b.classList.add("hoy");
+    g.appendChild(b);
+  }
+  const meses = [...new Set(LISTA.map(p => p.date.slice(0, 7)))];
+  $("c-ant").disabled = !meses.some(x => x < mes);
+  $("c-sig").disabled = !meses.some(x => x > mes);
+  /* Racha: días seguidos con al menos una palabra resuelta (si hoy aún no, cuenta hasta ayer) */
+  const ganoDia = f => NIVELES.some(n => (partida(f, n.id) || {}).fin === "gana");
+  let racha = 0;
+  for (const p of [...LISTA].reverse()) { if (ganoDia(p.date)) racha++; else if (p.date === HOY) continue; else break; }
+  const resueltas = LISTA.reduce((t, p) => t + NIVELES.filter(n => (partida(p.date, n.id) || {}).fin === "gana").length, 0);
+  $("racha").textContent = "Racha: " + racha + (racha === 1 ? " día" : " días") + " · Palabras resueltas: " + resueltas;
+}
+const moverMes = n => { const [y, m] = mes.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); mes = d.toISOString().slice(0, 7); verCal(); };
+$("c-ant").onclick = () => moverMes(-1);
+$("c-sig").onclick = () => moverMes(1);
+$("c-hoy").onclick = () => abrir(HOY);
+$("cab-cal").onclick = () => { mes = null; verCal(); };
+
+/* ===== Ayuda ===== */
+const ayuda = v => { $("ayuda").hidden = !v; if (!v) guardar("oculta-ayuda-vista", true); };
+$("cab-ayuda").onclick = () => ayuda(true);
+$("ay-ok").onclick = () => ayuda(false);
+$("ayuda").onclick = e => { if (e.target === $("ayuda")) ayuda(false); };
+
+/* ===== Arranque ===== */
+(async () => {
+  await cargar();
+  $("cargando").hidden = true;
+  const pedida = new URLSearchParams(location.search).get("fecha");
+  abrir(pedida && diaDe(pedida) ? pedida : HOY);
+  if (!leer("oculta-ayuda-vista", false)) ayuda(true);
+})();
+</script>
+<script src="../tito-toca.js"></script>
+<script>
+/* Tocar a Tito: cómo vas, sin desvelar la palabra. Cada frase tiene varias formas de decirse. */
+titoToca("#tito", () => {
+  if (!P) return [["Hoy aún no hay palabra. ¡Vuelve mañana!"]];
+  if (J.fin) return [[J.fin === "gana" ? ["Caso resuelto. Mañana hay otra palabra.", "¡La pillaste! Mañana te espero con otra."] : ["Mañana hay otra palabra. ¡Seguro que esa sale!", "Esta se escapó. Mañana la cazamos."], J.fin === "gana" ? "feliz-salta" : "sudor"], [["Puedes jugar otros niveles o días anteriores en el calendario.", "¿Otro nivel? Arriba puedes cambiarlo."]]];
+  const N = titoToca.num, puestas = escrito.filter(Boolean).length, quedan = INTENTOS - J.intentos.length, falta = L - puestas;
+  const s = sol(), est = {}, sitio = new Set();
+  J.intentos.forEach(g => marcar(g, s).forEach((m, i) => { est[g[i]] = Math.max(est[g[i]] ?? -1, m); if (m === 2) sitio.add(i); }));
+  const fuera = Object.values(est).filter(v => v === 0).length, otras = Object.keys(est).filter(l => est[l] === 1).length;
+  const Ff = falta === 1 ? "Te falta una letra" : "Te faltan " + N(falta) + " letras";
+  const f = [];
+  if (falta) f.push([[Ff + " para poder probar. Hoy la palabra es de " + N(L) + ".", Ff + ". Recuerda: son " + N(L) + " letras.", "Llevas " + N(puestas) + " de " + N(L) + " letras. " + Ff + "."], "cuenta-dedos"]);
+  else f.push([["Ya tienes las " + N(L) + " letras. Si te convence, pulsa Probar.", "Palabra completa. ¿Probamos?", "Ya están todas. Pulsa Probar cuando lo veas claro."]]);
+  f.push(quedan === 1 ? [["Es tu último intento: piénsalo con calma.", "Último intento. Sin prisa, que no hay reloj."], "cruza-dedos"] : [["Te quedan " + N(quedan) + " intentos.", "Aún tienes " + N(quedan) + " intentos. Hay margen.", "Quedan " + N(quedan) + " intentos. Vamos bien."]]);
+  if (J.intentos.length) {
+    f.push([sitio.size ? [(sitio.size === 1 ? "Ya tienes una letra en su sitio." : "Ya tienes " + N(sitio.size) + " letras en su sitio.") + " Déjalas donde están.", "Las verdes ya están bien colocadas: no las muevas."] : ["Aún no tienes ninguna letra en su sitio. Prueba con otras vocales.", "Ninguna en su sitio todavía. Cambia de vocales."]]);
+    if (otras) f.push([[otras === 1 ? "Hay una letra buena que aún no está en su sitio. Prueba a moverla." : "Hay " + N(otras) + " letras buenas que aún no están en su sitio. Prueba a moverlas.", "Las amarillas están en la palabra, pero en otro hueco."]]);
+    if (fuera) f.push([["Ya has descartado " + N(fuera) + (fuera === 1 ? " letra" : " letras") + ": salen apagadas en el teclado.", "Mira el teclado: las apagadas ya no sirven."]]);
+  } else f.push([["Empieza con una palabra con muchas vocales distintas: así descartas más.", "Para empezar, una palabra con letras muy comunes ayuda mucho."]]);
+  f.push([["Una letra puede repetirse dentro de la palabra.", "Ojo: alguna letra podría salir dos veces."]], [["Las tildes no cuentan.", "No te preocupes por las tildes: no cuentan."]], [["Piensa en terminaciones típicas, como -ar, -os o -ción.", "Prueba a pensar cómo suele acabar una palabra de " + N(L) + " letras."]]);
+  return f;
+}, t => decir(t));
+</script>
+</body></html>

@@ -1,0 +1,549 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3648CB">
+<title>Gimnasio de Tito</title>
+<link rel="icon" href="../../iconos/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#F7F7FB;--surface:#FFFFFF;--tile:#FFFFFF;--tile-edge:#DCDDEA;--ink:#1C2031;--muted:#5E6880;
+  --accent:#3648CB;--accent-ink:#FFFFFF;--soft-bg:#E8EBFC;--soft-edge:#B9C2F2;--play:#1F9D61;--play-dark:#157548;
+  --ok:#8DD8B6;--amarillo:#F2D16B;--naranja:#F6BE6E;--mal:#F29A8C;--g-ink:#1B2232;--casco:#2F5D3A;--hierro:#8C8F9C;
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--amarillo:#D9B84E;--naranja:#D9A04E;--mal:#D9786B;--g-ink:#10131A;--casco:#7FBF8E;--hierro:#6B7086;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--amarillo:#D9B84E;--naranja:#D9A04E;--mal:#D9786B;--g-ink:#10131A;--casco:#7FBF8E;--hierro:#6B7086;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));
+  -webkit-tap-highlight-color:transparent}
+.app{max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.volver{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:48px;padding:0 16px 0 12px;margin-left:-4px;border-radius:999px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 1.05rem var(--font-body);text-decoration:none;white-space:nowrap}
+.volver svg{width:22px;height:22px;flex:none}
+.volver:active{transform:translateY(1px)}
+h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text-align:center;letter-spacing:-.01em}
+.hueco{width:70px}
+/* Cómo se juega: pantalla completa, Tito explica y debajo un vídeo */
+.ayuda{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ayuda-caja{width:100%;max-width:640px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column}
+.ayuda-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ayuda-top h2{margin:0;font:800 1.3rem var(--font-display)}
+.ayuda-x{border:0;background:transparent;color:var(--muted);width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.ayuda-x svg{width:22px;height:22px}
+.ayuda-slide{flex:1;min-height:0;display:flex;flex-direction:column}
+.ayuda-tito{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;min-height:6.4em}
+.ayuda-tito img{width:clamp(70px,18vw,104px);height:auto;flex:none;transform-origin:50% 100%}
+.ayuda-tito.vivo img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-respira 3.2s ease-in-out 1.8s infinite}
+.ayuda-tito.vivo[data-g="saluda"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,tito-saluda .5s ease-in-out .55s 3,masc-respira 3.2s ease-in-out 2.1s infinite}
+.ayuda-tito.vivo[data-g="salta"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-salta .6s ease-in-out .55s 3,masc-respira 3.2s ease-in-out 2.4s infinite}
+.ayuda-tito.vivo[data-g="tiembla"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-tiembla .45s ease-in-out .55s 3,masc-respira 3.2s ease-in-out 2s infinite}
+.ayuda-tito.vivo[data-g="duda"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,tito-duda 1.6s ease-in-out .55s 2,masc-respira 3.2s ease-in-out 3.8s infinite}
+.ayuda-tito.vivo p{animation:tito-burbuja .35s cubic-bezier(.2,1.4,.5,1) .3s backwards}
+.ayuda-tito p{margin:6px 0 0;padding:10px 13px;border-radius:4px 16px 16px 16px;background:var(--soft-bg);border:1.5px solid var(--soft-edge);line-height:1.4;font-size:clamp(.98rem,2.6vw,1.15rem);font-weight:600}
+.ayuda-media{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+.ayuda-media video,.ayuda-media img{display:block;max-width:100%;max-height:100%;width:auto;height:100%;aspect-ratio:var(--ar);object-fit:contain;border-radius:14px;border:1.5px solid var(--tile-edge);background:var(--bg)}
+#ayuda .ayuda-media{container-type:size;width:100%}
+#ayuda .ayuda-media video,#ayuda .ayuda-media img{display:block;width:min(100cqw, 100cqh * var(--arn, .66));height:auto;max-width:100%;max-height:100%;aspect-ratio:var(--ar);object-fit:contain;border-radius:14px;border:1.5px solid var(--tile-edge);background:var(--bg)}
+.ayuda-dots{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.ayuda-dots span{width:9px;height:9px;border-radius:50%;background:var(--tile-edge);transition:background .2s,transform .2s}
+.ayuda-dots span.on{background:var(--accent);transform:scale(1.25)}
+.ayuda-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.ayuda-nav .btn{padding:14px 10px;font-size:1.05rem}
+.ayuda-nav .btn:disabled{visibility:hidden}
+.btn.primario{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.como-link{border:0;background:none;color:var(--accent);cursor:pointer;padding:6px 0 6px 30px;width:70px;display:flex;justify-content:flex-end}
+.como-link svg{width:32px;height:32px}
+@keyframes masc-respira{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(1.02,.98) rotate(-2deg)}50%{transform:scale(.99,1.02) rotate(0)}75%{transform:scale(1.02,.98) rotate(2deg)}}
+@keyframes masc-salta{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-14px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg)}}
+@keyframes masc-tiembla{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-4deg)}40%{transform:translateX(5px) rotate(4deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes tito-entra{from{transform:translateX(-40px) translateY(-10px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tito-saluda{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(9deg)}}
+@keyframes tito-duda{0%,100%{transform:rotate(0)}25%,45%{transform:rotate(-10deg) translateY(-2px)}65%,85%{transform:rotate(8deg)}}
+@keyframes tito-burbuja{from{transform:scale(.6);opacity:0;transform-origin:0 0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ayuda-tito img,.ayuda-tito p{animation:none!important}}
+
+.btn{font:800 1rem var(--font-body);border-radius:12px;padding:12px 8px;border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn .i{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px}
+.btn.soft{background:var(--soft-bg);border-color:var(--soft-edge);color:var(--accent)}
+.btn.verde{background:var(--play);border-color:var(--play);color:#fff;box-shadow:0 3px 0 var(--play-dark)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:9}
+/* Gimnasio */
+:root{--t-rojo:#D93636;--t-azul:#2F62D9;--t-verde:#1C8F52;--t-amarillo:#C99200}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t-rojo:#FF6B6B;--t-azul:#6F9BFF;--t-verde:#4CCB86;--t-amarillo:#F2C84B}}
+:root[data-theme="dark"]{--t-rojo:#FF6B6B;--t-azul:#6F9BFF;--t-verde:#4CCB86;--t-amarillo:#F2C84B}
+.ico{width:1.2em;height:1.2em;flex:none;vertical-align:-.25em}
+.tito{display:flex;align-items:flex-start;gap:10px;margin:6px 0 14px}
+.tito img{width:auto;height:clamp(96px,25vw,139px);flex:none;transform-origin:50% 100%;animation:masc-respira 3.2s ease-in-out infinite}
+.tito p{margin:8px 0 0;padding:11px 14px;border-radius:4px 16px 16px 16px;background:var(--soft-bg);border:1.5px solid var(--soft-edge);line-height:1.4;font-weight:700;font-size:1.05rem}
+.tarjeta{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.datos b{display:block;font:800 1.6rem var(--font-display);color:var(--accent)}
+.datos span{font-size:.82rem;font-weight:700;color:var(--muted)}
+.hoy{font-weight:800;text-align:center;margin:0 0 10px}
+.hoy b{color:var(--play)}
+.grande{width:100%;font-size:1.2rem;padding:16px}
+.nota{font-size:.85rem;color:var(--muted);text-align:center;font-weight:700;margin:8px 0 0}
+.tipos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tipos li{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.95rem;background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:12px;padding:9px 10px}
+.tipos li svg{width:24px;height:24px;color:var(--accent);flex:none}
+.tipos li small{display:block;font-weight:700;color:var(--muted);font-size:.78rem}
+
+/* Durante el minuto */
+.marcador{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.reloj{flex:1;height:14px;border-radius:999px;background:var(--soft-bg);border:1.5px solid var(--soft-edge);overflow:hidden}
+.reloj i{display:block;height:100%;width:100%;background:var(--play);border-radius:999px;transform-origin:0 50%;transition:background .3s}
+.reloj.poco i{background:var(--mal)}
+.seg{font:800 1.3rem var(--font-display);min-width:3.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.cont{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--muted);margin:0 0 10px;justify-content:space-between}
+.cont b{color:var(--play);font:800 1.4rem var(--font-display)}
+.etiqueta{display:flex;align-items:center;gap:7px;font-weight:800;color:var(--accent);font-size:.95rem}
+.etiqueta svg{width:22px;height:22px}
+.etiqueta.pide{font-size:1.2rem;color:var(--ink)}
+.pregunta{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:18px;min-height:clamp(130px,22dvh,220px);display:grid;place-items:center;padding:16px;text-align:center;position:relative;margin-bottom:12px}
+.pregunta .q{font:800 clamp(2rem,9vw,3.2rem) var(--font-display);letter-spacing:.01em;line-height:1.1}
+.pregunta .q.palabra{text-transform:uppercase}
+.pregunta .sub{font-weight:700;color:var(--muted);margin:0 0 6px;font-size:1rem}
+.pregunta.bien{border-color:var(--play);box-shadow:0 0 0 4px color-mix(in srgb,var(--play) 25%,transparent)}
+.opciones{display:grid;grid-template-columns:repeat(var(--cols,2),1fr);gap:10px}
+.op{font:800 clamp(1.15rem,4.6vw,1.45rem) var(--font-body);min-height:clamp(58px,9dvh,80px);border-radius:14px;border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);cursor:pointer;padding:8px;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+.op:active{transform:translateY(2px)}
+.op.palabra{text-transform:uppercase;font-size:clamp(1rem,4.2vw,1.3rem)}
+.op .punto{width:20px;height:20px;border-radius:50%;flex:none}
+.op.bien{background:var(--ok);border-color:var(--ok);color:var(--g-ink)}
+.op svg{width:1.4em;height:1.4em}
+.op .fig{width:44px;height:44px}
+.fig{fill:var(--accent);stroke:none}
+.figs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+.figs .fig{width:clamp(30px,9vw,44px);height:clamp(30px,9vw,44px)}
+.figs .interroga{font:800 clamp(1.8rem,8vw,2.6rem) var(--font-display);color:var(--muted);margin-left:4px}
+.flechas{display:flex;justify-content:center;gap:clamp(4px,2vw,12px)}
+.flechas .fl svg{width:clamp(40px,12vw,60px);height:clamp(40px,12vw,60px);stroke-width:2.6}
+.op.flecha{font-size:1.1rem}
+.opciones.rejilla{max-width:min(100%,46dvh);margin:0 auto}
+.rejilla .op{aspect-ratio:1;min-height:0;padding:6px}
+.rejilla .op img{width:72%;height:auto}
+.rejilla .op svg{width:55%;height:55%;color:var(--accent)}
+.op.elegida{background:var(--soft-bg);border-color:var(--soft-edge);color:var(--muted)}
+.pasar{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;font:800 1.05rem var(--font-body);color:var(--accent);background:transparent;border:1.5px dashed var(--soft-edge);border-radius:14px;padding:12px;cursor:pointer;touch-action:manipulation}
+.pasar svg{width:22px;height:22px}
+.cuenta-atras{position:fixed;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent);z-index:15;font:800 8rem var(--font-display);color:var(--accent)}
+.cuenta-atras span{animation:late .9s both}
+@keyframes late{from{transform:scale(1.6);opacity:0}30%{transform:scale(1);opacity:1}to{opacity:.2}}
+
+/* Al terminar */
+.fin{text-align:center}
+.fin img{width:auto;height:118px}
+.fin h2{font:800 1.6rem var(--font-display);margin:4px 0 2px}
+.fin .sub{color:var(--muted);font-weight:700;margin:0 0 10px}
+.desglose{list-style:none;padding:0;margin:8px 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}
+.desglose li{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;padding:7px 9px;border-radius:10px;background:var(--soft-bg)}
+.desglose li svg{width:20px;height:20px;color:var(--accent);flex:none}
+.desglose li b{margin-left:auto}
+.record{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--play);margin:0 0 8px}
+.fin .btn{width:100%;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.tito img,.cuenta-atras span{animation:none!important}}
+</style></head><body>
+<div class="app">
+  <header>
+    <a class="volver" href="../../mapa/" aria-label="Volver al mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa</a>
+    <h1>Gimnasio de Tito</h1>
+    <button class="como-link" id="b-como" type="button" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg></button>
+  </header>
+
+  <section id="inicio">
+    <div class="tito"><img id="tito-inicio" alt="Tito" src="../../mascota/pesa.webp"><p id="msg-inicio"></p></div>
+    <div class="tarjeta">
+      <p class="hoy" id="hoy"></p>
+      <div class="datos">
+        <div><b id="d-mejor">0</b><span>Tu mejor marca</span></div>
+        <div><b id="d-racha">0</b><span>Días seguidos</span></div>
+        <div><b id="d-dias">0</b><span>Días entrenados</span></div>
+      </div>
+    </div>
+    <button class="btn verde grande" id="b-empezar" type="button"></button>
+    <p class="nota" id="nota"></p>
+  </section>
+
+  <section id="juego" hidden>
+    <div class="marcador"><div class="reloj" id="reloj"><i id="barra"></i></div><span class="seg" id="seg">60</span></div>
+    <div class="cont"><span class="etiqueta" id="etiqueta"></span><span>Preguntas <b id="hechas">0</b></span></div>
+    <div class="pregunta" id="pregunta"></div>
+    <div class="opciones" id="opciones"></div>
+    <button class="pasar" id="b-pasar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l7 6-7 6M13 6l7 6-7 6"/></svg>Pasar</button>
+  </section>
+
+  <section class="tarjeta fin" id="fin" hidden></section>
+</div>
+<div class="cuenta-atras" id="atras" hidden></div>
+
+<div class="ayuda" id="ayuda" role="dialog" aria-modal="true" aria-labelledby="ayuda-t" hidden style="--ar:420 / 700"><div class="ayuda-caja">
+  <div class="ayuda-top"><h2 id="ayuda-t">Cómo se juega</h2><button class="ayuda-x" id="ayuda-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ayuda-slide"><div class="ayuda-tito" data-g="saluda"><img src="../../mascota/contento.webp" alt="Tito" width="54" height="68"><p>¡Te doy la bienvenida a mi <b>gimnasio</b>! Aquí se entrena la cabeza: <b>un minuto</b> al día, todas las preguntas que te dé tiempo.</p></div><div class="ayuda-media"><video style="--ar:412 / 544;--arn:0.7574" src="ayuda/gim-jugar.mp4" muted loop playsinline preload="none" poster="ayuda/gim-jugar.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="duda"><img src="../../mascota/mira.webp" alt="Tito" width="54" height="68"><p>Cada día salen seis de estos ejercicios, mezclados. ¡Contesta todas las que puedas!</p></div><ul class="tipos" id="tipos-ayuda"></ul></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="tiembla"><img src="../../mascota/contento.webp" alt="Tito" width="54" height="68"><p>Aquí no se castiga: lo importante es <b>hacer muchas preguntas</b>. Si una se te atasca, toca <b>Pasar</b> y sigue con la siguiente.</p></div><div class="ayuda-media"><video style="--ar:412 / 624;--arn:0.6603" src="ayuda/gim-pasar.mp4" muted loop playsinline preload="none" poster="ayuda/gim-pasar.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="salta"><img src="../../mascota/celebra.webp" alt="Tito" width="54" height="68"><p>Cuenta tu <b>primer intento</b> de cada día, que es igual para todo el mundo. Después puedes seguir entrenando, pero ya no cuenta.</p></div><div class="ayuda-media"><img style="--ar:412 / 572;--arn:0.7203" src="ayuda/gim-fin.webp" alt="" loading="lazy"></div></div>
+  <div class="ayuda-dots" id="ayuda-dots" aria-hidden="true"></div>
+  <div class="ayuda-nav"><button class="btn" id="ayuda-prev" type="button">Atrás</button><button class="btn primario" id="ayuda-next" type="button">Siguiente</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="datos.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MASCOTA = "../../mascota/";
+const titoImg = n => MASCOTA + n + ".webp";
+const D = self.GIMNASIO;
+const DURACION = 60;
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+
+/* Iconos de línea propios (sin emojis) */
+const SVG = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
+const TIPOS = {
+  color:    { nombre: "Colores",     ayuda: "El color de la tinta", ico: SVG('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>') },
+  cuenta:   { nombre: "Cuentas",     ayuda: "Sumas, restas, tablas", ico: SVG('<path d="M4 7h6M7 4v6M14 7h6M5 15l4 4M9 15l-4 4M14 15.5h6M14 18.5h6"/>') },
+  serie:    { nombre: "Patrones",    ayuda: "¿Qué sigue? Números o figuras", ico: SVG('<circle cx="5" cy="12" r="2.5"/><path d="M10 14.5l2.5-5 2.5 5z"/><circle cx="20" cy="12" r="2.5"/>') },
+  memoria:  { nombre: "¿Dónde estaba Tito?", corto: "Memoria", ayuda: "Recuerda la casilla", ico: SVG('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>') },
+  flecha:   { nombre: "La flecha del centro", corto: "Flecha", ayuda: "Mira solo la de en medio", ico: SVG('<path d="M3 12h18M16 7l5 5-5 5"/><path d="M8 7l-5 5"/>') },
+  existe:   { nombre: "¿Existe?",    ayuda: "Palabra real o inventada", ico: SVG('<path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>') },
+  contrario:{ nombre: "Contrarios",  ayuda: "Lo opuesto", ico: SVG('<path d="M4 8h14l-3-3M20 16H6l3 3"/>') },
+  intruso:  { nombre: "El intruso",  ayuda: "¿Cuál sobra?", ico: SVG('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="17.5" r="3.5"/>') }
+};
+const ORDEN = Object.keys(TIPOS);
+const POR_DIA = 6; /* cada día salen 6 de los 8 ejercicios, según la fecha */
+const GRUPO = { frutas: "frutas", animales: "animales", colores: "colores", instrumentos: "instrumentos musicales", "países": "países", oficios: "oficios", muebles: "muebles", deportes: "deportes", ropa: "ropa", cuerpo: "partes del cuerpo", verduras: "verduras", planetas: "planetas", meses: "meses", aves: "aves" };
+const ICO_COMPARTIR = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+const ICO_COPA = SVG('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>');
+
+/* Fecha de hoy en Madrid: el reto del día es igual para todo el mundo */
+const hoy = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+function diaAntes(f) { const d = new Date(f + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
+function semilla(txt) { let h = 1779033703 ^ txt.length; for (const c of txt) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; } return h >>> 0; }
+function azar(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- Los ejercicios (8; cada día salen 6) ---------- */
+let R;
+const MEM = { vistas: 0 };
+const ent = (a, b) => a + Math.floor(R() * (b - a + 1));
+const uno = arr => arr[Math.floor(R() * arr.length)];
+function mezclar(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function conOpciones(buena, malas, extra) { const ops = mezclar([buena, ...malas]); return Object.assign({ ops, buena: ops.indexOf(buena) }, extra); }
+function cercanos(n, k) {
+  const s = new Set(); const pasos = [1, 2, 10, 3, -1, -2, -10, 5, -3];
+  for (const p of mezclar(pasos)) { if (s.size >= k) break; const v = n + p; if (v !== n && v >= 0) s.add(v); }
+  return [...s];
+}
+const COLORES = ["rojo", "azul", "verde", "amarillo"];
+const FORMAS = ["circulo", "triangulo", "cuadrado", "rombo"];
+const FORMA_SVG = { circulo: '<circle cx="12" cy="12" r="8"/>', triangulo: '<path d="M12 3.5l9 16H3z"/>', cuadrado: '<rect x="4.5" y="4.5" width="15" height="15" rx="2"/>', rombo: '<path d="M12 2.5l8.5 9.5-8.5 9.5-8.5-9.5z"/>' };
+const figura = f => '<svg class="fig fig-' + f + '" viewBox="0 0 24 24" aria-label="' + f + '">' + FORMA_SVG[f] + "</svg>";
+const FLECHA = { izq: SVG('<path d="M20 12H4M10 6l-6 6 6 6"/>'), der: SVG('<path d="M4 12h16M14 6l6 6-6 6"/>') };
+const ICO_LUPA = SVG('<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/>');
+const ICO_LLAVE = SVG('<circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3M21 12v2.5"/>');
+/* Dibujos de «¿Dónde estaba Tito?» (además de Tito) */
+const COSAS = {
+  lupa: { ico: ICO_LUPA, nombre: "la lupa" },
+  llave: { ico: ICO_LLAVE, nombre: "la llave" },
+  sombrero: { ico: SVG('<path d="M3 17c3 1.5 15 1.5 18 0"/><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5"/><path d="M6 13h12"/>'), nombre: "el sombrero" },
+  paraguas: { ico: SVG('<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 1-4 0"/>'), nombre: "el paraguas" },
+  reloj: { ico: SVG('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/>'), nombre: "el reloj" },
+  libreta: { ico: SVG('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/>'), nombre: "la libreta" }
+};
+const dibujo = c => c === "tito" ? '<img alt="Tito" src="' + titoImg("mira") + '">' : COSAS[c].ico;
+const GEN = {
+  color() {
+    const palabra = uno(COLORES);
+    const tinta = R() < .25 ? palabra : uno(COLORES.filter(c => c !== palabra));
+    return { sub: "¿De qué color está pintada?", q: '<span class="q palabra" style="color:var(--t-' + tinta + ')">' + palabra + "</span>",
+      ops: COLORES, buena: COLORES.indexOf(tinta), cols: 2, punto: true };
+  },
+  cuenta() {
+    const k = R(); let a, b, op, r;
+    if (k < .4) { a = ent(6, 49); b = ent(3, 29); op = "+"; r = a + b; }
+    else if (k < .7) { a = ent(12, 60); b = ent(3, a - 2); op = "−"; r = a - b; }
+    else { a = ent(2, 9); b = ent(3, 9); op = "×"; r = a * b; }
+    return conOpciones(r, cercanos(r, 2), { sub: "¿Cuánto es?", q: '<span class="q">' + a + " " + op + " " + b + "</span>", cols: 3 });
+  },
+  serie() {
+    if (R() < .5) return GEN.figuras();
+    const k = R(); let s = [];
+    if (k < .45) { const d = ent(2, 9), a = ent(1, 20); s = [0, 1, 2, 3, 4].map(i => a + i * d); }
+    else if (k < .7) { const d = ent(2, 8), a = ent(40, 70); s = [0, 1, 2, 3, 4].map(i => a - i * d); }
+    else if (k < .85) { const a = ent(1, 5); s = [0, 1, 2, 3, 4].map(i => a * 2 ** i); }
+    else { const a = ent(1, 9), d1 = ent(1, 4); s = [a]; for (let i = 1; i < 5; i++) s.push(s[i - 1] + d1 + (i - 1)); }
+    const r = s[4];
+    return conOpciones(r, cercanos(r, 2), { sub: "¿Qué número sigue?", q: '<span class="q">' + s.slice(0, 4).join(" · ") + " · ?</span>", cols: 3 });
+  },
+  figuras() {
+    const unidades = ["AB", "ABB", "AAB", "ABC", "ABCB", "AABB"];
+    const u = uno(unidades), formas = mezclar(FORMAS).slice(0, 3);
+    const largo = ent(6, 7);
+    const seq = Array.from({ length: largo + 1 }, (_, i) => formas[u.charCodeAt(i % u.length) - 65]);
+    const r = seq[largo];
+    const malas = mezclar(FORMAS.filter(f => f !== r)).slice(0, 2);
+    const o = conOpciones(r, malas, { sub: "¿Qué figura sigue?", cols: 3, figura: true });
+    o.q = '<span class="q figs">' + seq.slice(0, largo).map(figura).join("") + '<span class="interroga">?</span></span>';
+    return o;
+  },
+  memoria() {
+    /* Cada vez más dibujos: 4 al principio del minuto y hasta 6 */
+    const n = Math.min(6, 4 + Math.floor((MEM.vistas++) / 2));
+    const casillas = mezclar([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    const cosas = ["tito", ...mezclar(Object.keys(COSAS)).slice(0, n - 1)];
+    const celdas = {}; cosas.forEach((c, k) => celdas[casillas[k]] = c);
+    const pide = R() < .5 ? "tito" : uno(cosas.slice(1));
+    const nombre = pide === "tito" ? "Tito" : COSAS[pide].nombre;
+    return { especial: "memoria", celdas, buena: casillas[cosas.indexOf(pide)], ops: Array(9).fill(""), cols: 3,
+      sub: "Fíjate bien…", pregunta: "¿Dónde estaba " + nombre + "?", q: "", espera: 1300 + n * 100 };
+  },
+  flecha() {
+    const dir = R() < .5 ? "izq" : "der", otra = dir === "izq" ? "der" : "izq";
+    const lados = R() < .7 ? otra : dir;
+    const fila = [lados, lados, dir, lados, lados].map((d, k) => '<span class="fl' + (k === 2 ? " centro" : "") + '">' + FLECHA[d] + "</span>").join("");
+    return { sub: "¿Hacia dónde mira la del centro?", q: '<span class="q flechas">' + fila + "</span>", ops: ["izq", "der"], buena: dir === "izq" ? 0 : 1, cols: 2, esFlecha: true };
+  },
+  existe() {
+    const real = R() < .5, w = uno(real ? D.reales : D.falsas);
+    return { sub: "¿Existe esta palabra?", q: '<span class="q palabra">' + w + "</span>", ops: ["Existe", "Inventada"], buena: real ? 0 : 1, cols: 2 };
+  },
+  contrario() {
+    const par = uno(D.contrarios), lado = R() < .5 ? 0 : 1, w = par[lado], r = par[1 - lado];
+    const otros = mezclar(D.contrarios.filter(p => p !== par)).slice(0, 2).map(p => p[R() < .5 ? 0 : 1]);
+    return conOpciones(r, otros, { sub: "Lo contrario de", q: '<span class="q palabra">' + w + "</span>", cols: 1, palabra: true });
+  },
+  intruso() {
+    const nombres = Object.keys(D.grupos);
+    const g = uno(nombres);
+    const prohibidos = new Set([g, ...D.nunca_juntos.filter(p => p.includes(g)).flat()]);
+    const o = uno(nombres.filter(n => !prohibidos.has(n)));
+    const tres = mezclar(D.grupos[g]).slice(0, 3), intruso = uno(D.grupos[o]);
+    return conOpciones(intruso, tres, { sub: "¿Cuál sobra?", q: "", cols: 2, palabra: true, sinPregunta: true, grupo: GRUPO[g] || g });
+  }
+};
+/* Lista larga de preguntas: nunca dos del mismo tipo seguidas */
+function prepararPreguntas(clave) {
+  R = azar(semilla(clave)); MEM.vistas = 0;
+  const hoyTipos = mezclar(ORDEN).slice(0, POR_DIA);
+  const lista = []; let ant = "";
+  for (let i = 0; i < 90; i++) {
+    const t = uno(hoyTipos.filter(x => x !== ant)); ant = t;
+    lista.push(Object.assign({ tipo: t }, GEN[t]()));
+  }
+  lista.tipos = ORDEN.filter(t => hoyTipos.includes(t));
+  return lista;
+}
+
+/* ---------- Partida ---------- */
+let J = null; // { preguntas, i, hechas, aciertos, pasadas, por, fin, oficial, bloqueo }
+function empezar() {
+  const oficial = !leer("gim-" + hoy(), null);
+  const clave = oficial ? "gimnasio-" + hoy() : "entreno-" + Date.now();
+  J = { preguntas: prepararPreguntas(clave), i: 0, hechas: 0, aciertos: 0, pasadas: 0, por: {}, oficial, bloqueo: false };
+  $("hechas").textContent = 0;
+  J.preguntas.tipos.forEach(t => J.por[t] = [0, 0]);
+  $("inicio").hidden = true; $("fin").hidden = true;
+  cuentaAtras(3, () => {
+    $("juego").hidden = false;
+    J.fin = performance.now() + DURACION * 1000;
+    pintarPregunta(); tic();
+  });
+}
+function cuentaAtras(n, hecho) {
+  const el = $("atras"); el.hidden = false;
+  const paso = k => { if (!k) { el.hidden = true; hecho(); return; } el.innerHTML = "<span>" + k + "</span>"; setTimeout(() => paso(k - 1), 750); };
+  paso(n);
+}
+function tic() {
+  if (!J || !J.fin) return;
+  const queda = Math.max(0, J.fin - performance.now());
+  $("barra").style.transform = "scaleX(" + queda / (DURACION * 1000) + ")";
+  $("seg").textContent = Math.ceil(queda / 1000);
+  $("reloj").classList.toggle("poco", queda < 10000);
+  if (queda <= 0) { terminar(); return; }
+  requestAnimationFrame(tic);
+}
+function pintarPregunta() {
+  const p = J.preguntas[J.i % J.preguntas.length], T = TIPOS[p.tipo];
+  $("etiqueta").innerHTML = T.ico + T.nombre; $("etiqueta").classList.remove("pide");
+  const caja = $("pregunta"); caja.className = "pregunta";
+  caja.innerHTML = '<div><p class="sub">' + p.sub + "</p>" + p.q + "</div>";
+  caja.hidden = !!p.sinPregunta || p.especial === "memoria";
+  if (p.sinPregunta) $("etiqueta").innerHTML += " · " + p.sub;
+  if (p.especial === "memoria") $("etiqueta").innerHTML = T.ico + p.sub;
+  const ops = $("opciones"); ops.innerHTML = ""; ops.style.setProperty("--cols", p.cols);
+  ops.classList.toggle("rejilla", p.especial === "memoria");
+  p.ops.forEach((o, k) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "op" + (p.palabra ? " palabra" : "");
+    if (p.punto) b.innerHTML = '<span class="punto" style="background:var(--t-' + o + ')"></span>' + o[0].toUpperCase() + o.slice(1);
+    else if (p.figura) { b.innerHTML = figura(o); b.setAttribute("aria-label", o); }
+    else if (p.esFlecha) { b.innerHTML = FLECHA[o] + (o === "izq" ? "Izquierda" : "Derecha"); b.classList.add("flecha"); }
+    else if (p.especial === "memoria") {
+      const c = p.celdas[k];
+      if (c) b.innerHTML = dibujo(c);
+      b.setAttribute("aria-label", "Casilla " + (k + 1));
+    }
+    else b.textContent = o;
+    if (p.sinPregunta) b.style.minHeight = "clamp(80px,14dvh,120px)";
+    b.onclick = () => responder(k, b);
+    ops.appendChild(b);
+  });
+  if (p.especial === "memoria") {
+    /* Se ve un momento y se esconde; mientras tanto no se puede tocar */
+    J.bloqueo = true; J.mostrando = true; const n = J.i;
+    setTimeout(() => {
+      if (!J || !J.fin || J.i !== n) return;
+      [...ops.children].forEach(b => b.innerHTML = "");
+      $("etiqueta").innerHTML = T.ico + p.pregunta; $("etiqueta").classList.add("pide");
+      J.bloqueo = false; J.mostrando = false;
+    }, p.espera);
+  }
+}
+function responder(k, boton) {
+  if (!J || J.bloqueo || !J.fin) return;
+  const p = J.preguntas[J.i % J.preguntas.length], bien = k === p.buena;
+  J.hechas++; J.por[p.tipo][1]++;
+  if (bien) { J.aciertos++; J.por[p.tipo][0]++; boton.classList.add("bien"); $("pregunta").classList.add("bien"); }
+  else { boton.classList.add("elegida"); $("opciones").children[p.buena].classList.add("bien"); } /* sin castigo: solo se enseña la buena */
+  $("hechas").textContent = J.hechas;
+  if (p.especial === "memoria") { /* enseña dónde estaban las cosas */
+    [...$("opciones").children].forEach((b, k) => { const c = p.celdas[k]; if (c) b.innerHTML = dibujo(c); });
+  }
+  if (p.grupo) { $("etiqueta").innerHTML = TIPOS.intruso.ico + "Las otras tres: " + p.grupo; seguir(900); return; }
+  seguir(bien ? 220 : (p.especial === "memoria" ? 700 : 450));
+}
+function pasar() {
+  if (!J || !J.fin || (J.bloqueo && !J.mostrando)) return; /* se puede pasar mientras se enseña la cuadrícula */
+  J.mostrando = false;
+  J.pasadas++; seguir(0);
+}
+function seguir(ms) {
+  J.bloqueo = true;
+  setTimeout(() => { if (!J || !J.fin) return; J.bloqueo = false; J.i++; pintarPregunta(); }, ms);
+}
+$("b-pasar").onclick = pasar;
+/* La marca es cuántas preguntas se contestan en el minuto (las pasadas no suman) */
+function terminar() {
+  const r = { h: J.hechas, a: J.aciertos, p: J.pasadas, por: J.por };
+  J.fin = 0;
+  const mejorAntes = leer("gim-mejor", 0);
+  if (J.oficial) {
+    guardar("gim-" + hoy(), r);
+    const dias = leer("gim-dias", []); if (!dias.includes(hoy())) dias.push(hoy()); guardar("gim-dias", dias);
+  }
+  if (J.oficial && r.h > mejorAntes) guardar("gim-mejor", r.h);
+  $("juego").hidden = true;
+  pintarFin(r, J.oficial, J.oficial && r.h > mejorAntes && mejorAntes > 0);
+}
+
+/* ---------- Pantallas ---------- */
+function racha() {
+  const dias = new Set(leer("gim-dias", []));
+  let f = dias.has(hoy()) ? hoy() : diaAntes(hoy()), n = 0;
+  while (dias.has(f)) { n++; f = diaAntes(f); }
+  return n;
+}
+function pintarInicio() {
+  const hecho = leer("gim-" + hoy(), null);
+  $("d-mejor").textContent = leer("gim-mejor", 0);
+  $("d-racha").textContent = racha();
+  $("d-dias").textContent = leer("gim-dias", []).length;
+  if (hecho) {
+    $("tito-inicio").src = titoImg("sudor");
+    $("msg-inicio").textContent = "¡Hoy ya has entrenado! Mañana tienes otro reto. Si quieres, puedes seguir practicando.";
+    $("hoy").innerHTML = "Hoy: <b>" + (hecho.h ?? hecho.a) + " preguntas</b>";
+    $("b-empezar").textContent = "Entrenar otra vez";
+    $("nota").textContent = "Este entrenamiento no cuenta para tu marca.";
+  } else {
+    $("tito-inicio").src = titoImg("pesa");
+    $("msg-inicio").textContent = "Un minuto, seis ejercicios mezclados. ¿Cuántas preguntas haces hoy?";
+    $("hoy").textContent = "Reto de hoy sin hacer";
+    $("b-empezar").textContent = "Empezar";
+    $("nota").textContent = "Cuenta el primer intento del día.";
+  }
+  $("inicio").hidden = false;
+}
+function pintarFin(r, oficial, record) {
+  const pose = r.h >= 25 ? "feliz-salta" : r.h >= 12 ? "pesa" : "sudor";
+  const titulo = r.h >= 30 ? "¡En plena forma!" : r.h >= 20 ? "¡Muy buen entreno!" : r.h >= 10 ? "¡Bien sudado!" : "¡Mañana, más!";
+  const extra = [r.a + (r.a === 1 ? " acertada" : " acertadas")];
+  if (r.p) extra.push(r.p + (r.p === 1 ? " pasada" : " pasadas"));
+  if (!oficial) extra.push("entrenamiento");
+  const el = $("fin"); el.hidden = false;
+  el.innerHTML = '<img alt="Tito" src="' + titoImg(pose) + '">' +
+    "<h2>" + r.h + (r.h === 1 ? " pregunta" : " preguntas") + "</h2>" +
+    '<p class="sub">' + titulo + "</p>" +
+    '<p class="sub">' + extra.join(" · ") + "</p>" +
+    (record ? '<p class="record">' + ICO_COPA + "¡Nueva mejor marca!</p>" : "") +
+    '<ul class="desglose">' + Object.keys(r.por).map(t => "<li>" + TIPOS[t].ico + (TIPOS[t].corto || TIPOS[t].nombre) + "<b>" + r.por[t][1] + "</b></li>").join("") + "</ul>" +
+    (oficial ? '<button class="btn" id="b-compartir" type="button">' + ICO_COMPARTIR + "Compartir</button>" : "") +
+    '<button class="btn soft" id="b-otra" type="button">Entrenar otra vez</button>' +
+    '<button class="btn" id="b-volver" type="button">Volver al gimnasio</button>';
+  if ($("b-compartir")) $("b-compartir").onclick = () => compartir(r);
+  $("b-otra").onclick = empezar;
+  $("b-volver").onclick = () => { el.hidden = true; pintarInicio(); };
+  scrollTo(0, 0);
+}
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+async function compartir(r) {
+  const f = new Date(hoy() + "T12:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" });
+  const texto = "Gimnasio de Tito · " + f + "\n" + r.h + " preguntas en 1 minuto\nEngarza";
+  try { if (navigator.share) { await navigator.share({ text: texto }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(texto); toast("Copiado: pégalo donde quieras"); } catch (e) { toast("No se ha podido copiar"); }
+}
+$("b-empezar").onclick = empezar;
+
+/* ---------- Cómo se juega ---------- */
+$("tipos-ayuda").innerHTML = ORDEN.map(t => "<li>" + TIPOS[t].ico + "<span>" + TIPOS[t].nombre + "<small>" + TIPOS[t].ayuda + "</small></span></li>").join("");
+const AY = { i: 0, slides: [...document.querySelectorAll(".ayuda-slide")] };
+$("ayuda-dots").innerHTML = AY.slides.map(() => "<span></span>").join("");
+function ayudaIr(n) {
+  AY.i = Math.max(0, Math.min(n, AY.slides.length - 1));
+  AY.slides.forEach((sl, k) => { sl.hidden = k !== AY.i; const v = sl.querySelector("video"); if (v) { if (k === AY.i) { v.currentTime = 0; const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause(); } });
+  const t = AY.slides[AY.i].querySelector(".ayuda-tito");
+  if (t) { t.classList.remove("vivo"); void t.offsetWidth; t.classList.add("vivo"); }
+  [...$("ayuda-dots").children].forEach((d, k) => d.classList.toggle("on", k === AY.i));
+  $("ayuda-prev").disabled = AY.i === 0;
+  $("ayuda-next").textContent = AY.i === AY.slides.length - 1 ? "¡A entrenar!" : "Siguiente";
+}
+function ayudaCerrar() { $("ayuda").hidden = true; AY.slides.forEach(sl => { const v = sl.querySelector("video"); if (v) v.pause(); }); guardar("gim-como", 1); }
+function ayuda() { if (J && J.fin) return; $("ayuda").hidden = false; ayudaIr(0); }
+$("b-como").onclick = ayuda;
+$("ayuda-x").onclick = ayudaCerrar;
+$("ayuda-prev").onclick = () => ayudaIr(AY.i - 1);
+$("ayuda-next").onclick = () => AY.i === AY.slides.length - 1 ? ayudaCerrar() : ayudaIr(AY.i + 1);
+document.addEventListener("keydown", e => { if (!$("ayuda").hidden && e.key === "Escape") ayudaCerrar(); });
+(() => { let x0 = null; const box = $("ayuda");
+  box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) ayudaIr(AY.i + (dx < 0 ? 1 : -1)); });
+})();
+
+pintarInicio();
+if (!leer("gim-como", 0)) ayuda();
+</script>
+<script src="../../nav.js" data-actual="mundo"></script>
+<script src="../tito-toca.js"></script>
+<script>
+/* Tocar a Tito en la entrada del gimnasio. Cada frase tiene varias formas de decirse. */
+titoToca("#tito-inicio", () => [
+  [["Tienes un minuto. Contesta todas las que puedas.", "Un minuto, muchas preguntas. ¡A calentar!"], "pesa"],
+  [["Si una no la ves, pulsa Pasar. No resta, pero tampoco suma.", "Pasar no quita puntos: úsalo sin miedo."]],
+  [["Cuenta tu primer intento de cada día. Luego puedes seguir entrenando.", "El primer intento del día es el que vale. Después, a entrenar."]],
+  [["No hay castigo por fallar: lo que importa es hacer muchas.", "Aquí se premia hacer muchas, no acertarlas todas."]]
+], t => { const m = $("msg-inicio"); if (m) m.textContent = t; });
+</script>
+</body></html>

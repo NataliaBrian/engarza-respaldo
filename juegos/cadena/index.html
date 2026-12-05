@@ -1,0 +1,425 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3648CB">
+<title>Cadena</title>
+<link rel="icon" href="../../iconos/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#F7F7FB;--surface:#FFFFFF;--tile:#FFFFFF;--tile-edge:#DCDDEA;--ink:#1C2031;--muted:#5E6880;
+  --accent:#3648CB;--accent-ink:#FFFFFF;--soft-bg:#E8EBFC;--soft-edge:#B9C2F2;--play:#1F9D61;--play-dark:#157548;
+  --ok:#8DD8B6;--amarillo:#F2D16B;--naranja:#F6BE6E;--mal:#F29A8C;--g-ink:#1B2232;--casco:#2F5D3A;--hierro:#8C8F9C;
+  --font-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-body:"Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--amarillo:#D9B84E;--naranja:#D9A04E;--mal:#D9786B;--g-ink:#10131A;--casco:#7FBF8E;--hierro:#6B7086;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141B;--surface:#1A1F2B;--tile:#232A3A;--tile-edge:#333C52;--ink:#E9EDF6;--muted:#A2ABC2;
+  --accent:#7D93FF;--accent-ink:#0E1220;--soft-bg:#232B44;--soft-edge:#3E4A78;--play:#22A86A;--play-dark:#14663F;
+  --ok:#5FB892;--amarillo:#D9B84E;--naranja:#D9A04E;--mal:#D9786B;--g-ink:#10131A;--casco:#7FBF8E;--hierro:#6B7086;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));
+  -webkit-tap-highlight-color:transparent}
+/* El tamaño de las casillas depende de la palabra más larga de la cadena (--n) y de la pantalla */
+.app{max-width:640px;margin:0 auto}
+.cadena{--c:clamp(20px,min(calc((min(100vw,640px) - 64px) / var(--n,7) - 4px),5.4dvh),56px)}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.volver{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:48px;padding:0 16px 0 12px;margin-left:-4px;border-radius:999px;border:1.5px solid var(--soft-edge);background:var(--soft-bg);color:var(--accent);font:800 1.05rem var(--font-body);text-decoration:none;white-space:nowrap}
+.volver svg{width:22px;height:22px;flex:none}
+.volver:active{transform:translateY(1px)}
+h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text-align:center;letter-spacing:-.01em}
+.hueco{width:70px}
+/* Cómo se juega: pantalla completa, Tito explica y debajo un vídeo */
+.ayuda{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.ayuda-caja{width:100%;max-width:640px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column}
+.ayuda-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ayuda-top h2{margin:0;font:800 1.3rem var(--font-display)}
+.ayuda-x{border:0;background:transparent;color:var(--muted);width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.ayuda-x svg{width:22px;height:22px}
+.ayuda-slide{flex:1;min-height:0;display:flex;flex-direction:column}
+.ayuda-tito{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;min-height:6.4em}
+.ayuda-tito img{width:clamp(70px,18vw,104px);height:auto;flex:none;transform-origin:50% 100%}
+.ayuda-tito.vivo img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-respira 3.2s ease-in-out 1.8s infinite}
+.ayuda-tito.vivo[data-g="saluda"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,tito-saluda .5s ease-in-out .55s 3,masc-respira 3.2s ease-in-out 2.1s infinite}
+.ayuda-tito.vivo[data-g="salta"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-salta .6s ease-in-out .55s 3,masc-respira 3.2s ease-in-out 2.4s infinite}
+.ayuda-tito.vivo[data-g="tiembla"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,masc-tiembla .45s ease-in-out .55s 3,masc-respira 3.2s ease-in-out 2s infinite}
+.ayuda-tito.vivo[data-g="duda"] img{animation:tito-entra .5s cubic-bezier(.2,1.4,.5,1) backwards,tito-duda 1.6s ease-in-out .55s 2,masc-respira 3.2s ease-in-out 3.8s infinite}
+.ayuda-tito.vivo p{animation:tito-burbuja .35s cubic-bezier(.2,1.4,.5,1) .3s backwards}
+.ayuda-tito p{margin:6px 0 0;padding:10px 13px;border-radius:4px 16px 16px 16px;background:var(--soft-bg);border:1.5px solid var(--soft-edge);line-height:1.4;font-size:clamp(.98rem,2.6vw,1.15rem);font-weight:600}
+.ayuda-media{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+.ayuda-media video,.ayuda-media img{display:block;max-width:100%;max-height:100%;width:auto;height:100%;aspect-ratio:var(--ar);object-fit:contain;border-radius:14px;border:1.5px solid var(--tile-edge);background:var(--bg)}
+.ayuda-dots{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.ayuda-dots span{width:9px;height:9px;border-radius:50%;background:var(--tile-edge);transition:background .2s,transform .2s}
+.ayuda-dots span.on{background:var(--accent);transform:scale(1.25)}
+.ayuda-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.ayuda-nav .btn{padding:14px 10px;font-size:1.05rem}
+.ayuda-nav .btn:disabled{visibility:hidden}
+.btn.primario{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.como-link{border:0;background:none;color:var(--accent);cursor:pointer;padding:6px 0 6px 30px;width:70px;display:flex;justify-content:flex-end}
+.como-link svg{width:32px;height:32px}
+@keyframes masc-respira{0%,100%{transform:scale(1,1) rotate(0)}25%{transform:scale(1.02,.98) rotate(-2deg)}50%{transform:scale(.99,1.02) rotate(0)}75%{transform:scale(1.02,.98) rotate(2deg)}}
+@keyframes masc-salta{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-14px) rotate(-8deg)}70%{transform:translateY(0) rotate(4deg)}}
+@keyframes masc-tiembla{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-4deg)}40%{transform:translateX(5px) rotate(4deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes tito-entra{from{transform:translateX(-40px) translateY(-10px) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tito-saluda{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}70%{transform:rotate(9deg)}}
+@keyframes tito-duda{0%,100%{transform:rotate(0)}25%,45%{transform:rotate(-10deg) translateY(-2px)}65%,85%{transform:rotate(8deg)}}
+@keyframes tito-burbuja{from{transform:scale(.6);opacity:0;transform-origin:0 0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ayuda-tito img,.ayuda-tito p{animation:none!important}}
+
+.elige{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.elige::-webkit-scrollbar{display:none}
+.chip{flex:none;font:800 .9rem var(--font-body);border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:disabled{cursor:default;color:var(--muted);border-style:dashed;background:transparent}
+.cuenta{font-weight:800;color:var(--muted);font-size:.9rem;margin:0 0 6px;text-align:center}
+.cuenta b{color:var(--accent);font-size:1.05rem}
+.aviso-prueba{font-size:.8rem;color:var(--muted);text-align:center;margin:0 0 8px}
+
+/* La cadena: eslabones de arriba abajo */
+.cadena{display:flex;flex-direction:column;align-items:center}
+.eslabon{display:flex;gap:4px;padding:6px 10px;border-radius:999px;border:2.5px solid var(--hierro);background:var(--surface);cursor:default;font:inherit;color:inherit}
+.eslabon.puede{cursor:pointer;border-style:dashed;border-color:var(--accent)}
+.eslabon.activo{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+.eslabon.dada{background:var(--soft-bg);border-color:var(--soft-edge)}
+.eslabon.hecha{background:var(--ok);border-color:var(--ok)}
+.eslabon.hecha.fallos{background:var(--amarillo);border-color:var(--amarillo)}
+.eslabon.hecha.destapada{background:var(--naranja);border-color:var(--naranja)}
+.casilla{width:var(--c);height:calc(var(--c) * 1.1);border-radius:calc(var(--c) * .2);display:grid;place-items:center;
+  font:800 calc(var(--c) * .55) var(--font-display);text-transform:uppercase;border:1.5px solid var(--tile-edge);background:var(--tile);color:var(--ink)}
+.eslabon.dada .casilla,.eslabon.hecha .casilla{border-color:transparent;background:transparent;color:var(--g-ink)}
+.eslabon.dada .casilla{color:var(--ink)}
+.casilla.vista{background:var(--soft-bg);border-color:var(--soft-edge);color:var(--accent)}
+.casilla.vacia{color:transparent}
+.eslabon.activo .casilla.cursor{border-color:var(--accent);border-width:2.5px}
+.eslabon.mal{animation:temblor .38s}
+@keyframes temblor{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.eslabon.sube{animation:sube .45s both}
+@keyframes sube{from{transform:scale(.85)}60%{transform:scale(1.06)}to{transform:none}}
+.enlace{position:relative;height:clamp(18px,2.6dvh,36px);width:100%;display:flex;justify-content:center;align-items:center}
+.enlace svg{width:18px;height:100%;color:var(--hierro)}
+.enlace .frase{position:absolute;left:calc(50% + 18px);font-size:clamp(.82rem,2.2vw,1rem);font-weight:800;color:var(--casco);white-space:nowrap;animation:aparece .4s both}
+@keyframes aparece{from{opacity:0;transform:translateX(-6px)}}
+
+.tito{display:flex;align-items:center;gap:10px;margin:8px 0;min-height:48px}
+.tito img{width:auto;height:clamp(50px,7dvh,91px);max-width:clamp(60px,9dvh,110px);object-fit:contain;flex:none}
+.tito p{margin:0;background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:14px;padding:9px 12px;font-weight:700;flex:1}
+.tito p.bien{color:var(--play)}.tito p.malo{color:var(--mal)}
+
+.teclado{display:flex;flex-direction:column;gap:6px;user-select:none}
+.teclado div{display:flex;gap:4px;justify-content:center}
+.tecla{flex:1;max-width:58px;height:clamp(40px,5.4dvh,60px);border-radius:8px;border:none;background:var(--soft-bg);color:var(--ink);font:800 clamp(1.1rem,2.6vw,1.35rem) var(--font-body);cursor:pointer;padding:0}
+.tecla.ancha{flex:1.6;max-width:96px;font-size:clamp(.85rem,2vw,1rem)}
+.tecla.ok{background:var(--play);color:#fff}
+.tecla:active{transform:translateY(2px)}
+.tecla svg{width:22px;height:22px;vertical-align:middle}
+.btn{font:800 1rem var(--font-body);border-radius:12px;padding:12px 8px;border:1.5px solid var(--tile-edge);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn .i{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px}
+.btn.soft{background:var(--soft-bg);border-color:var(--soft-edge);color:var(--accent)}
+.btn.verde{background:var(--play);border-color:var(--play);color:#fff;box-shadow:0 3px 0 var(--play-dark)}
+.fin{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:16px;text-align:center;margin-top:12px}
+.fin img{width:70px}
+.fin h2{font:800 1.4rem var(--font-display);margin:4px 0 6px}
+.fin p{margin:4px 0;color:var(--muted);font-weight:700}
+.cuadros{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.cuadros i{width:26px;height:26px;border-radius:6px;background:var(--ok)}.cuadros i.f{background:var(--amarillo)}.cuadros i.d{background:var(--naranja)}
+.fin .num{margin:0;font-size:.85rem}.fin .todas{font-weight:800;color:var(--play)}
+.fin .btn{width:100%;margin-top:8px}
+.como{background:var(--soft-bg);border:1.5px solid var(--soft-edge);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:.95rem}
+.como b{color:var(--accent)}
+.como ol{margin:6px 0 8px;padding-left:20px}.como li{margin:3px 0}
+.como .btn{width:100%;padding:9px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:9}
+</style></head><body>
+<div class="app">
+  <header>
+    <a class="volver" href="../../mapa/" aria-label="Volver al mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa</a>
+    <h1>Cadena</h1>
+    <button class="como-link" id="b-como" type="button" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg></button>
+  </header>
+
+  <p class="cuenta" id="cuenta"></p>
+  <div class="elige" id="elige"></div>
+
+  <div class="cadena" id="cadena" aria-label="Cadena"></div>
+
+  <div id="juego">
+    <div class="tito"><img id="tito" alt="Tito" src="../../mascota/mira.webp"><p id="msg" aria-live="polite"></p></div>
+    <div class="teclado" id="teclado"></div>
+  </div>
+  <div class="fin" id="fin" hidden></div>
+</div>
+<div class="ayuda" id="ayuda" role="dialog" aria-modal="true" aria-labelledby="ayuda-t" hidden style="--ar:420 / 640"><div class="ayuda-caja">
+  <div class="ayuda-top"><h2 id="ayuda-t">Cómo se juega</h2><button class="ayuda-x" id="ayuda-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ayuda-slide"><div class="ayuda-tito" data-g="saluda"><img src="../../mascota/contento.webp" alt="Tito" width="54" height="68"><p>¡Hola! En <b>Cadena</b> cada palabra se engancha con la siguiente: juntas forman una <b>palabra compuesta</b> o una <b>frase hecha</b>.</p></div><div class="ayuda-media"><img src="ayuda/cad-cadena.webp" alt="" loading="lazy"></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="duda"><img src="../../mascota/mira.webp" alt="Tito" width="54" height="68"><p>Ves la primera y la última palabra. Toca un eslabón, arriba o abajo, y escribe la palabra que falta. Ya te doy la primera letra.</p></div><div class="ayuda-media"><video src="ayuda/cad-escribir.mp4" muted loop playsinline preload="none" poster="ayuda/cad-escribir.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="tiembla"><img src="../../mascota/fallo.webp" alt="Tito" width="54" height="68"><p>Si fallas, te destapo <b>una letra más</b>. Si se destapa entera, la cadena sigue y te la cuento como ayudada.</p></div><div class="ayuda-media"><video src="ayuda/cad-fallo.mp4" muted loop playsinline preload="none" poster="ayuda/cad-fallo.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="salta"><img src="../../mascota/celebra.webp" alt="Tito" width="54" height="68"><p>Cuando enganches todas, pasas a la siguiente cadena. ¡A ver cuántas haces!</p></div><div class="ayuda-media"><img src="ayuda/cad-fin.webp" alt="" loading="lazy"></div></div>
+  <div class="ayuda-dots" id="ayuda-dots" aria-hidden="true"></div>
+  <div class="ayuda-nav"><button class="btn" id="ayuda-prev" type="button">Atrás</button><button class="btn primario" id="ayuda-next" type="button">Siguiente</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="datos.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const MASCOTA = "../../mascota/";
+const CADENAS = JSON.parse(decodeURIComponent(escape(atob(self.CADENAS.split("").reverse().join("")))));
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const ICO_BORRAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg>';
+const ICO_ESLABON = '<svg viewBox="0 0 18 30" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="1.5" width="10" height="16" rx="5"/><rect x="4" y="12.5" width="10" height="16" rx="5"/></svg>';
+
+let C, P;            // cadena actual y su progreso
+let elegida = -1;    // eslabón en el que se escribe
+let escrito = [];    // letras escritas por casilla (las vistas no se escriben)
+
+/* P.vistas[i] = cuántas letras se ven desde el principio; P.hecha[i] = 0 no, 1 sí */
+function nuevoProgreso() {
+  const n = C.l.length;
+  return { vistas: C.l.map((l, i) => i === 0 || i === n - 1 ? l.length : 1), hecha: C.l.map((_, i) => i === 0 || i === n - 1 ? 1 : 0),
+    fallos: Array(n).fill(0), destapada: Array(n).fill(0), inicio: Date.now(), fin: 0 };
+}
+const terminada = () => P.hecha.every(Boolean);
+/* Solo se puede escribir junto a una palabra ya descubierta: la primera que falta por arriba y la última por abajo */
+function posibles() {
+  const arriba = P.hecha.indexOf(0), abajo = P.hecha.lastIndexOf(0);
+  return arriba < 0 ? [] : arriba === abajo ? [arriba] : [arriba, abajo];
+}
+
+function abrir(id) {
+  C = CADENAS.find(c => c.id === id) || CADENAS[0];
+  P = leer("cadena-" + C.id, null) || nuevoProgreso();
+  guardar("cadena-ultima", C.id);
+  elegida = posibles()[0] ?? -1;
+  limpiar();
+  decir(terminada() ? "" : "Empieza por arriba o por abajo, como prefieras.", "", "mira");
+  pintarElige(); pintar();
+}
+function limpiar() { escrito = elegida < 0 ? [] : Array(C.l[elegida].length).fill(""); }
+
+/* Van en orden: la hecha desaparece y solo se ven las tres siguientes */
+const esHecha = id => { const p = leer((id => "cadena-" + id)(id), null); return !!p && (p.hecha.every(Boolean)); };
+const pendientes = () => CADENAS.filter(x => !esHecha(x.id));
+const siguienteId = () => (pendientes()[0] || CADENAS[CADENAS.length - 1]).id;
+function pintarElige() {
+  const hechas = CADENAS.length - pendientes().length;
+  $("cuenta").innerHTML = hechas ? "Llevas <b>" + hechas + "</b> " + (hechas === 1 ? "cadena" : "cadenas") : "";
+  $("elige").innerHTML = "";
+  pendientes().slice(0, 3).forEach((x, k) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.textContent = "Cadena nº " + x.id;
+    if (x.id === C.id) b.classList.add("on");
+    if (k === 0) b.onclick = () => abrir(x.id); else { b.disabled = true; b.setAttribute("aria-label", "Cadena nº " + x.id + ", aún cerrada"); }
+    $("elige").appendChild(b);
+  });
+}
+
+function pintar(efecto) {
+  const caja = $("cadena"); caja.innerHTML = "";
+  caja.style.setProperty("--n", Math.max(...C.l.map(x => x.length)) + 1);
+  caja.style.removeProperty("--c");
+  const pos = posibles();
+  C.l.forEach((l, i) => {
+    if (i > 0) {
+      const e = document.createElement("div"); e.className = "enlace"; e.innerHTML = ICO_ESLABON;
+      if (P.hecha[i - 1] && P.hecha[i]) {
+        const f = document.createElement("span"); f.className = "frase";
+        f.textContent = (C.p[i - 1] + C.e[i - 1] + C.p[i]).toLowerCase();
+        if (!(efecto && efecto.i === i || efecto && efecto.i === i - 1)) f.style.animation = "none";
+        e.appendChild(f);
+      }
+      caja.appendChild(e);
+    }
+    const b = document.createElement("button"); b.type = "button"; b.className = "eslabon";
+    const dada = i === 0 || i === C.l.length - 1;
+    if (dada) b.classList.add("dada");
+    else if (P.hecha[i]) { b.classList.add("hecha"); if (P.destapada[i]) b.classList.add("destapada"); else if (P.fallos[i]) b.classList.add("fallos"); }
+    else if (i === elegida) b.classList.add("activo");
+    else if (pos.includes(i)) b.classList.add("puede");
+    if (efecto && efecto.i === i) b.classList.add(efecto.clase);
+    const texto = P.hecha[i] ? [...C.p[i]] : [...l];
+    const primerHueco = escrito.findIndex((x, k) => k >= P.vistas[i] && !x);
+    texto.forEach((letra, k) => {
+      const c = document.createElement("span"); c.className = "casilla";
+      if (P.hecha[i]) c.textContent = letra;
+      else if (k < P.vistas[i]) { c.textContent = letra; c.classList.add("vista"); }
+      else if (i === elegida && escrito[k]) c.textContent = escrito[k];
+      else { c.textContent = "·"; c.classList.add("vacia"); if (i === elegida && k === primerHueco) c.classList.add("cursor"); }
+      b.appendChild(c);
+    });
+    b.setAttribute("aria-label", P.hecha[i] ? C.p[i] : "Palabra de " + l.length + " letras");
+    if (pos.includes(i) && i !== elegida) b.onclick = () => { elegida = i; limpiar(); decir("", "", "mira"); pintar(); };
+    caja.appendChild(b);
+  });
+  $("juego").hidden = terminada();
+  ajustar();
+  if (terminada()) pintarFin(); else $("fin").hidden = true;
+}
+
+/* Que la cadena y el teclado quepan en la pantalla sin bajar: si no cabe, las casillas se encogen */
+function ajustar() {
+  const caja = $("cadena"); if (terminada()) return;
+  for (let k = 0; k < 4; k++) {
+    const sobra = innerHeight - document.documentElement.scrollHeight;
+    if (sobra >= 0) return;
+    const c = parseFloat(getComputedStyle(caja.querySelector(".casilla")).width);
+    const nuevo = Math.max(24, c + sobra / C.l.length / 1.1 - 1);
+    if (nuevo >= c) return;
+    caja.style.setProperty("--c", nuevo + "px");
+  }
+}
+addEventListener("resize", () => { if (C) pintar(); });
+
+function decir(t, clase, pose) {
+  $("msg").textContent = t; $("msg").className = clase || "";
+  if (pose) $("tito").src = MASCOTA + pose + ".webp";
+  $("msg").parentElement.style.visibility = t ? "visible" : "hidden";
+}
+
+function teclear(letra) {
+  if (elegida < 0) return;
+  const k = escrito.findIndex((x, j) => j >= P.vistas[elegida] && !x);
+  if (k < 0) return;
+  escrito[k] = letra; pintar();
+}
+function borrar() {
+  if (elegida < 0) return;
+  for (let k = escrito.length - 1; k >= P.vistas[elegida]; k--) if (escrito[k]) { escrito[k] = ""; break; }
+  pintar();
+}
+function comprobar() {
+  if (elegida < 0) return;
+  const i = elegida, l = C.l[i];
+  const intento = [...l].map((x, k) => k < P.vistas[i] ? x : escrito[k]).join("");
+  if (intento.length < l.length || escrito.slice(P.vistas[i]).some(x => !x)) { decir("Faltan letras.", "", "mira"); return; }
+  if (intento === l) {
+    P.hecha[i] = 1; acabar(i, P.fallos[i] ? "¡Enganchada!" : "¡A la primera!", "bien", P.fallos[i] ? "tira-cadena" : "celebra", "sube");
+    return;
+  }
+  P.fallos[i]++; P.vistas[i]++;
+  if (P.vistas[i] >= l.length) { P.hecha[i] = 1; P.destapada[i] = 1; acabar(i, "Te la destapo entera. ¡Sigue!", "malo", "sudor", "mal"); return; }
+  guardar("cadena-" + C.id, P);
+  escrito = Array(l.length).fill("");
+  decir("No engancha. Te destapo una letra más.", "malo", "fallo");
+  pintar({ i, clase: "mal" });
+}
+function acabar(i, texto, clase, pose, efecto) {
+  if (terminada()) P.fin = Date.now();
+  guardar("cadena-" + C.id, P);
+  elegida = posibles().find(x => Math.abs(x - i) === 1) ?? posibles()[0] ?? -1;
+  limpiar(); decir(texto, clase, pose); pintar({ i, clase: efecto }); pintarElige();
+}
+
+function cuadros(html) {
+  const medio = C.l.map((_, i) => i).slice(1, -1);
+  return medio.map(i => html ? '<i class="' + (P.destapada[i] ? "d" : P.fallos[i] ? "f" : "") + '"></i>' : P.destapada[i] ? "🟧" : P.fallos[i] ? "🟨" : "🟩").join("");
+}
+function pintarFin() {
+  const fallos = P.fallos.reduce((a, b) => a + b, 0);
+  const min = Math.max(1, Math.round(((P.fin || Date.now()) - P.inicio) / 60000));
+  $("fin").hidden = false;
+  const quedan = pendientes();
+  const sig = quedan.length ? '<button class="btn verde" id="b-sig" type="button">Siguiente: cadena nº ' + quedan[0].id + '</button>' : '<p class="todas">¡Has hecho todas! Pronto habrá más.</p>';
+  $("fin").innerHTML = '<img alt="" src="' + MASCOTA + (fallos ? "contento" : "celebra") + '.webp">' +
+    '<p class="num">Cadena nº ' + C.id + "</p><h2>" + (fallos ? "¡Cadena completa!" : "¡Cadena perfecta!") + "</h2>" +
+    '<div class="cuadros">' + cuadros(true) + "</div>" +
+    "<p>" + (fallos ? fallos + (fallos === 1 ? " fallo" : " fallos") : "Sin fallos") + " · " + (min < 60 ? "unos " + min + " min" : "más de 1 h") + "</p>" +
+    '<button class="btn" id="b-compartir" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartir</button>' +
+    sig;
+  $("b-compartir").onclick = compartir;
+  if ($("b-sig")) $("b-sig").onclick = () => { abrir(siguienteId()); scrollTo(0, 0); };
+}
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+async function compartir() {
+  const texto = "Cadena nº " + C.id + "\n" + cuadros(false) + "\nEngarza";
+  try { if (navigator.share) { await navigator.share({ text: texto }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(texto); toast("Copiado: pégalo donde quieras"); } catch (e) { toast("No se ha podido copiar"); }
+}
+
+/* Teclado propio (con Ñ), así no sale el del móvil tapando la cadena */
+(function teclado() {
+  const filas = ["QWERTYUIOP", "ASDFGHJKLÑ", "<ZXCVBNM>"];
+  filas.forEach(f => {
+    const d = document.createElement("div");
+    [...f].forEach(ch => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "tecla";
+      if (ch === "<") { b.classList.add("ancha"); b.innerHTML = ICO_BORRAR; b.setAttribute("aria-label", "Borrar"); b.onclick = borrar; }
+      else if (ch === ">") { b.classList.add("ancha", "ok"); b.textContent = "Probar"; b.onclick = comprobar; }
+      else { b.textContent = ch; b.onclick = () => teclear(ch); }
+      d.appendChild(b);
+    });
+    $("teclado").appendChild(d);
+  });
+})();
+document.addEventListener("keydown", e => {
+  if (!C || terminada() || !$("ayuda").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Backspace") { borrar(); return; }
+  if (e.key === "Enter") { comprobar(); return; }
+  const l = e.key.toUpperCase();
+  if (/^[A-ZÑ]$/.test(l)) teclear(l);
+});
+
+/* Cómo se juega: pantallas con Tito y vídeo. Sale sola la primera vez. */
+const AY = { i: 0, slides: [...document.querySelectorAll(".ayuda-slide")] };
+$("ayuda-dots").innerHTML = AY.slides.map(() => "<span></span>").join("");
+function ayudaIr(n) {
+  AY.i = Math.max(0, Math.min(n, AY.slides.length - 1));
+  AY.slides.forEach((sl, k) => {
+    sl.hidden = k !== AY.i;
+    const v = sl.querySelector("video");
+    if (v) { if (k === AY.i) { v.currentTime = 0; const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause(); }
+  });
+  const t = AY.slides[AY.i].querySelector(".ayuda-tito");
+  if (t) { t.classList.remove("vivo"); void t.offsetWidth; t.classList.add("vivo"); }
+  [...$("ayuda-dots").children].forEach((d, k) => d.classList.toggle("on", k === AY.i));
+  $("ayuda-prev").disabled = AY.i === 0;
+  $("ayuda-next").textContent = AY.i === AY.slides.length - 1 ? "¡A jugar!" : "Siguiente";
+}
+function ayudaCerrar() { $("ayuda").hidden = true; AY.slides.forEach(sl => { const v = sl.querySelector("video"); if (v) v.pause(); }); guardar("cadena-como2", 1); }
+function ayuda() { $("ayuda").hidden = false; ayudaIr(0); }
+$("b-como").onclick = ayuda;
+$("ayuda-x").onclick = ayudaCerrar;
+$("ayuda-prev").onclick = () => ayudaIr(AY.i - 1);
+$("ayuda-next").onclick = () => AY.i === AY.slides.length - 1 ? ayudaCerrar() : ayudaIr(AY.i + 1);
+document.addEventListener("keydown", e => { if (!$("ayuda").hidden && e.key === "Escape") ayudaCerrar(); });
+(() => { let x0 = null; const box = $("ayuda");
+  box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) ayudaIr(AY.i + (dx < 0 ? 1 : -1)); });
+})();
+if (!leer("cadena-como2", 0)) ayuda();
+
+abrir(siguienteId());
+</script>
+<script src="../../nav.js" data-actual="mundo"></script>
+<script src="../tito-toca.js"></script>
+<script>
+/* Tocar a Tito: cómo vas, sin desvelar la palabra. Cada frase tiene varias formas de decirse. */
+titoToca("#tito", () => {
+  if (!C || !P) return null;
+  if (terminada()) return [[["Cadena completa. ¡Bien enganchada!", "¡Todos los eslabones en su sitio!"], "tira-cadena"], [["Pulsa Siguiente para otra cadena.", "¿Otra? Pulsa Siguiente."]]];
+  const N = titoToca.num, f = [];
+  const faltanPal = P.hecha.filter(x => !x).length;
+  if (elegida >= 0) {
+    const vacias = escrito.slice(P.vistas[elegida]).filter(x => !x).length;
+    const Ff = vacias === 1 ? "Te falta una letra" : "Te faltan " + N(vacias) + " letras";
+    f.push(vacias ? [[Ff + " en esta palabra.", Ff + " para terminar este eslabón."], "cuenta-dedos"] : [["Ya está escrita. Pulsa Comprobar.", "Palabra completa. ¿Comprobamos?"]]);
+  }
+  f.push([[faltanPal === 1 ? "Solo te queda una palabra." : "Quedan " + N(faltanPal) + " palabras por enganchar.", faltanPal === 1 ? "¡Último eslabón!" : "Faltan " + N(faltanPal) + " eslabones."]]);
+  f.push([["Cada palabra se engancha con la siguiente: juntas forman una palabra compuesta o una frase hecha.", "Mira la de arriba y la de abajo: la que falta tiene que ir con las dos."]]);
+  if (posibles().length > 1) f.push([["Puedes ir por arriba o por abajo. Si una se resiste, prueba la otra.", "¿Atascado arriba? Prueba por abajo."]]);
+  f.push([["Si fallas, te destapo una letra más. No pasa nada por probar.", "Fallar aquí no es malo: te doy otra letra."]]);
+  return f;
+}, t => decir(t, ""));
+</script>
+</body></html>
