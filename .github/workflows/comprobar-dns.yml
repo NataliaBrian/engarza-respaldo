@@ -9,4 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for s in 1.1.1.1 8.8.8.8; do echo "== $s"; dig +short @$s engarza.es A; dig +short @$s www.engarza.es; dig +short @$s engarza.es NS; done; whois engarza.es | head -20 || true
+          echo "== control"; dig +short google.es A | head -2
+          echo "== registro .es"; dig +norec @a.nic.es engarza.es NS | grep -A4 "AUTHORITY SECTION" || true
+          echo "== hostinger"; dig +short @athena.dns-parking.com engarza.es A; dig +short @athena.dns-parking.com www.engarza.es CNAME
+          echo "== publico"; dig engarza.es A @8.8.8.8 | grep -E "status|^engarza"
+          echo "== web"; curl -sI -m 15 http://engarza.es/ | head -5 || true
