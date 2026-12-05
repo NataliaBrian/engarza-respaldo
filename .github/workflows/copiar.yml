@@ -1,10 +1,11 @@
-name: Copiar tableros
+name: Copiar el juego
 
-# Copia los tableros públicos de Engarza (solo hasta hoy, hora de Madrid) desde
-# https://enlaza.pages.dev/api/tableros a este repositorio, que se publica con GitHub Pages.
-# Si en España bloquean Cloudflare durante el fútbol, el juego lee esta copia.
-# Se lanza justo después de medianoche en Madrid (invierno y verano), un par de veces más
-# por si GitHub se retrasa, y a mano desde la pestaña «Actions».
+# Copia el juego público de Engarza (https://enlaza.pages.dev) a este repositorio,
+# que GitHub Pages sirve en https://engarza.es (fuera de Cloudflare, para que no
+# le afecten los bloqueos de LaLiga durante el fútbol).
+# - Archivos del juego: los de https://enlaza.pages.dev/archivos.txt
+# - Tableros: solo hasta hoy (hora de Madrid), en api/tableros y tableros.json.
+# Se lanza cada hora y justo después de medianoche en Madrid, y a mano desde «Actions».
 on:
   workflow_dispatch:
   push:
@@ -13,9 +14,9 @@ on:
   schedule:
     - cron: "3 22 * * *"
     - cron: "3 23 * * *"
+    - cron: "13 23 * * *"
     - cron: "33 23 * * *"
-    - cron: "3 1 * * *"
-    - cron: "3 6 * * *"
+    - cron: "41 * * * *"
 
 permissions:
   contents: write
@@ -32,25 +33,35 @@ jobs:
       - name: Descargar los tableros públicos
         run: |
           curl -fsS --retry 4 --retry-delay 10 -H "Cache-Control: no-cache" \
-            "https://enlaza.pages.dev/api/tableros?respaldo=$(date +%s)" -o nuevo.json
-          # Solo se guarda si es la respuesta pública (nunca la de prueba) y trae tableros.
-          jq -e '.prueba == false and .revisar == false and (.tableros | length) > 0' nuevo.json > /dev/null
+            "https://enlaza.pages.dev/api/tableros?respaldo=$(date +%s)" -o "$RUNNER_TEMP/nuevo.json"
+          # Solo se guarda si es la respuesta pública (nunca la de prueba) y no trae tableros futuros.
+          jq -e '.prueba == false and .revisar == false and (.tableros | length) > 0' "$RUNNER_TEMP/nuevo.json" > /dev/null
           HOY=$(TZ=Europe/Madrid date +%F)
-          jq -e --arg hoy "$HOY" '[.tableros[].date] | max <= $hoy' nuevo.json > /dev/null
-          jq -c '{prueba: false, revisar: false, respaldo: true, hoy, hasta, tableros}' nuevo.json > tableros.json
-          rm nuevo.json
+          jq -e --arg hoy "$HOY" '[.tableros[].date] | max <= $hoy' "$RUNNER_TEMP/nuevo.json" > /dev/null
+          jq -c '{prueba: false, revisar: false, respaldo: true, hoy, hasta, tableros}' "$RUNNER_TEMP/nuevo.json" > "$RUNNER_TEMP/tableros.json"
+      - name: Descargar el juego
+        run: |
+          B=https://enlaza.pages.dev
+          D="$RUNNER_TEMP/web"; mkdir -p "$D"
+          curl -fsS --retry 4 --retry-delay 10 "$B/archivos.txt?c=$(date +%s)" -o "$RUNNER_TEMP/archivos.txt"
+          grep -q '^index.html$' "$RUNNER_TEMP/archivos.txt"
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in *..*|/*) echo "Ruta rara: $f"; exit 1;; esac
+            mkdir -p "$D/$(dirname "$f")"
+            curl -fsS --retry 4 --retry-delay 5 "$B/$f" -o "$D/$f"
+          done < "$RUNNER_TEMP/archivos.txt"
+          mkdir -p "$D/api"
+          cp "$RUNNER_TEMP/tableros.json" "$D/api/tableros"
+          cp "$RUNNER_TEMP/tableros.json" "$D/tableros.json"
+          # Se cambia todo lo publicado menos lo propio de este repositorio.
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md ! -name CNAME ! -name .nojekyll -exec rm -rf {} +
+          cp -a "$D"/. .
       - name: Guardar si ha cambiado
         run: |
-          if git diff --quiet -- tableros.json && git ls-files --error-unmatch tableros.json >/dev/null 2>&1; then
-            echo "Sin cambios"; exit 0
-          fi
+          git add -A
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tableros.json
-          git commit -m "Tableros hasta $(TZ=Europe/Madrid date +%F)"
+          git commit -m "Copia del juego $(TZ=Europe/Madrid date '+%F %H:%M')"
           git push
-      - name: Comprobar la copia publicada
-        run: |
-          curl -fsSI "https://nataliabrian.github.io/engarza-respaldo/tableros.json" | tee cab.txt
-          grep -qi "access-control-allow-origin: \*" cab.txt
-          curl -fsS "https://nataliabrian.github.io/engarza-respaldo/tableros.json" | jq -e '.prueba == false and (.tableros | length) > 0' > /dev/null

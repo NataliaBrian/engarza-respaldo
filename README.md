@@ -1,7 +1,10 @@
-# Engarza · copia de respaldo
+# Engarza · copia pública del juego
 
-Copia de los tableros públicos de Engarza (solo hasta hoy, hora de Madrid), publicada con GitHub Pages en
-https://nataliabrian.github.io/engarza-respaldo/tableros.json
+Copia del juego público de Engarza, servida con GitHub Pages en **https://engarza.es**
+(fuera de Cloudflare, para que no le afecten los bloqueos de IPs durante el fútbol en España).
 
-Sirve para que el juego siga funcionando cuando en España bloquean las direcciones de Cloudflare durante los partidos de fútbol.
-La copia se actualiza sola cada noche (pestaña «Actions» → «Copiar tableros»). No hay que tocar nada.
+- Se actualiza sola cada hora (pestaña «Actions» → «Copiar el juego»). No hay que tocar nada aquí.
+- El juego se edita en el repositorio privado `NataliaBrian/enlaza` (carpeta `web/`); esta copia
+  lee `https://enlaza.pages.dev/archivos.txt` y baja esos archivos.
+- Los tableros solo llegan hasta hoy (hora de Madrid): `api/tableros` y `tableros.json`.
+- La web de prueba sigue en Cloudflare (prueba.enlaza.pages.dev).
