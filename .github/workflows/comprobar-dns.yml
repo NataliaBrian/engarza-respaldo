@@ -9,4 +9,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for s in 1.1.1.1 8.8.8.8; do echo "== $s"; dig +short @$s engarza.es A; dig +short @$s www.engarza.es; done
+          for s in 1.1.1.1 8.8.8.8; do echo "== $s"; dig +short @$s engarza.es A; dig +short @$s www.engarza.es; dig +short @$s engarza.es NS; done; whois engarza.es | head -20 || true
