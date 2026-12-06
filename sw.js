@@ -7,7 +7,7 @@
    - el juego se abre con la copia guardada en el móvil, y
    - los tableros se piden a la copia de respaldo en GitHub Pages (repositorio
      NataliaBrian/engarza-respaldo), que solo tiene los tableros hasta hoy. */
-const CACHE = "engarza-v66";
+const CACHE = "engarza-v67";
 const BASICOS = ["./", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png"];
 /* Dibujos de Tito y de la ayuda: se guardan si se puede, sin impedir la instalación si alguno falla. */
 const EXTRAS = ["mascota/celebra.webp", "mascota/contento.webp", "mascota/cruzados.webp", "mascota/fallo.webp",

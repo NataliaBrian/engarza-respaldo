@@ -207,7 +207,7 @@ footer a { color: var(--muted); }
 .welcome .big { font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; line-height: 1.1; }
 .welcome span { font-weight: 700; opacity: 0.92; }
 .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-/* Portada: dos tarjetas de juego diario (Engarza Diario y Palabra oculta) y debajo el mapa */
+/* Portada: dos tarjetas de juego diario (Engarza Diario y La palabra oculta de Tito) y debajo el mapa */
 .juego-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; padding: 12px 8px 10px; border-radius: 18px; border: 1.5px solid var(--soft-edge); background: var(--soft-bg); box-shadow: 0 2px 0 var(--soft-edge); color: var(--ink); text-decoration: none; font: inherit; text-align: center; cursor: pointer; }
 .juego-card:active { transform: translateY(2px); box-shadow: none; }
 .juego-card strong { font-family: var(--font-display); font-size: clamp(1.05rem, 4.6vw, 1.3rem); line-height: 1.1; }
@@ -306,6 +306,14 @@ footer a { color: var(--muted); }
   .brand svg { width: 44px; height: 44px; } h1 { font-size: 2.1rem; }
   .btn { padding: 11px 20px; }
 }
+/* Bienvenida de Tito: lo que hay en Engarza (sale la primera vez que se entra) */
+.bv-media { display: flex; justify-content: center; align-items: center; height: min(34vh, 300px); }
+.ayuda-tito.bv { min-height: 6.6em; }
+.bv-media img.dib { display: block; width: auto; max-width: 100%; max-height: min(34vh, 300px); border-radius: 14px; border: 1.5px solid var(--tile-edge); }
+.bv-media .bv-mapa { width: 100%; max-height: 100%; aspect-ratio: 16 / 10; border-radius: 14px; border: 1.5px solid var(--tile-edge); background: url(mapa/mapa.webp) 0 24% / 100% auto no-repeat; }
+.bv-media img.tito { display: block; width: auto; height: 100%; }
+.bv-titulo { margin: 0 0 6px; text-align: center; font-family: var(--font-display); font-size: 1.3rem; color: var(--accent); }
+.ayuda-tito p svg { width: 1.3em; height: 1.3em; vertical-align: -0.3em; color: var(--accent); }
 </style>
 
 <div class="app">
@@ -334,7 +342,7 @@ footer a { color: var(--muted); }
         <small id="home-play-txt">Jugar el tablero de hoy</small>
       </button>
       <a class="juego-card" id="home-oculta" href="juegos/oculta/">
-        <strong>Palabra oculta</strong>
+        <strong>La palabra oculta de Tito</strong>
         <img class="jc-dibujo" src="portada/oculta.webp" alt="" width="600" height="521">
         <small id="home-oculta-txt">Descubre la palabra de hoy</small>
       </a>
@@ -344,7 +352,7 @@ footer a { color: var(--muted); }
       </a>
       <button class="btn soft ico" id="home-cal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="15" r=".6" fill="currentColor"/><circle cx="15.5" cy="15" r=".6" fill="currentColor"/></svg>Calendario</button>
       <button class="btn soft ico" id="home-profile" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/></svg>Perfil</button>
-      <button class="enlace wide" id="home-help" type="button">Cómo se juega</button>
+      <button class="enlace wide" id="home-help" type="button">¿Qué hay en Engarza?</button>
     </div>
   </section>
 
@@ -401,6 +409,19 @@ footer a { color: var(--muted); }
   <div class="ayuda-nav"><button class="btn" id="ayuda-prev" type="button">Atrás</button><button class="btn primary" id="ayuda-next" type="button" autofocus>Siguiente</button></div>
 </dialog>
 
+<dialog class="ayuda" id="bienvenida" aria-labelledby="bv-t">
+  <div class="ayuda-top"><h2 id="bv-t">Te damos la bienvenida</h2><button class="ayuda-x" id="bv-x" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="ayuda-slides" id="bv-slides">
+    <div class="ayuda-slide"><div class="ayuda-tito bv" data-g="saluda"><img src="mascota/contento.webp" alt="Tito" width="54" height="68"><p>¡Hola! Soy <b>Tito</b>, detective de palabras. Te explico en un momento todo lo que puedes jugar aquí.</p></div><h3 class="bv-titulo">Esto es Engarza</h3><div class="bv-media"><img class="tito" src="mascota/saluda.webp" alt="" width="200" height="252"></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito bv" data-g="duda"><img src="mascota/mira.webp" alt="Tito" width="54" height="68"><p>Cada día, un tablero de palabras que esconden <b>grupos</b>. Encuentra qué tienen en común. Hay tres niveles: Normal, Difícil e Infierno.</p></div><h3 class="bv-titulo">Engarza Diario</h3><div class="bv-media"><img class="dib" src="portada/diario.webp" alt="" width="600" height="523" loading="lazy"></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito bv" data-g="duda"><img src="mascota/busca.webp" alt="Tito" width="54" height="68"><p>Cada día escondo una <b>palabra</b>. Tienes 6 intentos para descubrirla y te digo qué letras están y cuáles no.</p></div><h3 class="bv-titulo">La palabra oculta de Tito</h3><div class="bv-media"><img class="dib" src="portada/oculta.webp" alt="" width="600" height="521" loading="lazy"></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito bv" data-g="saluda"><img src="mascota/mapa.webp" alt="Tito" width="54" height="68"><p>Un mapa con <b>barrios</b>, y en cada barrio juegos distintos: escaleras de palabras, cuentas, fichas, casos por resolver… Ve abriendo barrios a tu ritmo.</p></div><h3 class="bv-titulo">El mundo de Tito</h3><div class="bv-media"><span class="bv-mapa" role="img" aria-label="Mapa del mundo de Tito"></span></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito bv" data-g="salta"><img src="mascota/sudor.webp" alt="Tito" width="54" height="68"><p>Un minuto de ejercicios para la cabeza cada día. Lo encuentras arriba del todo en el mapa.</p></div><h3 class="bv-titulo">El Gimnasio de Tito</h3><div class="bv-media"><img class="tito" src="mascota/pesa.webp" alt="" width="200" height="252" loading="lazy"></div></div>
+    <div class="ayuda-slide" hidden><div class="ayuda-tito bv" data-g="salta"><img src="mascota/celebra.webp" alt="Tito" width="54" height="68"><p>En cada juego, toca <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-label="interrogación"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg> y te enseño cómo se juega. Y si te atascas, tócame a mí: te digo cómo vas.</p></div><h3 class="bv-titulo">Cómo se juega</h3><div class="bv-media"><img class="tito" src="mascota/idea.webp" alt="" width="200" height="252" loading="lazy"></div></div>
+  </div>
+  <div class="ayuda-dots" id="bv-dots" aria-hidden="true"></div>
+  <div class="ayuda-nav"><button class="btn" id="bv-prev" type="button">Atrás</button><button class="btn primary" id="bv-next" type="button" autofocus>Siguiente</button></div>
+</dialog>
 <script src="nav.js" data-actual="diario"></script>
 <script>
 /* ===== DATOS =====
@@ -858,7 +879,9 @@ function renderProfile() {
     st.map(x => "<tr><td>" + ICONO[x.l.id] + " " + x.l.name + "</td><td>" + x.jugados + " / " + x.total + "</td><td>" + x.resueltos + "</td><td>" + x.actual + "</td><td>" + x.mejor + "</td><td>" + x.puntos + "</td></tr>").join("");
 }
 
+var listoAyuda = false;  /* se pone a true al acabar de cargar */
 function showView(v) {
+  if (v === "play" && listoAyuda) setTimeout(primeraAyuda, 0);
   esconderMascota(); vigilar();
   /* Portada: cabecera de la marca y sin barra; en el juego: cabecera común y botones a las otras partes */
   $("cab-portada").hidden = v !== "home"; $("cab-engarza").hidden = v === "home";
@@ -1016,7 +1039,7 @@ function felicitacion(d) {
   if ((m === 12 && dia === 31) || (m === 1 && dia === 1)) return "¡Feliz Año Nuevo!";
   return "";
 }
-const AY = { i: 0, slides: [...document.querySelectorAll(".ayuda-slide")] };
+const AY = { i: 0, slides: [...document.querySelectorAll("#ayuda-slides .ayuda-slide")] };
 $("ayuda-dots").innerHTML = AY.slides.map(() => "<span></span>").join("");
 function ayudaIr(n) {
   AY.i = Math.max(0, Math.min(n, AY.slides.length - 1));
@@ -1036,7 +1059,31 @@ function ayudaIr(n) {
 }
 function ayudaCerrar() { clearInterval(AY.ojo); const d = $("ayuda"); AY.slides.forEach(sl => { const v = sl.querySelector("video"); if (v) v.pause(); }); if (d.close) d.close(); else d.removeAttribute("open"); }
 function ayuda() { const d = $("ayuda"); ayudaIr(0); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
-$("home-help").onclick = ayuda;
+/* Bienvenida de Tito: qué hay en Engarza. Sale la primera vez que alguien entra (o con ?bienvenida).
+   El «Cómo se juega» de Engarza Diario sale ahora la primera vez que se abre su tablero. */
+const BV = { i: 0, slides: [...document.querySelectorAll("#bv-slides .ayuda-slide")] };
+$("bv-dots").innerHTML = BV.slides.map(() => "<span></span>").join("");
+function bvIr(n) {
+  BV.i = Math.max(0, Math.min(n, BV.slides.length - 1));
+  BV.slides.forEach((sl, k) => { sl.hidden = k !== BV.i; });
+  const t = BV.slides[BV.i].querySelector(".ayuda-tito");
+  if (t) { t.classList.remove("vivo"); void t.offsetWidth; t.classList.add("vivo"); }
+  [...$("bv-dots").children].forEach((d, k) => d.classList.toggle("on", k === BV.i));
+  $("bv-prev").disabled = BV.i === 0;
+  $("bv-next").textContent = BV.i === BV.slides.length - 1 ? "¡A jugar!" : "Siguiente";
+}
+function bvCerrar() { const d = $("bienvenida"); if (d.close) d.close(); else d.removeAttribute("open"); }
+function bienvenida() { const d = $("bienvenida"); bvIr(0); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); try { localStorage.setItem("engarza-bienvenida", "1"); } catch (e) {} }
+$("bv-x").onclick = bvCerrar;
+$("bv-prev").onclick = () => bvIr(BV.i - 1);
+$("bv-next").onclick = () => BV.i === BV.slides.length - 1 ? bvCerrar() : bvIr(BV.i + 1);
+(() => { let x0 = null; const box = $("bv-slides");
+  box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) bvIr(BV.i + (dx < 0 ? 1 : -1)); });
+})();
+/* «Cómo se juega» de Engarza Diario: la primera vez que se abre su tablero */
+function primeraAyuda() { if (REVISAR || !listoAyuda) return; let vista = false; try { vista = localStorage.getItem("engarza-ayuda") === "1"; localStorage.setItem("engarza-ayuda", "1"); } catch (e) {} if (!vista) ayuda(); }
+$("home-help").onclick = bienvenida;
 $("ayuda-x").onclick = ayudaCerrar;
 $("ayuda").addEventListener("close", () => clearInterval(AY.ojo) || AY.slides.forEach(sl => { const v = sl.querySelector("video"); if (v) v.pause(); }));
 $("ayuda-prev").onclick = () => ayudaIr(AY.i - 1);
@@ -1065,7 +1112,14 @@ if ($("cab-inicio")) {
   $("cab-cal").onclick = () => showView("cal");
   $("cab-ayuda").onclick = () => ayuda();
 }
-if (!REVISAR) { let vista = false; try { vista = localStorage.getItem("engarza-ayuda") === "1"; localStorage.setItem("engarza-ayuda", "1"); } catch (e) {} if (!vista) ayuda(); }
+listoAyuda = true;
+if (!REVISAR) {
+  let ya = false, viejo = false;
+  try { ya = localStorage.getItem("engarza-bienvenida") === "1"; viejo = localStorage.getItem("engarza-ayuda") === "1"; } catch (e) {}
+  const forzar = new URLSearchParams(location.search).has("bienvenida");
+  if (!$("view-play").hidden && !forzar) primeraAyuda();
+  else if (forzar || (!ya && !viejo)) bienvenida();
+}
 { const todas = Object.values(BOARDS).flatMap(b => Object.keys(b)).sort();
   if (PRUEBA) $("pie").textContent = "Versión de prueba" + (API.hasta ? " · tableros hasta el " + longDate(API.hasta).replace(/^\S+ /, "") : "") + " ·"; }
 

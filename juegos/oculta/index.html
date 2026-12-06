@@ -2,13 +2,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3648CB">
-<title>Palabra oculta</title>
+<title>La palabra oculta de Tito</title>
 <link rel="icon" href="../../iconos/icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@500;700;800&display=swap">
 <style>
-/* Palabra oculta: Tito investiga una palabra al día por nivel (Fácil 5 letras, Difícil 6, Infierno 7; 6 intentos).
+/* La palabra oculta de Tito: Tito investiga una palabra al día por nivel (Fácil 5 letras, Difícil 6, Infierno 7; 6 intentos).
    Arriba el expediente con los huecos (se rellenan con las letras que ya están en su sitio),
    debajo la sospecha que se escribe, las notas de cada intento y el teclado.
    Marcas propias de Engarza: ficha azul llena = en su sitio; borde de puntos = está en otro sitio;
@@ -139,7 +139,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body)
 </style>
 </head><body>
 <div class="app">
-  <div id="cab-engarza" data-titulo="Palabra oculta" data-sub="Una palabra nueva cada día" data-cal data-ayuda></div>
+  <div id="cab-engarza" data-titulo="La palabra oculta de Tito" data-sub="Una palabra nueva cada día" data-cal data-ayuda></div>
   <div class="boards" id="niveles" role="group" aria-label="Nivel"></div>
 
   <section id="v-juego" class="app" hidden>
@@ -405,7 +405,7 @@ function final() {
 const ENLACE = "https://engarza.es";
 function compartir() {
   const N = nivelDe(NV);
-  const texto = "Palabra oculta · " + fechaLarga(F).replace(/^\S+ /, "") + " · " + N.nombre + " (" + L + " letras)\n" +
+  const texto = "La palabra oculta de Tito · " + fechaLarga(F).replace(/^\S+ /, "") + " · " + N.nombre + " (" + L + " letras)\n" +
     (J.fin === "gana" ? "Caso resuelto en " + J.intentos.length + " de " + INTENTOS + " intentos" : "Esta vez se me escapó") + "\n" + ENLACE;
   if (navigator.share) navigator.share({ text: texto }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => aviso("Resultado copiado. ¡Pégalo donde quieras!"), () => aviso("No se ha podido copiar"));

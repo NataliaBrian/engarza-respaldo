@@ -1,4 +1,4 @@
-/* Engarza · cabecera y botones de abajo, iguales en Engarza Diario, Palabra oculta y Mundo de Tito
+/* Engarza · cabecera y botones de abajo, iguales en Engarza Diario, La palabra oculta de Tito y Mundo de Tito
    (según el dibujo de Xise).
    Uso: <script src="RUTA/nav.js" data-actual="diario|oculta|mundo|inicio"></script> dentro del body.
    - Cabecera: si la página tiene <div id="cab-engarza" data-titulo="..." data-sub="..." data-cal data-ayuda>,
@@ -17,7 +17,7 @@
   var PARTES = {
     inicio: { txt: "Inicio", href: base, ico: '<svg ' + I + ' stroke-width="2.2"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/></svg>' },
     diario: { txt: "Engarza Diario", href: base + "?jugar", ico: LOGO },
-    oculta: { txt: "Palabra oculta", href: base + "juegos/oculta/", ico: '<svg ' + I + ' stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>' },
+    oculta: { txt: "La palabra oculta de Tito", href: base + "juegos/oculta/", ico: '<svg ' + I + ' stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>' },
     mundo: { txt: "Mundo de Tito", href: base + "mapa/", ico: '<img src="' + base + 'mascota/mapa.webp" alt="">' }
   };
 
