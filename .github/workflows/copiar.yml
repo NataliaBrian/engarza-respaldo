@@ -58,7 +58,7 @@ jobs:
           cp "$RUNNER_TEMP/tableros.json" "$D/api/tableros"
           cp "$RUNNER_TEMP/tableros.json" "$D/tableros.json"
           # Se cambia todo lo publicado menos lo propio de este repositorio.
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md ! -name CNAME ! -name .nojekyll -exec rm -rf {} +
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md ! -name CNAME ! -name .nojekyll ! -name redes -exec rm -rf {} +
           cp -a "$D"/. .
       - name: Guardar si ha cambiado
         run: |
