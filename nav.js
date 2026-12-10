@@ -90,3 +90,29 @@
     el: nav
   };
 })();
+
+/* Contador de visitas SOLO de la web (GoatCounter, sin cookies ni datos personales).
+   Nunca cuenta dentro de la app Android (TWA, abre engarza.es en modo app) ni la de iPhone
+   (Capacitor): decisión de Xise de no cambiar la declaración de datos de Play hasta producción.
+   Tampoco cuenta en las webs de prueba (*.enlaza.pages.dev) ni en el ordenador (localhost). */
+(function () {
+  try {
+    var host = location.hostname;
+    var webs = { "engarza.es": "", "www.engarza.es": "", "enlaza.pages.dev": "/(cloudflare)" };
+    if (!(host in webs)) return;
+    if (window.Capacitor) return;
+    var esApp = (document.referrer || "").indexOf("android-app://") === 0 ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      navigator.standalone === true;
+    if (esApp) { try { localStorage.setItem("engarza-app", "1"); } catch (e) {} return; }
+    try { if (localStorage.getItem("engarza-app")) return; } catch (e) {}
+    var q = "p=" + encodeURIComponent(webs[host] + location.pathname + (location.search === "?jugar" ? "?jugar" : "")) +
+      "&t=" + encodeURIComponent(document.title || "") +
+      "&r=" + encodeURIComponent(document.referrer || "") +
+      "&s=" + encodeURIComponent(screen.width + "," + screen.height + "," + (window.devicePixelRatio || 1)) +
+      "&rnd=" + Math.random().toString(36).slice(2);
+    var img = new Image();
+    img.referrerPolicy = "no-referrer-when-downgrade";
+    img.src = "https://engarza.goatcounter.com/count?" + q;
+  } catch (e) {}
+})();
