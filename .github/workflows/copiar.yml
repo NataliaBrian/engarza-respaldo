@@ -5,6 +5,7 @@ name: Copiar el juego
 # le afecten los bloqueos de LaLiga durante el fútbol).
 # - Archivos del juego: los de https://enlaza.pages.dev/archivos.txt
 # - Tableros: solo hasta hoy (hora de Madrid), en api/tableros y tableros.json.
+# - Palabras de la palabra oculta: solo hasta hoy, en api/palabras.
 # Se lanza cada hora y justo después de medianoche en Madrid, y a mano desde «Actions».
 on:
   workflow_dispatch:
@@ -39,6 +40,15 @@ jobs:
           HOY=$(TZ=Europe/Madrid date +%F)
           jq -e --arg hoy "$HOY" '[.tableros[].date] | max <= $hoy' "$RUNNER_TEMP/nuevo.json" > /dev/null
           jq -c '{prueba: false, revisar: false, respaldo: true, hoy, hasta, tableros}' "$RUNNER_TEMP/nuevo.json" > "$RUNNER_TEMP/tableros.json"
+      - name: Descargar las palabras de «La palabra oculta de Tito»
+        run: |
+          curl -fsS --retry 4 --retry-delay 10 -H "Cache-Control: no-cache" \
+            "https://enlaza.pages.dev/api/palabras?respaldo=$(date +%s)" -o "$RUNNER_TEMP/palabras-nuevo.json"
+          # Igual que los tableros: solo la respuesta pública y nunca palabras de días futuros.
+          jq -e '.prueba == false and (.palabras | length) > 0' "$RUNNER_TEMP/palabras-nuevo.json" > /dev/null
+          HOY=$(TZ=Europe/Madrid date +%F)
+          jq -e --arg hoy "$HOY" '[.palabras[].date] | max <= $hoy' "$RUNNER_TEMP/palabras-nuevo.json" > /dev/null
+          jq -c '{prueba: false, hoy, palabras}' "$RUNNER_TEMP/palabras-nuevo.json" > "$RUNNER_TEMP/palabras.json"
       - name: Descargar el juego
         run: |
           B=https://enlaza.pages.dev
@@ -57,6 +67,7 @@ jobs:
           mkdir -p "$D/api"
           cp "$RUNNER_TEMP/tableros.json" "$D/api/tableros"
           cp "$RUNNER_TEMP/tableros.json" "$D/tableros.json"
+          cp "$RUNNER_TEMP/palabras.json" "$D/api/palabras"
           # Se cambia todo lo publicado menos lo propio de este repositorio.
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md ! -name CNAME ! -name .nojekyll ! -name redes -exec rm -rf {} +
           cp -a "$D"/. .
