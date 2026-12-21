@@ -902,7 +902,8 @@ const TRAJE = ANONUEVO ? "mascota/anonuevo/" : NOCHEVIEJA ? "mascota/nochevieja/
 const OSCURO = matchMedia("(prefers-color-scheme: dark)");
 const traje = () => OSCURO.matches && (TRAJE === "mascota/anonuevo/" || TRAJE === "mascota/nochevieja/") ? TRAJE.replace(/\/$/, "-oscuro/") : TRAJE;
 const POSES = {}; ["contento", "celebra", "fallo", "mira", "cruzados", "reloj"].forEach(k => Object.defineProperty(POSES, k, { get: () => traje() + k + ".webp", enumerable: true }));
-if (traje() !== "mascota/") document.querySelectorAll('img[src^="mascota/"]').forEach(im => im.src = im.getAttribute("src").replace("mascota/", traje()));
+/* Con traje solo cambian las 6 poses que tienen dibujo de fiesta; las demás (saluda, busca, el icono del mapa…) se quedan como están. */
+if (traje() !== "mascota/") document.querySelectorAll('img[src^="mascota/"]').forEach(im => { const m = im.getAttribute("src").match(/^mascota\/([a-z-]+)\.webp$/); if (m && m[1] in POSES) im.src = traje() + m[1] + ".webp"; });
 Object.values(POSES).forEach(src => { const i = new Image(); i.src = src; });
 /* Poses nuevas de Tito (sin traje): para variar. Con traje de fiesta se usan solo las de siempre. */
 const VARIAS = { fallo: ["fallo", "tapa-ojos", "sudor"], celebra: ["celebra", "feliz-salta"], mira: ["mira", "busca", "escucha"], cruzados: ["cruzados", "frota", "apunta"] };
