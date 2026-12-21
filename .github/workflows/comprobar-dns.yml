@@ -11,3 +11,16 @@ jobs:
           echo "== tableros"; curl -s -m 15 https://engarza.es/api/tableros | head -c 80 || true; echo
           echo "== respaldo viejo"; curl -sI -m 15 https://nataliabrian.github.io/engarza-respaldo/tableros.json | grep -iE "^HTTP|location" || true
           echo "== assetlinks"; curl -s -m 15 https://engarza.es/.well-known/assetlinks.json | head -c 120 || true
+  archivos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          # Pide a engarza.es cada archivo del juego y avisa de los que no llegan bien.
+          MAL=0
+          for f in $(git ls-files | grep -vE '^(\.github/|redes/|README.md|CNAME)'); do
+            r=$(curl -s -o /tmp/x -w "%{http_code} %{content_type} %{size_download}" -m 20 "https://engarza.es/$f")
+            set -- $r
+            [ "$1" = 200 ] && [ "$3" = "$(stat -c %s "$f")" ] || { echo "MAL $f -> $r"; MAL=$((MAL+1)); }
+          done
+          echo "Archivos mal: $MAL"
