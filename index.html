@@ -847,7 +847,7 @@ const primeraVez = !diasEntrados.length;
 function renderHome() {
   const n = diasEntrados.length;
   $("welcome").innerHTML = "<img alt=\"\" width=\"58\" height=\"74\"><div><strong></strong><span></span></div>";
-  $("welcome").querySelector("img").src = traje() === "mascota/" ? "mascota/saluda.webp" : POSES.contento;
+  $("welcome").querySelector("img").src = traje() + "saluda.webp";
   $("welcome").querySelector("strong").textContent = primeraVez ? "¡Te damos la bienvenida a Engarza!" : "¡Hola de nuevo!";
   $("welcome").querySelector("span").textContent = "Llevas " + n + (n === 1 ? " día" : " días") + " jugando a Engarza";
   const hoy = board(TODAY) ? TODAY : null;
@@ -901,9 +901,11 @@ const TRAJE = ANONUEVO ? "mascota/anonuevo/" : NOCHEVIEJA ? "mascota/nochevieja/
 // En Nochevieja y el 1 de enero, en modo oscuro, Tito lleva el esmoquin claro para que se vea bien sobre el fondo oscuro
 const OSCURO = matchMedia("(prefers-color-scheme: dark)");
 const traje = () => OSCURO.matches && (TRAJE === "mascota/anonuevo/" || TRAJE === "mascota/nochevieja/") ? TRAJE.replace(/\/$/, "-oscuro/") : TRAJE;
+/* Poses sueltas que también tienen dibujo con traje de fiesta (las dibujó Xise el 23-12-2026). */
+const CON_TRAJE = ["saluda", "busca", "mapa", "pesa", "sudor", "idea"];
 const POSES = {}; ["contento", "celebra", "fallo", "mira", "cruzados", "reloj"].forEach(k => Object.defineProperty(POSES, k, { get: () => traje() + k + ".webp", enumerable: true }));
 /* Con traje solo cambian las 6 poses que tienen dibujo de fiesta; las demás (saluda, busca, el icono del mapa…) se quedan como están. */
-if (traje() !== "mascota/") document.querySelectorAll('img[src^="mascota/"]').forEach(im => { const m = im.getAttribute("src").match(/^mascota\/([a-z-]+)\.webp$/); if (m && m[1] in POSES) im.src = traje() + m[1] + ".webp"; });
+if (traje() !== "mascota/") document.querySelectorAll('img[src^="mascota/"]').forEach(im => { const m = im.getAttribute("src").match(/^mascota\/([a-z-]+)\.webp$/); if (m && (m[1] in POSES || CON_TRAJE.includes(m[1]))) im.src = traje() + m[1] + ".webp"; });
 Object.values(POSES).forEach(src => { const i = new Image(); i.src = src; });
 /* Poses nuevas de Tito (sin traje): para variar. Con traje de fiesta se usan solo las de siempre. */
 const VARIAS = { fallo: ["fallo", "tapa-ojos", "sudor"], celebra: ["celebra", "feliz-salta"], mira: ["mira", "busca", "escucha"], cruzados: ["cruzados", "frota", "apunta"] };
