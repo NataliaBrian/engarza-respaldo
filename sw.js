@@ -7,12 +7,12 @@
    - el juego se abre con la copia guardada en el móvil, y
    - los tableros se piden a la copia de respaldo en GitHub Pages (repositorio
      NataliaBrian/engarza-respaldo), que solo tiene los tableros hasta hoy. */
-const CACHE = "engarza-v72";
+const CACHE = "engarza-v73";
 const BASICOS = ["./", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png"];
 /* Dibujos de Tito y de la ayuda: se guardan si se puede, sin impedir la instalación si alguno falla. */
 const EXTRAS = ["mascota/celebra.webp", "mascota/contento.webp", "mascota/cruzados.webp", "mascota/fallo.webp",
   "mascota/mira.webp", "mascota/reloj.webp", "ayuda/cal.webp", "ayuda/casi.webp", "ayuda/tablero.webp",
-  "mapa/", "mapa/mapa.webp", "juegos/juegos.js", "juegos/tito-toca.js", "juegos/escalera/", "juegos/escalera/datos.js", "juegos/cadena/", "juegos/cadena/datos.js",
+  "mapa/", "mapa/mapa.webp", "juegos/juegos.js", "juegos/tito-toca.js", "juegos/avance.js", "juegos/escalera/", "juegos/escalera/datos.js", "juegos/cadena/", "juegos/cadena/datos.js",
   "juegos/gimnasio/", "juegos/gimnasio/datos.js",
   "juegos/numeros/", "juegos/numeros/datos.js", "juegos/cuentas/", "juegos/cuentas/datos.js",
   "juegos/fichas/", "juegos/fichas/datos.js", "juegos/fichas/resolver.js", "mascota/empuja.webp",

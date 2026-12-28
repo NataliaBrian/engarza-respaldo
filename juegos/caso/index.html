@@ -381,6 +381,7 @@ h1{font:800 clamp(1.2rem,5.2vw,1.55rem) var(--font-display);margin:0;flex:1;text
 
 <script src="../fichas/resolver.js"></script>
 <script src="datos.js"></script>
+<script src="../avance.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -443,6 +444,7 @@ function montarAyuda(claveVista) {
 
 /* ---------- El caso: progreso, vidas y reloj ---------- */
 const clave = id => "caso-" + id;
+let M = null;   // la prueba en marcha
 let K, P;   // caso actual y su progreso
 /* res[i]: "ok" = superada, "saltada" = saltada. perdidas[i] = vidas que se fueron en esa prueba. ms = tiempo jugado. */
 const nuevoProgreso = () => ({ nivel: null, prueba: 0, vidas: null, res: [], perdidas: [0, 0, 0, 0, 0], ms: 0, entre: false, hecha: false, perdida: false, fin: 0 });
@@ -450,29 +452,39 @@ const nivelGuardado = () => leer("caso-nivel", null);   // null = aún no ha ele
 const DIFICIL = () => P.nivel > 0;
 function abrir(id) {
   K = CASOS.find(k => k.id === id) || CASOS[0];
+  M = null;
   P = Object.assign(nuevoProgreso(), leer(clave(K.id), {}));
   if (P.nivel === null && nivelGuardado() !== null) P.nivel = nivelGuardado();
   if (P.nivel !== null && P.vidas === null) P.vidas = VIDAS[P.nivel];
   confirmar(false);
   pintar(); pintarElige();
 }
-/* Elegir o cambiar de nivel: se recuerda y el caso empieza de nuevo en ese nivel */
+/* Guarda el caso con la prueba a medias (P.sub), para retomarla tal cual al volver */
+function guardarCaso() { if (M && !P.hecha) P.sub = { i: P.prueba, e: M.estado() }; guardar(clave(K.id), P); }
+/* Elegir o cambiar de nivel: se recuerda, y cada nivel guarda por dónde iba */
 function ponerNivel(n) {
   guardar("caso-nivel", n);
-  if (P.nivel === n) return;
+  if (P.nivel === n && !P.hecha) return;
   const antes = P.nivel;
-  P = Object.assign(nuevoProgreso(), { nivel: n, vidas: VIDAS[n] });
+  const seguia = !!(P.otros && P.otros[n]);
+  if (M) P.sub = { i: P.prueba, e: M.estado() };
+  M = null;
+  P = cambiarNivel(P, n, () => Object.assign(nuevoProgreso(), { vidas: VIDAS[n] }));
   guardar(clave(K.id), P);
   abrir(K.id);
-  if (antes !== null) toast("Caso en " + NIVELES[n] + ": empieza de nuevo");
+  if (antes !== null) toast("Caso en " + NIVELES[n] + (seguia ? ": sigues donde estabas" : ": empieza desde el principio"));
 }
-const esHecho = id => !!leer(clave(id), {}).hecha;
+/* Hecho una vez, hecho para siempre: repetirlo no hace retroceder el recorrido */
+const esHecho = id => { const p = leer(clave(id), {}); return !!(p.hecha || p.ya || Object.keys(medallas()[id] || {}).length); };
 const pendientes = () => CASOS.filter(k => !esHecho(k.id));
 const siguienteId = () => (pendientes()[0] || CASOS[CASOS.length - 1]).id;
 function pintarElige() {
   const hechos = CASOS.length - pendientes().length;
   $("cuenta").innerHTML = hechos ? "Llevas <b>" + hechos + "</b> " + (hechos === 1 ? "caso" : "casos") : "";
   $("elige").innerHTML = "";
+  if (esHecho(K.id) && !P.hecha) {   // repitiendo una ya hecha
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip on"; b.textContent = "Caso nº " + K.id; $("elige").appendChild(b);
+  }
   pendientes().slice(0, 3).forEach((x, k) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip";
     b.textContent = "Caso nº " + x.id;
@@ -490,7 +502,7 @@ setInterval(() => {
   const ahora = Date.now(), d = Math.min(ahora - ultimo, 2000); ultimo = ahora;
   if (!enMarcha()) return;
   P.ms += d; pintarReloj();
-  if (Math.floor(P.ms / 5000) !== Math.floor((P.ms - d) / 5000)) guardar(clave(K.id), P);
+  if (Math.floor(P.ms / 5000) !== Math.floor((P.ms - d) / 5000)) guardarCaso();
 }, 1000);
 function pintarReloj() {
   $("reloj").textContent = reloj(P.ms);
@@ -531,7 +543,6 @@ function pintar() {
 }
 
 /* Cada prueba se monta en #zona. Arriba, su nombre; abajo, Ayuda y Saltar. */
-let M = null;   // la prueba en marcha
 function montarPrueba() {
   const p = PRUEBAS[P.prueba];
   $("zona").innerHTML = '<div class="prueba-t">' + p.ico + "<div><b>Prueba " + (P.prueba + 1) + " de 5 · " + p.nombre + "</b><small>" + p.barrio + "</small></div></div>" +
@@ -539,7 +550,7 @@ function montarPrueba() {
     '<div class="controles" id="controles-caso"><button class="btn soft tito-ayuda ancho" id="b-lupa" type="button"><img src="../../mascota/mira.webp" alt="" width="28" height="35"><span>Ayuda de Tito<small>Cuesta una vida</small></span></button></div>' +
     '<button class="rendirse" id="b-saltar" type="button">Saltar esta prueba</button>';
   M = MODULOS[p.id];
-  M.montar($("prueba"));
+  M.montar($("prueba"), P.sub && P.sub.i === P.prueba ? P.sub.e : null);
   $("b-lupa").onclick = pedirAyuda;
   $("b-saltar").onclick = saltar;
   confirmar(false);
@@ -557,13 +568,13 @@ function mensaje(t, cls) { const m = $("msg"); if (m) { m.textContent = t; m.cla
 /* Perder una vida. Devuelve false si era la última (el caso se acaba). */
 function perderVida() {
   P.vidas--; P.perdidas[P.prueba]++;
-  guardar(clave(K.id), P);
+  guardarCaso();
   pintarExpediente();
   const gastados = $("vidas").querySelectorAll("svg.gastado"); const roto = gastados[0];
   if (roto) roto.classList.add("rompe");
   pose("fallo", 1300);
   pintarAyuda();
-  if (P.vidas <= 0) { M = null; P.res[P.prueba] = "perdida"; P.hecha = true; P.perdida = true; P.fin = Date.now(); guardar(clave(K.id), P); setTimeout(() => { pintar(); pintarElige(); scrollTo(0, 0); }, 900); return false; }
+  if (P.vidas <= 0) { M = null; P.res[P.prueba] = "perdida"; P.hecha = true; P.perdida = true; P.fin = Date.now(); guardarCaso(); setTimeout(() => { pintar(); pintarElige(); scrollTo(0, 0); }, 900); return false; }
   return true;
 }
 function pedirAyuda() {
@@ -572,8 +583,8 @@ function pedirAyuda() {
 }
 /* Prueba superada (o saltada): pausa con Tito y botón para seguir */
 function superada(como) {
-  P.res[P.prueba] = como || "ok"; P.entre = true; M = null;
-  guardar(clave(K.id), P);
+  P.res[P.prueba] = como || "ok"; P.entre = true; M = null; P.sub = null;
+  guardarCaso();
   pose("celebra", 1500); $("tito").classList.remove("salta"); void $("tito").offsetWidth; $("tito").classList.add("salta");
   setTimeout(pintar, como === "saltada" ? 200 : 900);
 }
@@ -587,7 +598,7 @@ function pintarEntre() {
     P.entre = false;
     if (ult) { P.hecha = true; P.fin = Date.now(); ponerMedalla(K.id, P.nivel); }
     else P.prueba++;
-    guardar(clave(K.id), P);
+    guardarCaso();
     pintar(); if (P.hecha) pintarElige(); scrollTo(0, 0);
   };
 }
@@ -604,14 +615,21 @@ function saltar() {
 const escalera = (() => {
   let E, paso, letras, puestas, fijas;
   const dificil = () => DIFICIL();
-  function montar(el) {
-    E = K.e; paso = 0;
+  function montar(el, s) {
+    E = K.e; paso = s ? s.paso : 0;
     el.innerHTML = '<div class="escalera" id="esc"></div><div class="pista"><small id="esc-t"></small><p id="esc-q"></p></div>' +
       '<div class="letras" id="esc-l"></div><div class="selector" id="esc-sel" hidden></div>' +
       '<div class="controles"><button class="btn" id="esc-borrar" type="button">Borrar</button><button class="btn" id="esc-mezclar" type="button">Mezclar</button></div>' +
       '<p class="leyenda">' + (dificil() ? "La letra nueva es la ficha «?»: tócala y adivina cuál es. " : "") + "Las tildes no cuentan.</p>";
     $("esc-borrar").onclick = borrar; $("esc-mezclar").onclick = remover;
     preparar();
+    /* Letras que Tito ya había chivado en este escalón */
+    if (s) for (let c = 0; c < Math.min(s.fijas, E.pasos[paso].l.length - 1); c++) {
+      const f = letras.find(f => !f.usada && (f.real || f.letra) === E.pasos[paso].l[c]);
+      if (f.real) f.letra = f.real;
+      puestas[c] = letras.indexOf(f); f.usada = true; fijas.push(c);
+    }
+    if (s) pintarE();
   }
   function preparar() {
     const p = E.pasos[paso];
@@ -713,16 +731,17 @@ const escalera = (() => {
     if (!puestas.includes(null)) setTimeout(comprobar, 180);
     return true;
   }
-  return { montar, ayuda };
+  const estado = () => ({ paso, fijas: fijas.length });
+  return { montar, ayuda, estado };
 })();
 
 /* ---------- Prueba 2: Cadena ---------- */
 const cadena = (() => {
   let C, S, elegida, escrito;
-  function montar(el) {
+  function montar(el, s) {
     C = K.c; const n = C.l.length;
     /* Se ve la primera letra de cada palabra; en Fácil, las dos primeras */
-    S = { vistas: C.l.map((l, i) => i === 0 || i === n - 1 ? l.length : Math.min(DIFICIL() ? 1 : 2, l.length - 1)), hecha: C.l.map((_, i) => i === 0 || i === n - 1 ? 1 : 0), destapada: Array(n).fill(0) };
+    S = s || { vistas: C.l.map((l, i) => i === 0 || i === n - 1 ? l.length : Math.min(DIFICIL() ? 1 : 2, l.length - 1)), hecha: C.l.map((_, i) => i === 0 || i === n - 1 ? 1 : 0), destapada: Array(n).fill(0) };
     el.innerHTML = '<div class="cadena" id="cad"></div><div class="teclado" id="cad-tec"></div>';
     teclado();
     elegida = posibles()[0]; limpiar();
@@ -815,15 +834,17 @@ const cadena = (() => {
     if (e.key === "Enter") { comprobar(); return; }
     const l = e.key.toUpperCase(); if (/^[A-ZÑ]$/.test(l)) teclear(l);
   });
-  return { montar, ayuda };
+  const estado = () => S;
+  return { montar, ayuda, estado };
 })();
 
 /* ---------- Prueba 3: Engarza de números ---------- */
 const numeros = (() => {
   let G, resueltos, orden, sel, probados, chivados;
-  function montar(el) {
+  function montar(el, s) {
     G = K.n[DIFICIL() ? 1 : 0]; resueltos = []; sel = []; probados = []; chivados = [];
-    orden = mezclar(G.flatMap(g => g.n));
+    if (s) ({ resueltos, probados, chivados } = s);
+    orden = mezclar(G.flatMap((g, i) => resueltos.includes(i) ? [] : g.n));
     el.innerHTML = '<div class="pistas"><small>Las 4 pistas' + (DIFICIL() ? " (¡ojo, hay trampas!)" : "") + '</small><ul id="num-p"></ul></div><div class="hechos" id="num-h"></div><div class="grid" id="num-g" aria-label="Números"></div>' +
       '<div class="controles"><button class="btn" id="num-quitar" type="button">Quitar</button><button class="btn verde" id="num-ok" type="button" disabled>Comprobar</button></div>';
     $("num-quitar").onclick = () => { sel = []; pintarN(); };
@@ -874,7 +895,8 @@ const numeros = (() => {
     mensaje("Tito te chiva: estos dos van juntos", ""); pintarN();
     return true;
   }
-  return { montar, ayuda };
+  const estado = () => ({ resueltos, probados, chivados });
+  return { montar, ayuda, estado };
 })();
 
 /* ---------- Prueba 4: Las cuentas de Tito ---------- */
@@ -907,7 +929,7 @@ const cuentas = (() => {
     }
     return null;
   }
-  function montar(el) {
+  function montar(el, s) {
     el.innerHTML = '<div class="pantalla"><small>Hay que llegar a</small><b>' + objetivo() + "</b></div>" +
       '<div class="nums" id="cue-n" aria-label="Números"></div>' +
       '<div class="ops" role="group" aria-label="Operaciones">' + [["+", "Sumar"], ["−", "Restar"], ["×", "Multiplicar"], ["÷", "Dividir"]].map(([o, t]) => '<button class="op" type="button" data-op="' + o + '" aria-label="' + t + '">' + o + "</button>").join("") + "</div>" +
@@ -917,6 +939,7 @@ const cuentas = (() => {
     $("cue-deshacer").onclick = () => { const h = historial.pop(); if (!h) return; fichas = h.fichas; pasos = h.pasos; a = op = chiva = null; mensaje("", ""); pintarK(); };
     $("cue-empezar").onclick = empezar;
     empezar();
+    if (s) { ({ fichas, historial, pasos } = s); pintarK(); }
     mensaje("Toca un número, una operación y otro número", "");
   }
   function empezar() { fichas = K.k.n.map(v => ({ v, nuevo: false })); historial = []; pasos = []; a = op = chiva = null; mensaje("", ""); pintarK(); }
@@ -956,14 +979,16 @@ const cuentas = (() => {
     mensaje("Tito te chiva: prueba " + x + " " + o + " " + y, ""); pintarK();
     return true;
   }
-  return { montar, ayuda };
+  const estado = () => ({ fichas, historial, pasos });
+  return { montar, ayuda, estado };
 })();
 
 /* ---------- Prueba 5: Fichas de la estación ---------- */
 const fichas = (() => {
   let c, movs, chivada, piezas = {};
-  function montar(el) {
+  function montar(el, s) {
     c = (DIFICIL() ? K.f.d : K.f.f).slice(); movs = 0; chivada = null;
+    if (s) { c = s.c.slice(); movs = s.movs; }
     el.innerHTML = '<div class="marco"><div class="tablero" id="fic-t" role="group" aria-label="Panel de números"></div></div><p class="movs" id="fic-m"></p>' +
       '<div class="controles"><button class="btn ancho" id="fic-reiniciar" type="button">Empezar de nuevo</button></div>';
     const n = R.lado(c), tab = $("fic-t"); tab.className = "tablero t" + n; piezas = {};
@@ -1022,7 +1047,8 @@ const fichas = (() => {
     const p = d === "a" ? (f < n - 1 ? h + n : -1) : d === "b" ? (f > 0 ? h - n : -1) : d === "i" ? (k < n - 1 ? h + 1 : -1) : (k > 0 ? h - 1 : -1);
     if (p >= 0) { e.preventDefault(); mover(c[p]); }
   });
-  return { montar, ayuda };
+  const estado = () => ({ c, movs });
+  return { montar, ayuda, estado };
 })();
 const MODULOS = { escalera, cadena, numeros, cuentas, fichas };
 
@@ -1040,6 +1066,7 @@ function pintarFin() {
     '<button class="btn" id="b-compartir" type="button">' + ICONO_COMPARTIR + "Compartir</button>" + sig;
   $("b-compartir").onclick = () => compartirTexto("El caso completo · caso nº " + K.id + " · " + NIVELES[P.nivel] + "\n" +
     (gano ? "Resuelto en " + reloj(P.ms) + " min" + (perdidas ? " · me quedan " + plural(P.vidas, "vida", "vidas") : " sin perder vidas") : "Esta vez no") + "\nEngarza");
+  botonesRepetir($("fin"), NIVELES, ponerNivel);
   if ($("b-sig")) $("b-sig").onclick = () => { abrir(siguienteId()); scrollTo(0, 0); };
 }
 
@@ -1053,7 +1080,7 @@ function estadoDe(id) {
   const m = medallas()[id] || {}, p = leer(clave(id), {});
   const lista = MEDALLA.filter(k => m[k]);
   if (lista.length) return { e: "hecho", m: lista };
-  if (p.hecha && p.perdida) return { e: "fallado", m: [] };
+  if ((p.hecha && p.perdida) || p.ya) return { e: "fallado", m: [] };
   return { e: id === siguienteId() ? "ahora" : "cerrado", m: [] };
 }
 const POR_PAGINA = 20;
@@ -1088,7 +1115,9 @@ function pintarRecorrido() {
     if (e === "cerrado") b.disabled = true;
     else if (EJEMPLO) b.onclick = () => toast(e === "ahora" ? "Aquí seguirías con el " + t.id : "Aquí repetirías el caso " + t.id);
     else b.onclick = () => {
-      if (e !== "ahora") guardar(clave(t.id), Object.assign(nuevoProgreso(), { nivel: nivelGuardado(), vidas: nivelGuardado() === null ? null : VIDAS[nivelGuardado()] }));   // repetir: empieza de nuevo, las medallas se quedan
+      /* Repetir empieza de nuevo (las medallas se quedan); si la repetición estaba a medias, se retoma */
+      const g = leer(clave(t.id), {});
+      if (e !== "ahora" && (g.hecha || !Object.keys(g).length)) { guardar(clave(t.id), Object.assign(nuevoProgreso(), { ya: true, nivel: nivelGuardado(), vidas: nivelGuardado() === null ? null : VIDAS[nivelGuardado()] })); }
       $("recorrido").hidden = true; abrir(t.id); scrollTo(0, 0);
     };
     caja.appendChild(b);
@@ -1115,7 +1144,8 @@ $("nivel").innerHTML = NIVELES.map((t, n) => '<button type="button" data-n="' + 
 $("modo").innerHTML = NIVELES.map((t, n) => '<button type="button" data-n="' + n + '">' + ICONOS[MEDALLA[n]] + t + "</button>").join("");
 $("leyenda-r").innerHTML = '<span><i class="v"></i>Resuelto</span><span><i class="r"></i>No salió</span>' + NIVELES.map((t, n) => "<span>" + ICONOS[MEDALLA[n]] + t + "</span>").join("");
 document.querySelectorAll("#nivel button, #modo button").forEach(b => b.onclick = () => ponerNivel(+b.dataset.n));
-document.addEventListener("visibilitychange", () => { if (P && document.visibilityState === "hidden" && !P.hecha) guardar(clave(K.id), P); });
+document.addEventListener("click", () => { if (M && !P.hecha) guardarCaso(); });
+document.addEventListener("visibilitychange", () => { if (P && document.visibilityState === "hidden" && !P.hecha) guardarCaso(); });
 montarAyuda("caso-como");
 abrir(siguienteId());
 if (EJEMPLO) { $("ayuda").hidden = true; abrirRecorrido(); }

@@ -252,6 +252,7 @@ h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text
 <div class="toast" id="toast" hidden></div>
 
 <script src="datos.js"></script>
+<script src="../avance.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -318,21 +319,25 @@ function abrir(id) {
 /* Elegir o cambiar de nivel: se recuerda y el escaparate empieza de nuevo en ese nivel */
 function ponerNivel(n) {
   guardar("numeros-nivel", n);
-  if (P.nivel === n) return;
+  if (P.nivel === n && !P.hecha) return;
   const antes = P.nivel;
-  P = Object.assign(nuevoProgreso(), { nivel: n });
+  P = cambiarNivel(P, n, nuevoProgreso);
   guardar(clave(T.id), P);
   abrir(T.id);
   if (antes !== null) toast("Escaparate en " + (n === 1 ? "Difícil" : "Fácil"));
 }
 
-const esHecho = id => !!leer(clave(id), {}).hecha;
+/* Hecho una vez, hecho para siempre: repetirlo no hace retroceder el recorrido */
+const esHecho = id => { const p = leer(clave(id), {}); return !!(p.hecha || p.ya || Object.keys(medallas()[id] || {}).length); };
 const pendientes = () => TABLEROS.filter(t => !esHecho(t.id));
 const siguienteId = () => (pendientes()[0] || TABLEROS[TABLEROS.length - 1]).id;
 function pintarElige() {
   const hechos = TABLEROS.length - pendientes().length;
   $("cuenta").innerHTML = hechos ? "Llevas <b>" + hechos + "</b> " + (hechos === 1 ? "escaparate" : "escaparates") : "";
   $("elige").innerHTML = "";
+  if (esHecho(T.id) && !P.hecha) {   // repitiendo una ya hecha
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip on"; b.textContent = "Escaparate nº " + T.id; $("elige").appendChild(b);
+  }
   pendientes().slice(0, 3).forEach((x, k) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip";
     b.textContent = "Escaparate nº " + x.id;
@@ -355,7 +360,7 @@ function estadoDe(id) {
   if (p.hecha && !p.perdida) m[p.nivel === 1 ? "calavera" : "estrella"] = true;   // partidas de antes de las medallas
   const lista = ["estrella", "calavera"].filter(k => m[k]);
   if (lista.length) return { e: "hecho", m: lista };
-  if (p.hecha && p.perdida) return { e: "fallado", m: [] };
+  if ((p.hecha && p.perdida) || p.ya) return { e: "fallado", m: [] };
   return { e: id === siguienteId() ? "ahora" : "cerrado", m: [] };
 }
 const POR_PAGINA = 20;
@@ -391,7 +396,9 @@ function pintarRecorrido() {
     if (e === "cerrado") b.disabled = true;
     else if (EJEMPLO) b.onclick = () => toast(e === "ahora" ? "Aquí seguirías con el " + t.id : "Aquí repetirías el escaparate " + t.id);
     else b.onclick = () => {
-      if (e !== "ahora") guardar(clave(t.id), Object.assign(nuevoProgreso(), { nivel: nivelGuardado() }));   // repetir: empieza de nuevo, las medallas se quedan
+      /* Repetir empieza de nuevo (las medallas se quedan); si la repetición estaba a medias, se retoma */
+      const g = leer(clave(t.id), {});
+      if (e !== "ahora" && (g.hecha || !Object.keys(g).length)) { if (g.hecha && !g.perdida) ponerMedalla(t.id, g.nivel); guardar(clave(t.id), Object.assign(nuevoProgreso(), { ya: true, nivel: nivelGuardado() })); }
       $("recorrido").hidden = true; abrir(t.id); scrollTo(0, 0);
     };
     caja.appendChild(b);
@@ -506,6 +513,7 @@ function pintarFin() {
     '<button class="btn" id="b-compartir" type="button">' + ICONO_COMPARTIR + "Compartir</button>" + sig;
   $("b-compartir").onclick = () => compartirTexto("Engarza de números · escaparate nº " + T.id + (P.nivel === 1 ? " · Difícil" : "") + "\n" +
     (P.perdida ? "Esta vez no" : (P.fallos ? P.fallos + (P.fallos === 1 ? " fallo" : " fallos") : "Sin fallos") + (P.ayudas ? " · " + P.ayudas + (P.ayudas === 1 ? " ayuda" : " ayudas") : "")) + "\nEngarza");
+  botonesRepetir($("fin"), ["Fácil", "Difícil"], ponerNivel);
   if ($("b-sig")) $("b-sig").onclick = () => { abrir(siguienteId()); scrollTo(0, 0); };
 }
 

@@ -170,6 +170,7 @@ h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text
 <div class="toast" id="toast" hidden></div>
 
 <script src="datos.js"></script>
+<script src="../avance.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -185,7 +186,7 @@ let elegida = -1;    // eslabón en el que se escribe
 let escrito = [];    // letras escritas por casilla (las vistas no se escriben)
 
 /* P.vistas[i] = cuántas letras se ven desde el principio; P.hecha[i] = 0 no, 1 sí */
-function nuevoProgreso() {
+function nuevoProgreso(C) {
   const n = C.l.length;
   return { vistas: C.l.map((l, i) => i === 0 || i === n - 1 ? l.length : 1), hecha: C.l.map((_, i) => i === 0 || i === n - 1 ? 1 : 0),
     fallos: Array(n).fill(0), destapada: Array(n).fill(0), inicio: Date.now(), fin: 0 };
@@ -199,7 +200,7 @@ function posibles() {
 
 function abrir(id) {
   C = CADENAS.find(c => c.id === id) || CADENAS[0];
-  P = leer("cadena-" + C.id, null) || nuevoProgreso();
+  P = leer("cadena-" + C.id, null) || nuevoProgreso(C);
   guardar("cadena-ultima", C.id);
   elegida = posibles()[0] ?? -1;
   limpiar();
@@ -209,13 +210,16 @@ function abrir(id) {
 function limpiar() { escrito = elegida < 0 ? [] : Array(C.l[elegida].length).fill(""); }
 
 /* Van en orden: la hecha desaparece y solo se ven las tres siguientes */
-const esHecha = id => { const p = leer((id => "cadena-" + id)(id), null); return !!p && (p.hecha.every(Boolean)); };
+const esHecha = id => { const p = leer((id => "cadena-" + id)(id), null); return !!p && (p.ya === true || p.hecha.every(Boolean)); };
 const pendientes = () => CADENAS.filter(x => !esHecha(x.id));
 const siguienteId = () => (pendientes()[0] || CADENAS[CADENAS.length - 1]).id;
 function pintarElige() {
   const hechas = CADENAS.length - pendientes().length;
   $("cuenta").innerHTML = hechas ? "Llevas <b>" + hechas + "</b> " + (hechas === 1 ? "cadena" : "cadenas") : "";
   $("elige").innerHTML = "";
+  if (esHecha(C.id) && !terminada()) {   // repitiendo una ya hecha
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip on"; b.textContent = "Cadena nº " + C.id; $("elige").appendChild(b);
+  }
   pendientes().slice(0, 3).forEach((x, k) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip";
     b.textContent = "Cadena nº " + x.id;
@@ -399,6 +403,8 @@ document.addEventListener("keydown", e => { if (!$("ayuda").hidden && e.key === 
 })();
 if (!leer("cadena-como2", 0)) ayuda();
 
+montarRecorrido({ lista: CADENAS, clave: id => "cadena-" + id, nombre: "Cadena", nuevo: id => nuevoProgreso(CADENAS.find(c => c.id === id)),
+  siguiente: siguienteId, hecha: esHecha, terminada: p => !!p.hecha && p.hecha.every(Boolean), abrir });
 abrir(siguienteId());
 </script>
 <script src="../../nav.js" data-actual="mundo"></script>

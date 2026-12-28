@@ -83,8 +83,10 @@ h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text
 .chip:disabled{cursor:default;color:var(--muted);border-style:dashed;background:transparent}
 .cuenta{font-weight:800;color:var(--muted);font-size:.9rem;margin:0 0 6px;text-align:center}
 .cuenta b{color:var(--accent);font-size:1.05rem}
+.fila-nivel{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 6px}.fila-nivel>*{margin:0}
 .elegir{background:var(--surface);border:1.5px solid var(--tile-edge);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
 .elegir p{margin:0 0 10px;font:800 1.15rem var(--font-display)}
+.elegir .nota{font:700 .9rem var(--font-body);color:var(--muted)}
 .nivel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nivel button{font:800 1.15rem var(--font-display);border:1.5px solid var(--soft-edge);border-radius:14px;padding:14px 8px;background:var(--soft-bg);color:var(--accent);cursor:pointer}
 .nivel button small{display:block;font:700 .8rem var(--font-body);color:var(--muted);margin-top:3px}
@@ -160,13 +162,14 @@ h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text
     <button class="como-link" id="b-como" type="button" aria-label="Cómo se juega"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg></button>
   </header>
 
-  <p class="cuenta" id="cuenta"></p>
+  <div class="fila-nivel"><p class="cuenta" id="cuenta"></p><div class="modo" id="modo" role="group" aria-label="Nivel" hidden><button type="button" data-n="0">Fácil</button><button type="button" data-n="1">Difícil</button></div></div>
   <div class="elige" id="elige"></div>
 
   <div class="escalera" id="escalera" aria-label="Escalera"></div>
 
   <div class="elegir" id="elegir" hidden>
-    <p>¿Cómo quieres subir esta escalera?</p>
+    <p>¿Cómo quieres jugar?</p>
+    <p class="nota">Lo recordaré para las siguientes. Puedes cambiarlo arriba cuando quieras.</p>
     <div class="nivel" id="nivel" role="group" aria-label="Nivel"><button type="button" data-n="0">Fácil<small>Ves la letra nueva</small></button><button type="button" data-n="1">Difícil<small>Tienes que adivinarla</small></button></div>
   </div>
   <div id="juego">
@@ -187,7 +190,7 @@ h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text
   <div class="ayuda-top"><h2 id="ayuda-t">Cómo se juega</h2><button class="ayuda-x" id="ayuda-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ayuda-slide"><div class="ayuda-tito" data-g="saluda"><img src="../../mascota/contento.webp" alt="Tito" width="54" height="68"><p>¡Hola! Esta es mi <b>escalera</b>. Empiezas abajo, con una palabra corta. Lee la pista y toca las letras para formarla.</p></div><div class="ayuda-media"><video src="ayuda/esc-empezar.mp4" muted loop playsinline preload="none" poster="ayuda/esc-empezar.webp"></video></div></div>
   <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="salta"><img src="../../mascota/celebra.webp" alt="Tito" width="54" height="68"><p>En cada escalón tienes las mismas letras <b>y una nueva</b>, la naranja. Ordénalas para formar la palabra de la pista y subirás un escalón.</p></div><div class="ayuda-media"><video src="ayuda/esc-subir.mp4" muted loop playsinline preload="none" poster="ayuda/esc-subir.webp"></video></div></div>
-  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="duda"><img src="../../mascota/cruzados.webp" alt="Tito" width="54" height="68"><p>Al entrar en cada escalera eliges: <b>Fácil</b> o <b>Difícil</b>. En Difícil no ves la letra nueva: toca la ficha con interrogación y adivina cuál es.</p></div><div class="ayuda-media"><video src="ayuda/esc-dificil.mp4" muted loop playsinline preload="none" poster="ayuda/esc-dificil.webp"></video></div></div>
+  <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="duda"><img src="../../mascota/cruzados.webp" alt="Tito" width="54" height="68"><p>Arriba eliges <b>Fácil</b> o <b>Difícil</b>, y puedes cambiar cuando quieras. En Difícil no ves la letra nueva: toca la ficha con interrogación y adivina cuál es.</p></div><div class="ayuda-media"><video src="ayuda/esc-dificil.mp4" muted loop playsinline preload="none" poster="ayuda/esc-dificil.webp"></video></div></div>
   <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="tiembla"><img src="../../mascota/mira.webp" alt="Tito" width="54" height="68"><p>¿Te has atascado? <b>Tócame</b> y te chivo una letra. Tengo 3 ayudas por escalera. Las tildes no cuentan.</p></div><div class="ayuda-media"><video src="ayuda/esc-ayuda.mp4" muted loop playsinline preload="none" poster="ayuda/esc-ayuda.webp"></video></div></div>
   <div class="ayuda-slide" hidden><div class="ayuda-tito" data-g="salta"><img src="../../mascota/reloj.webp" alt="Tito" width="54" height="68"><p>Cuando llegues arriba, pasas a la siguiente escalera. ¡A ver cuántas subes!</p></div><div class="ayuda-media"><img src="ayuda/esc-fin.webp" alt="" loading="lazy"></div></div>
   <div class="ayuda-dots" id="ayuda-dots" aria-hidden="true"></div>
@@ -196,6 +199,7 @@ h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text
 <div class="toast" id="toast" hidden></div>
 
 <script src="datos.js"></script>
+<script src="../avance.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -207,7 +211,7 @@ const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSO
 const ordenar = s => [...s].sort().join("");
 const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-let DIFICIL = false;  // en Difícil la letra nueva no se ve: hay que adivinarla. Se elige al entrar en cada escalera.
+let DIFICIL = false;  // en Difícil la letra nueva no se ve: hay que adivinarla. Se elige la primera vez y se cambia arriba cuando se quiera.
 const clave = id => "escalera-" + id;
 let E, P;           // escalera actual y su progreso
 let fichas = [];    // [{letra, nueva, usada}]
@@ -222,6 +226,7 @@ function abrir(id) {
   const vieja = leer(clave(E.id) + "-dificil", null);
   P = leer(clave(E.id), null) || (vieja ? Object.assign(vieja, { nivel: 1 }) : nuevoProgreso());
   if (P.nivel === undefined) P.nivel = P.paso || P.hecha ? 0 : null;
+  if (P.nivel === null && leer("escalera-nivel", null) !== null) { P.nivel = leer("escalera-nivel", 0); P.inicio = Date.now(); }
   DIFICIL = P.nivel === 1;
   P.fallos.length = P.lupas.length = E.pasos.length;
   P.fallos = Array.from(P.fallos, v => v || 0); P.lupas = Array.from(P.lupas, v => v || 0);
@@ -243,17 +248,26 @@ function prepararPaso() {
   // que no salga ya ordenada
   do { fichas = mezclar(letras); } while (fichas.map(f => f.letra).join("") === paso.l && paso.l.length > 2);
   puestas = Array(paso.l.length).fill(null); fijas = [];
+  /* Las letras que Tito ya chivó en este escalón siguen puestas al volver o al cambiar de nivel */
+  for (let c = 0; c < Math.min(P.lupas[P.paso], paso.l.length - 1); c++) {
+    const f = fichas.find(f => !f.usada && (f.real || f.letra) === paso.l[c]);
+    if (f.real) f.letra = f.real;
+    puestas[c] = fichas.indexOf(f); f.usada = true; fijas.push(c);
+  }
   pintar();
 }
 
 /* Van en orden: la hecha desaparece y solo se ven las tres siguientes */
-const esHecha = id => [clave(id), clave(id) + "-dificil"].some(k => { const p = leer(k, null); return !!p && p.hecha === true; });
+const esHecha = id => [clave(id), clave(id) + "-dificil"].some(k => { const p = leer(k, null); return !!p && (p.hecha === true || p.ya === true); });
 const pendientes = () => ESCALERAS.filter(x => !esHecha(x.id));
 const siguienteId = () => (pendientes()[0] || ESCALERAS[ESCALERAS.length - 1]).id;
 function pintarElige() {
   const hechas = ESCALERAS.length - pendientes().length;
   $("cuenta").innerHTML = hechas ? "Llevas <b>" + hechas + "</b> " + (hechas === 1 ? "escalera" : "escaleras") : "";
   $("elige").innerHTML = "";
+  if (esHecha(E.id) && !P.hecha) {   // repitiendo una ya hecha
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip on"; b.textContent = "Escalera nº " + E.id; $("elige").appendChild(b);
+  }
   pendientes().slice(0, 3).forEach((x, k) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip";
     b.textContent = "Escalera nº " + x.id;
@@ -304,6 +318,8 @@ function pintar() {
   const eligiendo = !P.hecha && P.nivel === null;
   $("elegir").hidden = !eligiendo;
   if (eligiendo) { const ult = leer("escalera-nivel", 0); document.querySelectorAll("#nivel button").forEach(b => b.classList.toggle("on", +b.dataset.n === ult)); }
+  $("modo").hidden = P.hecha || eligiendo;
+  document.querySelectorAll("#modo button").forEach(b => { b.classList.toggle("on", +b.dataset.n === P.nivel); b.setAttribute("aria-pressed", +b.dataset.n === P.nivel ? "true" : "false"); });
   $("juego").hidden = P.hecha || eligiendo;
   $("fin").hidden = !P.hecha;
   if (P.hecha) { pintarFin(); return; }
@@ -377,11 +393,28 @@ function abrirSelector(i) {
   no.onclick = () => { caja.hidden = true; };
   caja.append(rejilla, no); caja.hidden = false;
 }
-/* Al entrar en una escalera nueva se elige cómo jugarla; la última elección sale marcada */
-document.querySelectorAll("#nivel button").forEach(b => b.onclick = () => {
-  P.nivel = b.dataset.n === "1" ? 1 : 0; DIFICIL = P.nivel === 1; P.inicio = Date.now();
-  guardar("escalera-nivel", P.nivel); guardar(clave(E.id), P); $("selector").hidden = true; prepararPaso();
-});
+/* El nivel se puede cambiar en cualquier momento: los escalones subidos se conservan.
+   La bombilla (Difícil) solo se gana subiéndola entera en Difícil; con algún escalón en Fácil, estrella. */
+function ponerNivel(n) {
+  guardar("escalera-nivel", n);
+  if (P.hecha) { RECORRIDO.apuntar(E.id); P = Object.assign(nuevoProgreso(), { ya: true, nivel: n }); guardar(clave(E.id), P); abrir(E.id); return; }
+  if (P.nivel === n) return;
+  const antes = P.nivel;
+  if (antes === null) P.inicio = Date.now();
+  if (antes === 0 && P.paso > 0) P.facil = true;
+  P.nivel = n; DIFICIL = n === 1;
+  guardar(clave(E.id), P); $("selector").hidden = true; prepararPaso();
+  if (antes !== null) toast("Escalera en " + (n === 1 ? "Difícil" : "Fácil"));
+}
+document.querySelectorAll("#nivel button, #modo button").forEach(b => b.onclick = () => ponerNivel(+b.dataset.n));
+/* Medalla de una escalera terminada (también las de antes, cuando Difícil se guardaba aparte) */
+const medallaDe = id => {
+  const p = leer(clave(id), null), v = leer(clave(id) + "-dificil", null);
+  if (p && p.hecha) return p.nivel === 1 && !p.facil ? "bombilla" : "estrella";
+  return v && v.hecha ? "bombilla" : null;
+};
+const RECORRIDO = montarRecorrido({ lista: ESCALERAS, clave, nombre: "Escalera", medallas: "escalera-medallas", medalla: medallaDe,
+  nuevo: nuevoProgreso, siguiente: siguienteId, hecha: esHecha, terminada: p => p.hecha === true, abrir });
 
 function mensaje(t, cls) { $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); }
 
@@ -392,6 +425,7 @@ function comprobar() {
     P.paso++;
     if (P.paso >= E.pasos.length) { P.hecha = true; P.fin = Date.now(); }
     guardar(clave(E.id), P);
+    if (P.hecha) RECORRIDO.apuntar(E.id);
     prepararPaso();
     const f = $("fila-" + (P.hecha ? E.pasos.length - 1 : P.paso - 1)); if (f) f.classList.add("sube");
     const t = $("tito");
@@ -433,6 +467,7 @@ function pintarFin() {
     '<button class="btn" id="b-compartir" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartir</button>' +
     sig;
   $("b-compartir").onclick = compartir;
+  botonesRepetir($("fin"), ["Fácil", "Difícil"], ponerNivel);
   if ($("b-sig")) $("b-sig").onclick = () => { abrir(siguienteId()); scrollTo(0, 0); };
 }
 function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }

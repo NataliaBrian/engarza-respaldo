@@ -210,6 +210,7 @@ h1{font:800 clamp(1.25rem,5.4vw,1.6rem) var(--font-display);margin:0;flex:1;text
 <div class="toast" id="toast" hidden></div>
 
 <script src="datos.js"></script>
+<script src="../avance.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -304,21 +305,31 @@ function abrir(id) {
   C = CUENTAS.find(c => c.id === id) || CUENTAS[0];
   P = Object.assign(nuevoProgreso(), leer(clave(C.id), {}));
   if (P.nivel === null && leer("cuentas-nivel", null) !== null) { P.nivel = leer("cuentas-nivel", 0); P.inicio = Date.now(); }
-  empezar();
+  retomar();
   pintarElige();
 }
 function empezar() {
   fichas = C.n.map(v => ({ v, nuevo: false })); historial = []; pasos = []; a = null; op = null; chiva = null;
+  apuntarMesa(); mensaje("", ""); pintar();
+}
+/* Las cuentas a medias también se guardan */
+function apuntarMesa() { if (P.hecha || P.nivel === null) return; P.mesa = historial.length ? { fichas, historial, pasos } : null; guardar(clave(C.id), P); }
+function retomar() {
+  const m = P.mesa; if (P.hecha || !m) { empezar(); return; }
+  fichas = m.fichas; historial = m.historial; pasos = m.pasos; a = null; op = null; chiva = null;
   mensaje("", ""); pintar();
 }
 
-const esHecha = id => !!leer(clave(id), {}).hecha;
+const esHecha = id => { const p = leer(clave(id), {}); return !!(p.hecha || p.ya); };
 const pendientes = () => CUENTAS.filter(c => !esHecha(c.id));
 const siguienteId = () => (pendientes()[0] || CUENTAS[CUENTAS.length - 1]).id;
 function pintarElige() {
   const hechas = CUENTAS.length - pendientes().length;
   $("cuenta").innerHTML = hechas ? "Llevas <b>" + hechas + "</b> " + (hechas === 1 ? "cuenta cuadrada" : "cuentas cuadradas") : "";
   $("elige").innerHTML = "";
+  if (esHecha(C.id) && !P.hecha) {   // repitiendo una ya hecha
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip on"; b.textContent = "Cuenta nº " + C.id; $("elige").appendChild(b);
+  }
   pendientes().slice(0, 3).forEach((x, k) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip";
     b.textContent = "Cuenta nº " + x.id;
@@ -374,20 +385,20 @@ function tocar(i) {
   fichas[i] = { v: r, nuevo: true }; fichas[a] = null;
   a = null; op = null; chiva = null;
   if (r === objetivo()) {
-    P.hecha = true; P.fin = Date.now(); P.pasos = pasos.slice();
-    guardar(clave(C.id), P);
+    P.hecha = true; P.fin = Date.now(); P.pasos = pasos.slice(); P.mesa = null;
+    guardar(clave(C.id), P); RECORRIDO.apuntar(C.id);
     mensaje("¡Cuadra la caja!", "bien");
     const t = $("tito"); t.src = MASCOTA + "celebra.webp"; t.classList.add("salta");
     celebrando = true; pintar();
     setTimeout(() => { celebrando = false; t.classList.remove("salta"); t.src = MASCOTA + "abaco.webp"; pintar(); pintarElige(); scrollTo(0, 0); }, 1500);
     return;
   }
-  mensaje("", "");
+  apuntarMesa(); mensaje("", "");
   pintar();
 }
 function deshacer() {
   const h = historial.pop(); if (!h) return;
-  fichas = h.fichas; pasos = h.pasos; a = null; op = null; chiva = null; mensaje("", ""); pintar();
+  fichas = h.fichas; pasos = h.pasos; a = null; op = null; chiva = null; apuntarMesa(); mensaje("", ""); pintar();
 }
 
 /* Tito mira lo que queda y chiva la siguiente cuenta (o avisa si por ahí no se llega) */
@@ -421,16 +432,18 @@ function pintarFin() {
     "<p>" + n + (n === 1 ? " cuenta" : " cuentas") + " · " + (P.ayudas ? P.ayudas + (P.ayudas === 1 ? " ayuda" : " ayudas") : "sin ayuda") + " · " + minutos(P.inicio, P.fin) + "</p>" +
     '<button class="btn" id="b-compartir" type="button">' + ICONO_COMPARTIR + "Compartir</button>" + sig;
   $("b-compartir").onclick = () => compartirTexto("Las cuentas de Tito nº " + C.id + (P.nivel === 1 ? " · Difícil" : "") + "\nHe llegado a " + objetivo() + " con " + n + (n === 1 ? " cuenta" : " cuentas") + (P.ayudas ? " y " + P.ayudas + (P.ayudas === 1 ? " ayuda" : " ayudas") : " sin ayuda") + "\nEngarza");
+  botonesRepetir($("fin"), ["Fácil", "Difícil"], ponerNivel);
   if ($("b-sig")) $("b-sig").onclick = () => { abrir(siguienteId()); scrollTo(0, 0); };
 }
 
-/* Elegir o cambiar de nivel: se recuerda para las siguientes; la cuenta empieza de nuevo con el otro objetivo */
+/* Elegir o cambiar de nivel, cuando se quiera: cada nivel tiene su objetivo y guarda sus cuentas a medias */
 function ponerNivel(n) {
   guardar("cuentas-nivel", n);
-  if (P.nivel === n) return;
+  if (P.nivel === n && !P.hecha) return;
   const antes = P.nivel;
-  P.nivel = n; P.ayudas = 0; P.inicio = Date.now(); guardar(clave(C.id), P);
-  empezar();
+  if (P.hecha) RECORRIDO.apuntar(C.id);
+  P = cambiarNivel(P, n, nuevoProgreso); guardar(clave(C.id), P);
+  retomar(); pintarElige();
   if (antes !== null) toast("Cuenta en " + (n === 1 ? "Difícil" : "Fácil"));
 }
 document.querySelectorAll("#nivel button, #modo button").forEach(b => b.onclick = () => ponerNivel(+b.dataset.n));
@@ -442,6 +455,9 @@ $("b-deshacer").onclick = deshacer;
 $("b-empezar").onclick = empezar;
 $("b-lupa").onclick = ayuda;
 montarAyuda("cuentas-como");
+const RECORRIDO = montarRecorrido({ lista: CUENTAS, clave, nombre: "Cuenta", medallas: "cuentas-medallas",
+  medalla: id => { const p = leer(clave(id), {}); return p.hecha ? (p.nivel === 1 ? "bombilla" : "estrella") : null; },
+  nuevo: () => Object.assign(nuevoProgreso(), { nivel: leer("cuentas-nivel", null) }), siguiente: siguienteId, hecha: esHecha, terminada: p => !!p.hecha, abrir });
 abrir(siguienteId());
 </script>
 <script src="../../nav.js" data-actual="mundo"></script>

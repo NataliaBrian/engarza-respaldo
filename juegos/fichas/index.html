@@ -251,6 +251,7 @@ h1{font:800 clamp(1.2rem,5.2vw,1.55rem) var(--font-display);margin:0;flex:1;text
 
 <script src="resolver.js"></script>
 <script src="datos.js"></script>
+<script src="../avance.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -319,21 +320,25 @@ function abrir(id) {
 /* Elegir o cambiar de nivel: se recuerda y el panel empieza de nuevo en ese nivel */
 function ponerNivel(n) {
   guardar("fichas-nivel", n);
-  if (P.nivel === n) return;
+  if (P.nivel === n && !P.hecha) return;
   const antes = P.nivel;
-  P = Object.assign(nuevoProgreso(), { nivel: n });
+  P = cambiarNivel(P, n, nuevoProgreso);
   guardar(clave(T.id), P);
   abrir(T.id);
   if (antes !== null) toast("Panel en " + NIVELES[n]);
 }
 
-const esHecho = id => !!leer(clave(id), {}).hecha;
+/* Hecho una vez, hecho para siempre: repetirlo no hace retroceder el recorrido */
+const esHecho = id => { const p = leer(clave(id), {}); return !!(p.hecha || p.ya || Object.keys(medallas()[id] || {}).length); };
 const pendientes = () => PANELES.filter(t => !esHecho(t.id));
 const siguienteId = () => (pendientes()[0] || PANELES[PANELES.length - 1]).id;
 function pintarElige() {
   const hechos = PANELES.length - pendientes().length;
   $("cuenta").innerHTML = hechos ? "Llevas <b>" + hechos + "</b> " + (hechos === 1 ? "panel" : "paneles") : "";
   $("elige").innerHTML = "";
+  if (esHecho(T.id) && !P.hecha) {   // repitiendo una ya hecha
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip on"; b.textContent = "Panel nº " + T.id; $("elige").appendChild(b);
+  }
   pendientes().slice(0, 3).forEach((x, k) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "chip";
     b.textContent = "Panel nº " + x.id;
@@ -355,7 +360,7 @@ function estadoDe(id) {
   const m = medallas()[id] || {}, p = leer(clave(id), {});
   const lista = MEDALLA.filter(k => m[k]);
   if (lista.length) return { e: "hecho", m: lista };
-  if (p.hecha && p.perdida) return { e: "fallado", m: [] };
+  if ((p.hecha && p.perdida) || p.ya) return { e: "fallado", m: [] };
   return { e: id === siguienteId() ? "ahora" : "cerrado", m: [] };
 }
 const POR_PAGINA = 20;
@@ -390,7 +395,9 @@ function pintarRecorrido() {
     if (e === "cerrado") b.disabled = true;
     else if (EJEMPLO) b.onclick = () => toast(e === "ahora" ? "Aquí seguirías con el " + t.id : "Aquí repetirías el panel " + t.id);
     else b.onclick = () => {
-      if (e !== "ahora") guardar(clave(t.id), Object.assign(nuevoProgreso(), { nivel: nivelGuardado() }));   // repetir: empieza de nuevo, las medallas se quedan
+      /* Repetir empieza de nuevo (las medallas se quedan); si la repetición estaba a medias, se retoma */
+      const g = leer(clave(t.id), {});
+      if (e !== "ahora" && (g.hecha || !Object.keys(g).length)) { guardar(clave(t.id), Object.assign(nuevoProgreso(), { ya: true, nivel: nivelGuardado() })); }
       $("recorrido").hidden = true; abrir(t.id); scrollTo(0, 0);
     };
     caja.appendChild(b);
@@ -555,6 +562,7 @@ function pintarFin() {
     '<button class="btn" id="b-compartir" type="button">' + ICONO_COMPARTIR + "Compartir</button>" + sig;
   $("b-compartir").onclick = () => compartirTexto("Fichas de la estación · panel nº " + T.id + (P.nivel ? " · " + ["", "Difícil", "Infierno"][P.nivel] : "") + "\n" +
     (P.perdida ? "Esta vez no" : plural(P.movs, "movimiento", "movimientos") + (P.ayudas ? " · " + plural(P.ayudas, "ayuda", "ayudas") : "")) + "\nEngarza");
+  botonesRepetir($("fin"), NIVELES, ponerNivel);
   if ($("b-sig")) $("b-sig").onclick = () => { abrir(siguienteId()); scrollTo(0, 0); };
 }
 
