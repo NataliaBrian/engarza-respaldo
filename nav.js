@@ -31,8 +31,8 @@
     ".cab-logo{display:flex;align-items:center;gap:7px;font:800 1.55rem/1 var(--font-display,'Bricolage Grotesque',system-ui,sans-serif);letter-spacing:-.02em;color:var(--ink,#1C2031)}" +
     ".cab-logo b{font:inherit}.cab-logo span{color:var(--accent,#3648CB)}" +
     ".cab-logo-ico{width:30px;height:30px;flex:none}.cab-logo-ico .la{fill:var(--accent,#3648CB)}.cab-logo-ico .lc{fill:var(--logo-soft,#B7BCD6)}" +
-    ".cab-iconos{justify-self:end;display:flex;gap:2px}" +
-    ".cab-iconos button{border:0;background:none;color:var(--accent,#3648CB);width:42px;height:44px;display:grid;place-items:center;cursor:pointer;padding:0}" +
+    ".cab-iconos{justify-self:end;display:flex;gap:2px;margin-right:-6px}" +
+    ".cab-iconos button{border:0;background:none;color:var(--accent,#3648CB);width:48px;height:48px;display:grid;place-items:center;cursor:pointer;padding:0}" +
     ".cab-iconos svg{width:28px;height:28px}" +
     ".cab-titulo{margin:10px 0 0;font:800 clamp(1.6rem,7vw,2rem)/1.1 var(--font-display,'Bricolage Grotesque',system-ui,sans-serif);letter-spacing:-.01em;text-align:center;color:var(--ink,#1C2031)}" +
     ".cab-sub{margin:0;color:var(--muted,#5E6880);font-weight:700;font-size:.98rem;text-align:center;white-space:pre-line}" +

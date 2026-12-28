@@ -42,7 +42,8 @@ body {
   font-family: var(--font-body); font-size: 16px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px 32px;
+  /* En la app de iPhone la página llega hasta arriba: baja la cabecera para que no quede bajo la hora y la batería */
+  padding-block: max(20px, calc(env(safe-area-inset-top, 0px) + 12px)) max(32px, calc(env(safe-area-inset-bottom, 0px) + 24px));
 }
 /* Navidad (del 20 dic al 6 ene): adornos que no tapan el juego y no reciben toques */
 .deco { position: absolute; pointer-events: none; z-index: 2; }
